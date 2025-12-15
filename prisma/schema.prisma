@@ -1,0 +1,203 @@
+// prisma/schema.prisma
+// BuildingStorePOS - Hardware Store ERP System
+// Designed for complex unit conversions (e.g., buy in Boxes, sell in Pieces)
+
+
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+        
+
+// ============================================
+// ENUM DEFINITIONS
+// ============================================
+
+// Role-based access control
+enum Role {
+  ADMIN   // Owner/Manager - Full access
+  CASHIER // Staff - Limited to POS only
+}
+
+// ============================================
+// USER MANAGEMENT
+// ============================================
+
+model User {
+  id           String        @id @default(uuid())
+  name         String
+  username     String        @unique
+  passwordHash String        // bcrypt hashed password
+  role         Role          @default(CASHIER)
+  isActive     Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  
+  transactions Transaction[] // Transactions handled by this user
+
+  @@map("users")
+}
+
+// ============================================
+// INVENTORY MANAGEMENT
+// ============================================
+
+model Category {
+  id        Int       @id @default(autoincrement())
+  name      String
+  slug      String    @unique
+  products  Product[]
+  createdAt DateTime  @default(now())
+
+  @@map("categories")
+}
+
+// CRITICAL: Product table uses BASE UNIT system
+// Stock is ALWAYS stored in the smallest unit for accuracy
+// Example: Cement -> Base Unit = "Sak" (Sack), Stock = 100 means 100 sacks
+// Example: Sand -> Base Unit = "Kg", Stock = 5000 means 5000 kg
+model Product {
+  id           String   @id @default(uuid())
+  name         String
+  categoryId   Int
+  description  String?
+  
+  // Base unit is the smallest measurable unit for stock tracking
+  baseUnit     String   // e.g., "Pcs", "Kg", "Sak", "Batang", "Liter"
+  
+  // Stock is ALWAYS in base units (Float for precision like 0.5 kg)
+  stock        Float    @default(0)
+  minStock     Float    @default(5) // Low stock alert threshold
+  
+  // Optional: For products with supplier info
+  supplierName String?
+  supplierCode String?  // SKU from supplier
+  
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  category         Category          @relation(fields: [categoryId], references: [id])
+  units            ProductUnit[]     // Multiple selling units with different prices
+  transactionItems TransactionItem[]
+  stockHistory     StockHistory[]
+
+  @@index([categoryId])
+  @@index([name])
+  @@map("products")
+}
+
+// ============================================
+// UNIT CONVERSION SYSTEM (CRITICAL FOR HARDWARE STORES)
+// ============================================
+// This is the MOST IMPORTANT table for building material stores
+// Allows selling the same product in different units with different prices
+//
+// Example: "Paku Payung" (Nails)
+// 1. Unit "Ons" -> conversionFactor = 1 -> sellPrice = Rp 2,000
+// 2. Unit "Dus" -> conversionFactor = 100 (1 box = 100 ons) -> sellPrice = Rp 180,000 (bulk discount)
+//
+// Example: "Semen" (Cement)
+// 1. Unit "Sak" -> conversionFactor = 1 -> sellPrice = Rp 65,000
+// 2. Unit "DO" (Delivery Order) -> conversionFactor = 50 -> sellPrice = Rp 3,000,000
+model ProductUnit {
+  id               String  @id @default(uuid())
+  productId        String
+  
+  name             String  // e.g., "Dus", "Truk", "Eceran", "Sak", "DO"
+  
+  // How many base units does this represent?
+  // Example: If base unit is "Pcs" and this unit is "Box", 
+  // and 1 Box = 12 Pcs, then conversionFactor = 12
+  conversionFactor Float
+  
+  buyPrice         Float   // Cost price per this unit (for profit calculation)
+  sellPrice        Float   // Selling price per this unit
+  
+  // Optional: Each unit can have its own barcode
+  barcode          String? @unique
+  
+  isActive         Boolean @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  product          Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@index([barcode])
+  @@map("product_units")
+}
+
+// ============================================
+// TRANSACTION MANAGEMENT
+// ============================================
+
+// Transaction header (Receipt/Invoice)
+model Transaction {
+  id        String   @id @default(uuid())
+  invoiceNo String   @unique // e.g., INV-20231201-001
+  
+  // Financial summary
+  subtotal  Float    // Total before discount
+  discount  Float    @default(0) // Discount amount
+  total     Float    // Final total
+  cash      Float    // Cash received
+  change    Float    // Change given
+  
+  // Metadata
+  cashierId String?
+  notes     String?  // Optional customer notes
+  createdAt DateTime @default(now())
+  
+  cashier   User?           @relation(fields: [cashierId], references: [id])
+  items     TransactionItem[]
+
+  @@index([invoiceNo])
+  @@index([createdAt])
+  @@map("transactions")
+}
+
+// Transaction items (Line items in receipt)
+model TransactionItem {
+  id            String @id @default(uuid())
+  transactionId String
+  productId     String
+  
+  // IMPORTANT: Store the unit name and price at transaction time
+  // This ensures historical data remains accurate even if prices change
+  unitName      String // e.g., "Dus", "Sak"
+  quantity      Float  // Quantity purchased
+  priceAtTime   Float  // Price per unit at time of sale (historical record)
+  subtotal      Float  // quantity * priceAtTime
+  
+  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  product       Product     @relation(fields: [productId], references: [id])
+
+  @@index([transactionId])
+  @@index([productId])
+  @@map("transaction_items")
+}
+
+// ============================================
+// STOCK TRACKING (OPTIONAL BUT RECOMMENDED)
+// ============================================
+
+model StockHistory {
+  id          String   @id @default(uuid())
+  productId   String
+  type        String   // "PURCHASE", "SALE", "ADJUSTMENT", "RETURN"
+  quantity    Float    // Positive for addition, negative for deduction
+  notes       String?
+  createdAt   DateTime @default(now())
+  createdBy   String?  // User ID who made the change
+  
+  product     Product  @relation(fields: [productId], references: [id])
+
+  @@index([productId])
+  @@index([createdAt])
+  @@map("stock_history")
+}

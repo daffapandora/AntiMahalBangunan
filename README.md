@@ -1,28 +1,113 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BuildingStorePOS - Quick Start Guide
 
-## Getting Started
+## 🚀 Getting Started
 
-First, run the development server:
-
+### 1. Install Dependencies
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Configure Database
+Copy `.env.example` to `.env` and add your Supabase credentials:
+```env
+DATABASE_URL="postgresql://..."
+DIRECT_URL="postgresql://..."
+NEXTAUTH_SECRET="your-secret-here"
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 3. Setup Database
+```bash
+# Push schema to database
+npx prisma db push
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+# Generate Prisma Client
+npx prisma generate
+```
 
-## Learn More
+### 4. Run Development Server
+```bash
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Visit: http://localhost:3000/login
+
+**Default Login**:
+- Username: `admin`
+- Password: `admin123`
+
+## 📁 Project Structure
+
+```
+├── app/
+│   ├── api/              # API routes
+│   ├── admin/            # Admin dashboard
+│   ├── cashier/          # POS interface
+│   └── login/            # Login page
+├── lib/
+│   ├── auth.ts           # Authentication logic
+│   ├── pos-logic.ts      # POS business logic
+│   └── types.ts          # TypeScript types
+├── prisma/
+│   └── schema.prisma     # Database schema
+└── middleware.ts         # Route protection
+```
+
+## 🔑 Key Features
+
+- ✅ Multi-unit conversion (buy in boxes, sell in pieces)
+- ✅ Atomic checkout transactions (prevents race conditions)
+- ✅ Role-based access control (Admin vs Cashier)
+- ✅ Real-time stock tracking
+- ✅ Low stock alerts
+- ✅ Invoice generation
+
+## 📖 Documentation
+
+See [README_TECHNICAL.md](README_TECHNICAL.md) for complete technical specification.
+
+## 🛠️ Tech Stack
+
+- Next.js 15+ (App Router)
+- TypeScript
+- PostgreSQL (Supabase)
+- Prisma ORM
+- Tailwind CSS
+
+## 📦 Required Packages
+
+Already included in package.json:
+- `@prisma/client` - Database ORM
+- `bcryptjs` - Password hashing
+- `jsonwebtoken` - JWT authentication
+- `next` - React framework
+- `tailwindcss` - Styling
+
+## 🔧 Available Scripts
+
+```bash
+npm run dev        # Start development server
+npm run build      # Build for production
+npm run start      # Start production server
+npm run lint       # Run ESLint
+npx prisma studio  # Open database GUI
+```
+
+## 🚢 Deployment
+
+### Vercel (Recommended)
+1. Push to GitHub
+2. Import project on Vercel
+3. Add environment variables
+4. Deploy
+
+### VPS
+1. Build: `npm run build`
+2. Start: `npm start`
+3. Use PM2 or Docker for process management
+
+---
+
+For detailed documentation, see [README_TECHNICAL.md](README_TECHNICAL.md)
 
 - [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
 - [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
