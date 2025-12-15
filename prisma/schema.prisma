@@ -2,16 +2,14 @@
 // BuildingStorePOS - Hardware Store ERP System
 // Designed for complex unit conversions (e.g., buy in Boxes, sell in Pieces)
 
-
 generator client {
   provider = "prisma-client-js"
-  previewFeatures = ["driverAdapters"]
 }
 
 datasource db {
   provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
-        
 
 // ============================================
 // ENUM DEFINITIONS
