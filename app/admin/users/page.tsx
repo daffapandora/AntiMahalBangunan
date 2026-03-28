@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { toast } from "sonner";
 import {
   Search,
   Plus,
@@ -8,327 +9,341 @@ import {
   Trash2,
   UserCircle,
   Shield,
-  Key,
+  Loader2,
+  Check,
+  X,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { formatDateTime } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { AdminLayout } from "@/components/admin/admin-layout";
-import { Role } from "@/lib/types";
 
-// Dummy user data
-const users = [
-  {
-    id: "1",
-    name: "Admin",
-    username: "admin",
-    email: "admin@store.com",
-    role: Role.ADMIN,
-    status: "Active",
-    lastLogin: "15 Des 2025, 16:00",
-    createdAt: "1 Jan 2025",
-  },
-  {
-    id: "2",
-    name: "Siti Nurhaliza",
-    username: "siti",
-    email: "siti@store.com",
-    role: Role.CASHIER,
-    status: "Active",
-    lastLogin: "15 Des 2025, 15:45",
-    createdAt: "5 Jan 2025",
-  },
-  {
-    id: "3",
-    name: "Budi Santoso",
-    username: "budi",
-    email: "budi@store.com",
-    role: Role.CASHIER,
-    status: "Active",
-    lastLogin: "15 Des 2025, 14:30",
-    createdAt: "5 Jan 2025",
-  },
-  {
-    id: "4",
-    name: "Andi Wijaya",
-    username: "andi",
-    email: "andi@store.com",
-    role: Role.CASHIER,
-    status: "Active",
-    lastLogin: "15 Des 2025, 13:00",
-    createdAt: "10 Jan 2025",
-  },
-  {
-    id: "5",
-    name: "Dewi Lestari",
-    username: "dewi",
-    email: "dewi@store.com",
-    role: Role.CASHIER,
-    status: "Inactive",
-    lastLogin: "10 Des 2025, 17:00",
-    createdAt: "8 Jan 2025",
-  },
-];
+interface User {
+  id: number;
+  loginId: string;
+  namaLogin: string;
+  aksesLevel: string;
+  status: boolean;
+  createdAt: string;
+}
+
+const ROLES = ["Manager", "Admin", "Kasir", "Gudang"] as const;
+
+const roleBadgeClass: Record<string, string> = {
+  Manager: "bg-purple-100 text-purple-700 border-purple-200",
+  Admin: "bg-blue-100 text-blue-700 border-blue-200",
+  Kasir: "bg-green-100 text-green-700 border-green-200",
+  Gudang: "bg-yellow-100 text-yellow-700 border-yellow-200",
+};
 
 export default function UsersPage() {
-  const [searchQuery, setSearchQuery] = useState("");
+  const [users, setUsers] = useState<User[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editUser, setEditUser] = useState<User | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState({
+    loginId: "",
+    namaLogin: "",
+    password: "",
+    aksesLevel: "Kasir" as string,
+  });
 
-  const handleAddUser = () => {
-    alert("Add User: Form untuk menambah user baru dengan role ADMIN/CASHIER");
+  const fetchUsers = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/admin/users");
+      const data = await res.json();
+      if (data.success) setUsers(data.data);
+    } catch {
+      toast.error("Gagal memuat data user");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { fetchUsers(); }, [fetchUsers]);
+
+  const openAdd = () => {
+    setEditUser(null);
+    setForm({ loginId: "", namaLogin: "", password: "", aksesLevel: "Kasir" });
+    setDialogOpen(true);
   };
 
-  const handleEditUser = (user: any) => {
-    alert(`Edit User: ${user.name}\nUpdate nama, username, role`);
+  const openEdit = (user: User) => {
+    setEditUser(user);
+    setForm({
+      loginId: user.loginId,
+      namaLogin: user.namaLogin,
+      password: "",
+      aksesLevel: user.aksesLevel,
+    });
+    setDialogOpen(true);
   };
 
-  const handleResetPassword = (user: any) => {
-    if (confirm(`Reset password untuk ${user.name}?`)) {
-      alert("Password telah direset ke default");
+  const handleSave = async () => {
+    if (!form.loginId || !form.namaLogin || (!editUser && !form.password)) {
+      toast.error("Semua field wajib diisi");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      if (editUser) {
+        // Update
+        const body: Record<string, unknown> = {
+          id: editUser.id,
+          namaLogin: form.namaLogin,
+          aksesLevel: form.aksesLevel,
+        };
+        if (form.password) body.password = form.password;
+
+        const res = await fetch("/api/admin/users", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json();
+        if (data.success) {
+          toast.success("User berhasil diupdate");
+          fetchUsers();
+          setDialogOpen(false);
+        } else {
+          toast.error(data.error);
+        }
+      } else {
+        // Create
+        const res = await fetch("/api/admin/users", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(form),
+        });
+        const data = await res.json();
+        if (data.success) {
+          toast.success("User berhasil dibuat");
+          fetchUsers();
+          setDialogOpen(false);
+        } else {
+          toast.error(data.error);
+        }
+      }
+    } catch {
+      toast.error("Gagal menyimpan user");
+    } finally {
+      setSaving(false);
     }
   };
 
-  const handleDeleteUser = (user: any) => {
-    if (confirm(`Hapus user ${user.name}?`)) {
-      alert("User telah dihapus");
+  const handleToggleActive = async (user: User) => {
+    try {
+      if (user.status) {
+        // Deactivate
+        const res = await fetch(`/api/admin/users?id=${user.id}`, { method: "DELETE" });
+        const data = await res.json();
+        if (data.success) {
+          toast.success("User dinonaktifkan");
+          fetchUsers();
+        } else {
+          toast.error(data.error);
+        }
+      } else {
+        // Reactivate
+        const res = await fetch("/api/admin/users", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: user.id, status: true }),
+        });
+        const data = await res.json();
+        if (data.success) {
+          toast.success("User diaktifkan kembali");
+          fetchUsers();
+        } else {
+          toast.error(data.error);
+        }
+      }
+    } catch {
+      toast.error("Gagal mengubah status user");
     }
   };
 
-  // Calculate stats
-  const stats = {
-    totalUsers: users.length,
-    admins: users.filter((u) => u.role === Role.ADMIN).length,
-    cashiers: users.filter((u) => u.role === Role.CASHIER).length,
-    activeUsers: users.filter((u) => u.status === "Active").length,
-  };
+  const filteredUsers = users.filter(
+    (u) =>
+      u.loginId.toLowerCase().includes(search.toLowerCase()) ||
+      u.namaLogin.toLowerCase().includes(search.toLowerCase()) ||
+      u.aksesLevel.toLowerCase().includes(search.toLowerCase())
+  );
 
   return (
     <AdminLayout>
       <div className="space-y-6">
-        {/* Page Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-slate-900">
-              User Management
-            </h1>
-            <p className="text-slate-600 mt-1">
-              Manage staff accounts and permissions
-            </p>
+            <h1 className="text-2xl font-bold text-slate-900">User Management</h1>
+            <p className="text-sm text-slate-500">Kelola akun pengguna sistem</p>
           </div>
-          <Button 
-            className="gap-2 bg-orange-600 hover:bg-orange-700"
-            onClick={handleAddUser}
-          >
-            <Plus className="h-4 w-4" />
-            Add User
+          <Button onClick={openAdd} className="gap-2 bg-orange-600 hover:bg-orange-700">
+            <Plus className="h-4 w-4" /> Tambah User
           </Button>
         </div>
 
-        {/* Stats Cards */}
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <Card className="border-l-4 border-l-blue-600">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-slate-600">
-                Total Users
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-slate-900">
-                {stats.totalUsers}
-              </div>
-              <p className="text-xs text-slate-500 mt-1">Registered accounts</p>
-            </CardContent>
-          </Card>
-
-          <Card className="border-l-4 border-l-purple-600">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-slate-600">
-                Administrators
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-slate-900">
-                {stats.admins}
-              </div>
-              <p className="text-xs text-slate-500 mt-1">Admin accounts</p>
-            </CardContent>
-          </Card>
-
-          <Card className="border-l-4 border-l-orange-600">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-slate-600">
-                Cashiers
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-slate-900">
-                {stats.cashiers}
-              </div>
-              <p className="text-xs text-slate-500 mt-1">Cashier accounts</p>
-            </CardContent>
-          </Card>
-
-          <Card className="border-l-4 border-l-green-600">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-slate-600">
-                Active Users
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-slate-900">
-                {stats.activeUsers}
-              </div>
-              <p className="text-xs text-slate-500 mt-1">Currently active</p>
-            </CardContent>
-          </Card>
+        {/* Search */}
+        <div className="relative max-w-sm">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <Input
+            placeholder="Cari user..."
+            className="pl-10"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
         </div>
 
-        {/* Users Table */}
+        {/* Table */}
         <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle>All Users</CardTitle>
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                <input
-                  type="text"
-                  placeholder="Search users..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 pr-4 py-2 border border-slate-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent w-64 text-slate-900"
-                />
-              </div>
-            </div>
-          </CardHeader>
           <CardContent className="p-0">
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-slate-50 border-y border-slate-200">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-slate-600 uppercase">
-                      User
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-slate-600 uppercase">
-                      Username
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-slate-600 uppercase">
-                      Email
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-slate-600 uppercase">
-                      Role
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-slate-600 uppercase">
-                      Status
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-slate-600 uppercase">
-                      Last Login
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-slate-600 uppercase">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-slate-200">
-                  {users.map((user) => (
-                    <tr
-                      key={user.id}
-                      className="hover:bg-slate-50 transition-colors"
-                    >
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center">
-                            <UserCircle className="h-6 w-6 text-orange-600" />
-                          </div>
-                          <div>
-                            <p className="font-medium text-slate-900">
-                              {user.name}
-                            </p>
-                            <p className="text-xs text-slate-500">
-                              ID: {user.id}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="text-sm text-slate-900">
-                          {user.username}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="text-sm text-slate-600">
-                          {user.email}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <Badge
-                          variant={
-                            user.role === Role.ADMIN ? "default" : "secondary"
-                          }
-                          className={
-                            user.role === Role.ADMIN
-                              ? "bg-purple-600"
-                              : ""
-                          }
-                        >
-                          {user.role === Role.ADMIN ? (
-                            <Shield className="h-3 w-3 mr-1" />
-                          ) : (
-                            <UserCircle className="h-3 w-3 mr-1" />
-                          )}
-                          {user.role}
-                        </Badge>
-                      </td>
-                      <td className="px-6 py-4">
-                        <Badge
-                          variant={
-                            user.status === "Active" ? "success" : "secondary"
-                          }
-                        >
-                          {user.status}
-                        </Badge>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="text-sm text-slate-600">
-                          {user.lastLogin}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-2">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
-                            onClick={() => handleEditUser(user)}
-                          >
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-orange-600 hover:text-orange-700 hover:bg-orange-50"
-                            onClick={() => handleResetPassword(user)}
-                          >
-                            <Key className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-red-600 hover:text-red-700 hover:bg-red-50"
-                            disabled={user.role === Role.ADMIN}
-                            onClick={() => handleDeleteUser(user)}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </td>
+            {loading ? (
+              <div className="flex justify-center py-12">
+                <Loader2 className="h-8 w-8 animate-spin text-orange-600" />
+              </div>
+            ) : filteredUsers.length === 0 ? (
+              <div className="text-center py-12 text-slate-500">
+                Tidak ada user ditemukan
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead className="bg-slate-50 border-b">
+                    <tr>
+                      <th className="text-left px-4 py-3 text-xs font-medium text-slate-500 uppercase">Login ID</th>
+                      <th className="text-left px-4 py-3 text-xs font-medium text-slate-500 uppercase">Nama</th>
+                      <th className="text-left px-4 py-3 text-xs font-medium text-slate-500 uppercase">Role</th>
+                      <th className="text-left px-4 py-3 text-xs font-medium text-slate-500 uppercase">Status</th>
+                      <th className="text-right px-4 py-3 text-xs font-medium text-slate-500 uppercase">Aksi</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y">
+                    {filteredUsers.map((user) => (
+                      <tr key={user.id} className="hover:bg-slate-50 transition-colors">
+                        <td className="px-4 py-3 font-mono text-xs">{user.loginId}</td>
+                        <td className="px-4 py-3 font-medium">{user.namaLogin}</td>
+                        <td className="px-4 py-3">
+                          <Badge variant="outline" className={`text-xs ${roleBadgeClass[user.aksesLevel] || ""}`}>
+                            <Shield className="h-3 w-3 mr-1" />
+                            {user.aksesLevel}
+                          </Badge>
+                        </td>
+                        <td className="px-4 py-3">
+                          <Badge variant={user.status ? "default" : "secondary"} className="text-xs">
+                            {user.status ? "Aktif" : "Nonaktif"}
+                          </Badge>
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <div className="flex items-center justify-end gap-1">
+                            <Button variant="ghost" size="sm" onClick={() => openEdit(user)}>
+                              <Edit className="h-3.5 w-3.5" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleToggleActive(user)}
+                              className={user.status ? "text-red-500 hover:text-red-700" : "text-green-500 hover:text-green-700"}
+                            >
+                              {user.status ? <X className="h-3.5 w-3.5" /> : <Check className="h-3.5 w-3.5" />}
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
+
+      {/* Add/Edit Dialog */}
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{editUser ? "Edit User" : "Tambah User Baru"}</DialogTitle>
+            <DialogDescription>
+              {editUser ? "Update informasi user" : "Buat akun pengguna baru"}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 py-2">
+            <div>
+              <label className="text-sm font-medium text-slate-700 mb-1 block">Login ID</label>
+              <Input
+                value={form.loginId}
+                onChange={(e) => setForm({ ...form, loginId: e.target.value })}
+                placeholder="contoh: kasir01"
+                disabled={!!editUser}
+              />
+            </div>
+
+            <div>
+              <label className="text-sm font-medium text-slate-700 mb-1 block">Nama</label>
+              <Input
+                value={form.namaLogin}
+                onChange={(e) => setForm({ ...form, namaLogin: e.target.value })}
+                placeholder="Nama pengguna"
+              />
+            </div>
+
+            <div>
+              <label className="text-sm font-medium text-slate-700 mb-1 block">
+                Password {editUser && "(kosongkan jika tidak diubah)"}
+              </label>
+              <Input
+                type="password"
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                placeholder={editUser ? "••••••••" : "Minimal 6 karakter"}
+              />
+            </div>
+
+            <div>
+              <label className="text-sm font-medium text-slate-700 mb-1 block">Role</label>
+              <div className="grid grid-cols-2 gap-2">
+                {ROLES.map((role) => (
+                  <button
+                    key={role}
+                    onClick={() => setForm({ ...form, aksesLevel: role })}
+                    className={`px-3 py-2 rounded-lg border text-sm font-medium transition-all
+                      ${form.aksesLevel === role
+                        ? "bg-orange-50 border-orange-300 text-orange-700"
+                        : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+                      }`}
+                  >
+                    {role}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDialogOpen(false)}>
+              Batal
+            </Button>
+            <Button onClick={handleSave} disabled={saving} className="bg-orange-600 hover:bg-orange-700">
+              {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+              {editUser ? "Simpan" : "Buat User"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </AdminLayout>
   );
 }

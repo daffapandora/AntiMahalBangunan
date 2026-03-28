@@ -59,30 +59,38 @@ export async function validateStock(
 
 /**
  * Batch validate stock for multiple items
+ * OPTIMIZED: Uses single findMany query instead of N queries
  */
 export async function validateCartStock(items: CheckoutPayload["items"]): Promise<{
   isValid: boolean;
   insufficientStock: { productId: string; productName: string; requested: number; available: number }[];
 }> {
+  // Batch query - O(1) instead of O(n)
+  const productIds = items.map(item => item.productId);
+  const products = await prisma.product.findMany({
+    where: { id: { in: productIds } },
+    select: { id: true, name: true, stock: true },
+  });
+
+  // Create lookup map for O(1) access
+  const productMap = new Map(products.map(p => [p.id, p]));
+
   const insufficientStock: { productId: string; productName: string; requested: number; available: number }[] = [];
 
   for (const item of items) {
-    const product = await prisma.product.findUnique({
-      where: { id: item.productId },
-      select: { name: true, stock: true },
-    });
+    const product = productMap.get(item.productId);
+    const requiredStock = item.quantity * item.conversionFactor;
 
     if (!product) {
       insufficientStock.push({
         productId: item.productId,
         productName: "Unknown Product",
-        requested: item.quantity * item.conversionFactor,
+        requested: requiredStock,
         available: 0,
       });
       continue;
     }
 
-    const requiredStock = item.quantity * item.conversionFactor;
     if (product.stock < requiredStock) {
       insufficientStock.push({
         productId: item.productId,
@@ -111,9 +119,9 @@ export async function generateInvoiceNumber(): Promise<string> {
   const now = new Date();
   const dateStr = now.toISOString().slice(0, 10).replace(/-/g, ""); // YYYYMMDD
 
-  // Get today's transaction count
-  const startOfDay = new Date(now.setHours(0, 0, 0, 0));
-  const endOfDay = new Date(now.setHours(23, 59, 59, 999));
+  // Create separate Date objects for start and end of day
+  const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+  const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
 
   const todayCount = await prisma.transaction.count({
     where: {
@@ -124,8 +132,10 @@ export async function generateInvoiceNumber(): Promise<string> {
     },
   });
 
+  // Add random suffix to prevent race condition collisions
+  const randomSuffix = Math.floor(Math.random() * 1000).toString().padStart(3, "0");
   const sequence = String(todayCount + 1).padStart(3, "0");
-  return `INV-${dateStr}-${sequence}`;
+  return `INV-${dateStr}-${sequence}-${randomSuffix}`;
 }
 
 // ============================================
@@ -163,10 +173,11 @@ export async function processCheckout(payload: CheckoutPayload): Promise<Checkou
       };
     }
 
-    // Step 2: Execute atomic transaction
+    // Step 2: Generate invoice number BEFORE transaction to reduce transaction time
+    const invoiceNo = await generateInvoiceNumber();
+
+    // Step 3: Execute atomic transaction with increased timeout
     const result = await prisma.$transaction(async (tx: any) => {
-      // Generate unique invoice number
-      const invoiceNo = await generateInvoiceNumber();
 
       // Create transaction header
       const transaction = await tx.transaction.create({
@@ -199,6 +210,9 @@ export async function processCheckout(payload: CheckoutPayload): Promise<Checkou
         // Calculate stock deduction in BASE UNITS
         const stockToDeduct = item.quantity * item.conversionFactor;
 
+        // DEBUG: Can be enabled via env flag if needed
+        // const productBefore = await tx.product.findUnique({ where: { id: item.productId }, select: { stock: true, name: true } });
+
         // Deduct stock from product
         const updatedProduct = await tx.product.update({
           where: { id: item.productId },
@@ -208,6 +222,8 @@ export async function processCheckout(payload: CheckoutPayload): Promise<Checkou
             },
           },
         });
+
+        // DEBUG: Stock deduction completed for item
 
         // Create stock history for audit trail
         await tx.stockHistory.create({
@@ -227,6 +243,9 @@ export async function processCheckout(payload: CheckoutPayload): Promise<Checkou
       }
 
       return { invoiceNo, transactionId: transaction.id };
+    }, {
+      maxWait: 10000,  // Maximum time to wait for a transaction to start (10s)
+      timeout: 30000,  // Maximum time for the transaction to complete (30s)
     });
 
     return {
@@ -284,6 +303,9 @@ export async function adjustStock(
           createdBy: userId,
         },
       });
+    }, {
+      maxWait: 5000,
+      timeout: 15000,
     });
 
     return { success: true };
@@ -310,7 +332,7 @@ export async function searchProductsForPOS(query: string) {
       isActive: true,
       OR: [
         { name: { contains: query, mode: "insensitive" } },
-        { 
+        {
           units: {
             some: {
               barcode: query,

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
+import { toast } from "sonner";
 import {
   ColumnDef,
   flexRender,
@@ -41,6 +42,19 @@ import { formatCurrency, formatNumber, cn } from "@/lib/utils";
 import { AdminLayout } from "@/components/admin/admin-layout";
 
 // Product type
+// Type for API product update payload
+interface ProductUpdatePayload {
+  name: string;
+  baseUnit: string;
+  stock: number;
+  minStock: number;
+  categoryId?: string;
+  supplierName?: string;
+  supplierCode?: string;
+  description?: string;
+  image?: string;
+}
+
 type Product = {
   id: string;
   image: string | null;
@@ -58,138 +72,6 @@ type Product = {
   description?: string;
 };
 
-// Dummy product data
-const dummyProducts: Product[] = [
-  {
-    id: "1",
-    image: null,
-    name: "Semen Gresik 50kg",
-    sku: "SEM-GRS-50",
-    category: "Semen",
-    categoryId: 1,
-    baseUnit: "Sak",
-    stock: 450,
-    minStock: 100,
-    buyPrice: 65000,
-    sellPrice: 75000,
-    units: [
-      { unit: "Sak", factor: 1 },
-      { unit: "Truk", factor: 200 },
-    ],
-  },
-  {
-    id: "2",
-    image: null,
-    name: "Besi Beton 10mm",
-    sku: "BES-BET-10",
-    category: "Besi",
-    categoryId: 1,
-    baseUnit: "Batang",
-    stock: 80,
-    minStock: 50,
-    buyPrice: 85000,
-    sellPrice: 95000,
-    units: [
-      { unit: "Batang", factor: 1 },
-      { unit: "Lonjor", factor: 6 },
-    ],
-  },
-  {
-    id: "3",
-    image: null,
-    name: "Cat Tembok Avian 20L",
-    sku: "CAT-AVI-20",
-    category: "Cat",
-    categoryId: 3,
-    baseUnit: "Pail",
-    stock: 25,
-    minStock: 50,
-    buyPrice: 350000,
-    sellPrice: 400000,
-    units: [{ unit: "Pail", factor: 1 }],
-  },
-  {
-    id: "4",
-    image: null,
-    name: "Paku 2 inch",
-    sku: "PKU-2IN-1K",
-    category: "Hardware",
-    categoryId: 2,
-    baseUnit: "Kg",
-    stock: 8,
-    minStock: 20,
-    buyPrice: 18000,
-    sellPrice: 22000,
-    units: [
-      { unit: "Kg", factor: 1 },
-      { unit: "Ons", factor: 0.1 },
-      { unit: "Karton", factor: 25 },
-    ],
-  },
-  {
-    id: "5",
-    image: null,
-    name: "Keramik Platinum 40x40",
-    sku: "KER-PLT-40",
-    category: "Keramik",
-    categoryId: 1,
-    baseUnit: "Dus",
-    stock: 180,
-    minStock: 50,
-    buyPrice: 45000,
-    sellPrice: 55000,
-    units: [
-      { unit: "Dus", factor: 1 },
-      { unit: "Pcs", factor: 0.25 },
-    ],
-  },
-  {
-    id: "6",
-    image: null,
-    name: "Pasir Cor",
-    sku: "PSR-COR-M3",
-    category: "Material",
-    categoryId: 5,
-    baseUnit: "M³",
-    stock: 150,
-    minStock: 30,
-    buyPrice: 350000,
-    sellPrice: 425000,
-    units: [
-      { unit: "M³", factor: 1 },
-      { unit: "Truk", factor: 8 },
-    ],
-  },
-  {
-    id: "7",
-    image: null,
-    name: "Triplek 3mm",
-    sku: "TPK-3MM",
-    category: "Kayu",
-    categoryId: 4,
-    baseUnit: "Lembar",
-    stock: 65,
-    minStock: 40,
-    buyPrice: 75000,
-    sellPrice: 90000,
-    units: [{ unit: "Lembar", factor: 1 }],
-  },
-  {
-    id: "8",
-    image: null,
-    name: "Kunci Pas Set",
-    sku: "KNC-PAS-SET",
-    category: "Tools",
-    categoryId: 2,
-    baseUnit: "Set",
-    stock: 5,
-    minStock: 15,
-    buyPrice: 125000,
-    sellPrice: 150000,
-    units: [{ unit: "Set", factor: 1 }],
-  },
-];
-
 export default function InventoryPage() {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
@@ -201,7 +83,9 @@ export default function InventoryPage() {
   const [categories, setCategories] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [userRole, setUserRole] = useState<string | null>(null);
+
   const [formData, setFormData] = useState({
     name: "",
     categoryId: "",
@@ -214,24 +98,81 @@ export default function InventoryPage() {
     unitName: "",
     unitFactor: 1,
     unitPrice: 0,
+    image: "",
   });
 
   // Fetch categories and products on mount
   useEffect(() => {
     fetchCategories();
     fetchProducts();
+    fetchUserRole();
   }, []);
+
+  // Fetch user role
+  const fetchUserRole = async () => {
+    try {
+      const res = await fetch("/api/auth/me");
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success && data.user) {
+          setUserRole(data.user.role);
+        }
+      }
+    } catch (error) {
+      console.error("Error fetching user role:", error);
+    }
+  };
+
+  // Handle image upload and convert to base64
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        toast.error('File harus berupa gambar (JPG, PNG, dll)');
+        return;
+      }
+      // Validate file size (max 2MB)
+      if (file.size > 2 * 1024 * 1024) {
+        toast.error('Ukuran gambar maksimal 2MB');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64String = reader.result as string;
+        setImagePreview(base64String);
+        setFormData({ ...formData, image: base64String });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  // Remove image
+  const handleRemoveImage = () => {
+    setImagePreview(null);
+    setFormData({ ...formData, image: "" });
+  };
 
   const fetchProducts = async () => {
     setIsLoading(true);
     try {
       const res = await fetch("/api/products");
       if (res.ok) {
-        const data = await res.json();
+        // Check if response is JSON
+        const contentType = res.headers.get("content-type");
+        if (!contentType || !contentType.includes("application/json")) {
+          console.error("Expected JSON but got:", contentType);
+          setIsLoading(false);
+          return;
+        }
+
+        const response = await res.json();
+        const data = response.products || [];
         // Transform database products to match Product type
         const transformedProducts = data.map((p: any) => ({
           id: p.id,
-          image: null,
+          image: p.image || null,
           name: p.name,
           sku: p.supplierCode || "",
           category: p.category?.name || "",
@@ -250,12 +191,13 @@ export default function InventoryPage() {
         }));
         setProducts(transformedProducts);
       } else {
-        // Fallback to dummy data if API fails
-        setProducts(dummyProducts);
+        // Show empty state instead of dummy data
+        console.error("Failed to fetch products from API");
+        setProducts([]);
       }
     } catch (error) {
       console.error("Error fetching products:", error);
-      setProducts(dummyProducts);
+      setProducts([]);
     } finally {
       setIsLoading(false);
     }
@@ -265,9 +207,16 @@ export default function InventoryPage() {
     try {
       const res = await fetch("/api/categories");
       if (res.ok) {
-        const data = await res.json();
+        // Check if response is JSON
+        const contentType = res.headers.get("content-type");
+        if (!contentType || !contentType.includes("application/json")) {
+          console.error("Expected JSON but got:", contentType);
+          return;
+        }
+
+        const response = await res.json();
+        const data = response.categories || [];
         setCategories(data);
-        console.log("Categories loaded:", data); // Debug
       } else {
         console.error("Failed to fetch categories");
       }
@@ -278,7 +227,7 @@ export default function InventoryPage() {
 
   const handleAddProduct = async () => {
     if (!formData.name || !formData.categoryId || !formData.baseUnit) {
-      alert("Mohon isi semua field yang diperlukan");
+      toast.warning("Mohon isi semua field yang diperlukan");
       return;
     }
 
@@ -296,22 +245,25 @@ export default function InventoryPage() {
           supplierName: formData.supplierName || null,
           supplierCode: formData.supplierCode || null,
           description: formData.description || null,
+          image: formData.image || null,
           units: formData.unitName
             ? [
-                {
-                  unit: formData.unitName,
-                  conversionFactor: formData.unitFactor,
-                  sellPrice: formData.unitPrice,
-                  buyPrice: 0,
-                },
-              ]
+              {
+                name: formData.unitName, // Changed from 'unit' to 'name'
+                conversionFactor: formData.unitFactor,
+                sellPrice: formData.unitPrice,
+                buyPrice: formData.unitPrice, // Use same as sellPrice for now
+                barcode: null,
+                isActive: true,
+              },
+            ]
             : [],
         }),
       });
 
       if (res.ok) {
         const newProduct = await res.json();
-        alert("Produk berhasil ditambahkan!");
+        toast.success("Produk berhasil ditambahkan!");
         setIsAddModalOpen(false);
         // Reset form
         setFormData({
@@ -326,25 +278,26 @@ export default function InventoryPage() {
           unitName: "",
           unitFactor: 1,
           unitPrice: 0,
+          image: "",
         });
+        setImagePreview(null);
         // Refresh products
         fetchProducts();
       } else {
         const error = await res.json();
-        alert(`Gagal menambahkan produk: ${error.error}`);
+        toast.error(`Gagal menambahkan produk: ${error.error}`);
       }
     } catch (error) {
       console.error("Error adding product:", error);
-      alert("Terjadi kesalahan saat menambahkan produk");
+      toast.error("Terjadi kesalahan saat menambahkan produk");
     } finally {
       setIsSaving(false);
     }
   };
 
   const handleEditProduct = (product: Product) => {
-    console.log("=== EDIT PRODUCT CLICKED ===");
-    console.log("Product:", product);
     setSelectedProduct(product);
+    setImagePreview(product.image);
     setFormData({
       name: product.name,
       categoryId: product.categoryId ? product.categoryId.toString() : "",
@@ -357,6 +310,7 @@ export default function InventoryPage() {
       unitName: "",
       unitFactor: 1,
       unitPrice: product.sellPrice,
+      image: product.image || "",
     });
     setIsEditModalOpen(true);
   };
@@ -365,17 +319,13 @@ export default function InventoryPage() {
     if (!selectedProduct) return;
 
     if (!formData.name || !formData.baseUnit) {
-      alert("Nama produk dan unit dasar harus diisi");
+      toast.warning("Nama produk dan unit dasar harus diisi");
       return;
     }
 
     setIsSaving(true);
     try {
-      console.log("=== FRONTEND UPDATE REQUEST ===");
-      console.log("Product ID:", selectedProduct.id);
-      console.log("Form Data:", formData);
-      
-      const updatePayload: any = {
+      const updatePayload: ProductUpdatePayload = {
         name: formData.name,
         baseUnit: formData.baseUnit,
         stock: parseFloat(formData.stock.toString()),
@@ -395,35 +345,27 @@ export default function InventoryPage() {
       if (formData.description) {
         updatePayload.description = formData.description;
       }
+      if (formData.image) {
+        updatePayload.image = formData.image;
+      }
 
-      console.log("Update payload:", updatePayload);
-      
       const res = await fetch(`/api/products/${selectedProduct.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(updatePayload),
       });
 
-      console.log("Response status:", res.status);
-      console.log("Response headers:", Object.fromEntries(res.headers.entries()));
-      
-      // Try to get response text first
+      // Parse response
       const responseText = await res.text();
-      console.log("Response text:", responseText);
-      
-      let responseData;
+      let responseData: { error?: string; details?: string; type?: string };
       try {
         responseData = responseText ? JSON.parse(responseText) : {};
-      } catch (parseError) {
-        console.error("Failed to parse response as JSON:", parseError);
+      } catch {
         responseData = { error: "Invalid response format", details: responseText };
       }
-      
-      console.log("Parsed response data:", responseData);
 
       if (res.ok) {
-        console.log("✅ Product updated successfully!");
-        alert("Produk berhasil diupdate!");
+        toast.success("Produk berhasil diupdate!");
         setIsEditModalOpen(false);
         setSelectedProduct(null);
         // Reset form
@@ -439,21 +381,18 @@ export default function InventoryPage() {
           unitName: "",
           unitFactor: 1,
           unitPrice: 0,
+          image: "",
         });
+        setImagePreview(null);
         // Refresh products
         fetchProducts();
       } else {
-        console.error("❌ Update failed:", responseData);
         const errorMsg = responseData.error || "Unknown error";
         const errorDetails = responseData.details || "";
-        const errorType = responseData.type || "Unknown";
-        alert(
-          `Gagal mengupdate produk:\nError: ${errorMsg}\nDetails: ${errorDetails}\nType: ${errorType}`
-        );
+        toast.error(`Gagal mengupdate produk: ${errorMsg}${errorDetails ? ` - ${errorDetails}` : ""}`);
       }
     } catch (error) {
-      console.error("❌ Exception during update:", error);
-      alert("Terjadi kesalahan saat mengupdate produk: " + (error as Error).message);
+      toast.error("Terjadi kesalahan saat mengupdate produk: " + (error as Error).message);
     } finally {
       setIsSaving(false);
     }
@@ -467,15 +406,15 @@ export default function InventoryPage() {
         });
 
         if (res.ok) {
-          alert("Produk berhasil dihapus!");
+          toast.success("Produk berhasil dihapus!");
           // Refresh products
           fetchProducts();
         } else {
-          alert("Gagal menghapus produk");
+          toast.error("Gagal menghapus produk");
         }
       } catch (error) {
         console.error("Error deleting product:", error);
-        alert("Terjadi kesalahan saat menghapus produk");
+        toast.error("Terjadi kesalahan saat menghapus produk");
       }
     }
   };
@@ -523,6 +462,15 @@ export default function InventoryPage() {
         header: "Category",
         cell: ({ row }) => (
           <Badge variant="secondary">{row.original.category}</Badge>
+        ),
+      },
+      {
+        accessorKey: "supplierName",
+        header: "Supplier",
+        cell: ({ row }) => (
+          <span className="text-sm text-slate-600">
+            {row.original.supplierName || "-"}
+          </span>
         ),
       },
       {
@@ -699,7 +647,9 @@ export default function InventoryPage() {
                 unitName: "",
                 unitFactor: 1,
                 unitPrice: 0,
+                image: "",
               });
+              setImagePreview(null);
             }
           }}>
             <DialogTrigger asChild>
@@ -716,6 +666,64 @@ export default function InventoryPage() {
                 </DialogDescription>
               </DialogHeader>
               <div className="grid gap-6 py-4">
+                {/* Image Upload */}
+                <div className="space-y-4">
+                  <h3 className="text-sm font-semibold text-slate-700 border-b pb-2">
+                    Gambar Produk
+                  </h3>
+                  <div className="flex items-start gap-4">
+                    {/* Image Preview */}
+                    <div className="shrink-0">
+                      <div className="w-32 h-32 border-2 border-dashed border-slate-300 rounded-lg overflow-hidden bg-slate-50 flex items-center justify-center">
+                        {imagePreview ? (
+                          <img
+                            src={imagePreview}
+                            alt="Preview"
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <ImageIcon className="h-12 w-12 text-slate-400" />
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Upload Controls */}
+                    <div className="flex-1 space-y-2">
+                      <label className="text-sm font-medium text-slate-700">
+                        Upload Gambar (Opsional)
+                      </label>
+                      <div className="flex gap-2">
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleImageUpload}
+                          className="hidden"
+                          id="image-upload"
+                        />
+                        <label
+                          htmlFor="image-upload"
+                          className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg cursor-pointer text-sm font-medium transition-colors"
+                        >
+                          Pilih Gambar
+                        </label>
+                        {imagePreview && (
+                          <button
+                            type="button"
+                            onClick={handleRemoveImage}
+                            className="px-4 py-2 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg text-sm font-medium transition-colors"
+                          >
+                            <X className="h-4 w-4 inline mr-1" />
+                            Hapus
+                          </button>
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-500">
+                        Format: JPG, PNG, GIF. Maksimal 2MB. Gambar akan disimpan sebagai teks (base64).
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
                 {/* Basic Info */}
                 <div className="space-y-4">
                   <h3 className="text-sm font-semibold text-slate-700 border-b pb-2">
@@ -760,14 +768,13 @@ export default function InventoryPage() {
                         className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent bg-white text-slate-900 cursor-pointer"
                         value={formData.categoryId}
                         onChange={(e) => {
-                          console.log("Category selected:", e.target.value);
                           setFormData({ ...formData, categoryId: e.target.value });
                         }}
                       >
                         <option value="" className="text-slate-500">
                           {categories.length === 0 ? "Loading categories..." : "Pilih Kategori"}
                         </option>
-                        {categories.map((cat) => (
+                        {Array.isArray(categories) && categories.map((cat) => (
                           <option key={cat.id} value={cat.id} className="text-slate-900">
                             {cat.name}
                           </option>
@@ -998,19 +1005,22 @@ export default function InventoryPage() {
             </CardContent>
           </Card>
 
-          <Card className="border-l-4 border-l-green-600">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-slate-600">
-                Total Inventory Value
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-slate-900">
-                {formatCurrency(stats.totalValue)}
-              </div>
-              <p className="text-xs text-slate-500 mt-1">At buy price</p>
-            </CardContent>
-          </Card>
+          {/* Total Inventory Value - Only visible to SUPER_ADMIN and ADMIN */}
+          {(userRole === "SUPER_ADMIN" || userRole === "ADMIN") && (
+            <Card className="border-l-4 border-l-green-600">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm font-medium text-slate-600">
+                  Total Inventory Value
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold text-slate-900">
+                  {formatCurrency(stats.totalValue)}
+                </div>
+                <p className="text-xs text-slate-500 mt-1">At buy price</p>
+              </CardContent>
+            </Card>
+          )}
 
           <Card className="border-l-4 border-l-orange-600">
             <CardHeader className="pb-2">
@@ -1061,9 +1071,9 @@ export default function InventoryPage() {
                           {header.isPlaceholder
                             ? null
                             : flexRender(
-                                header.column.columnDef.header,
-                                header.getContext()
-                              )}
+                              header.column.columnDef.header,
+                              header.getContext()
+                            )}
                         </th>
                       ))}
                     </tr>
@@ -1116,7 +1126,7 @@ export default function InventoryPage() {
                 to{" "}
                 {Math.min(
                   (table.getState().pagination.pageIndex + 1) *
-                    table.getState().pagination.pageSize,
+                  table.getState().pagination.pageSize,
                   table.getFilteredRowModel().rows.length
                 )}{" "}
                 of {table.getFilteredRowModel().rows.length} results
@@ -1178,6 +1188,64 @@ export default function InventoryPage() {
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-6 py-4">
+            {/* Image Upload */}
+            <div className="space-y-4">
+              <h3 className="text-sm font-semibold text-slate-700 border-b pb-2">
+                Gambar Produk
+              </h3>
+              <div className="flex items-start gap-4">
+                {/* Image Preview */}
+                <div className="shrink-0">
+                  <div className="w-32 h-32 border-2 border-dashed border-slate-300 rounded-lg overflow-hidden bg-slate-50 flex items-center justify-center">
+                    {imagePreview ? (
+                      <img
+                        src={imagePreview}
+                        alt="Preview"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <ImageIcon className="h-12 w-12 text-slate-400" />
+                    )}
+                  </div>
+                </div>
+
+                {/* Upload Controls */}
+                <div className="flex-1 space-y-2">
+                  <label className="text-sm font-medium text-slate-700">
+                    Upload Gambar (Opsional)
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageUpload}
+                      className="hidden"
+                      id="image-upload-edit"
+                    />
+                    <label
+                      htmlFor="image-upload-edit"
+                      className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg cursor-pointer text-sm font-medium transition-colors"
+                    >
+                      Pilih Gambar
+                    </label>
+                    {imagePreview && (
+                      <button
+                        type="button"
+                        onClick={handleRemoveImage}
+                        className="px-4 py-2 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg text-sm font-medium transition-colors"
+                      >
+                        <X className="h-4 w-4 inline mr-1" />
+                        Hapus
+                      </button>
+                    )}
+                  </div>
+                  <p className="text-xs text-slate-500">
+                    Format: JPG, PNG, GIF. Maksimal 2MB. Gambar akan disimpan sebagai teks (base64).
+                  </p>
+                </div>
+              </div>
+            </div>
+
             <div className="space-y-4">
               <h3 className="text-sm font-semibold text-slate-700 border-b pb-2">
                 Informasi Produk

@@ -1,282 +1,151 @@
-// scripts/seed.ts
-// Script untuk mengisi database dengan data awal
-import { PrismaClient } from '@prisma/client';
-import bcrypt from 'bcryptjs';
+import { PrismaClient } from "@prisma/client";
+import { Pool } from "pg";
+import { PrismaPg } from "@prisma/adapter-pg";
+import bcrypt from "bcryptjs";
+import "dotenv/config";
 
-const prisma = new PrismaClient();
+const databaseUrl = process.env.DIRECT_URL || process.env.DATABASE_URL;
+if (!databaseUrl) throw new Error("DATABASE_URL or DIRECT_URL required");
+
+const pool = new Pool({ connectionString: databaseUrl });
+const adapter = new PrismaPg(pool);
+const prisma = new PrismaClient({ adapter });
 
 async function main() {
-  console.log('🌱 Mulai seeding database...');
+  console.log("🌱 Seeding database...\n");
 
-  // Hapus data lama di development
-  if (process.env.NODE_ENV === 'development') {
-    console.log('⚠️  Development mode: Menghapus data lama...');
-    await prisma.transactionItem.deleteMany();
-    await prisma.transaction.deleteMany();
-    await prisma.stockHistory.deleteMany();
-    await prisma.productUnit.deleteMany();
-    await prisma.product.deleteMany();
-    await prisma.category.deleteMany();
-    await prisma.user.deleteMany();
+  // 1. Create default Manager user
+  const managerExists = await prisma.user.findFirst({
+    where: { aksesLevel: "Manager" },
+  });
+
+  if (!managerExists) {
+    const hash = await bcrypt.hash("manager123", 10);
+    await prisma.user.create({
+      data: {
+        loginId: "manager",
+        namaLogin: "Manager",
+        passwordHash: hash,
+        aksesLevel: "Manager",
+        status: true,
+      },
+    });
+    console.log("✅ Manager user created (login: manager / pass: manager123)");
+  } else {
+    console.log("⏭️  Manager user already exists, skipping.");
   }
 
-  // 1. Buat Users
-  console.log('👤 Membuat users...');
-  const adminPassword = await bcrypt.hash('admin123', 10);
-  const cashierPassword = await bcrypt.hash('kasir123', 10);
-
-  const admin = await prisma.user.create({
-    data: {
-      name: 'Admin Toko',
-      username: 'admin',
-      passwordHash: adminPassword,
-      role: 'ADMIN',
-      isActive: true,
-    },
+  // 2. Create default Kasir user
+  const kasirExists = await prisma.user.findFirst({
+    where: { loginId: "kasir" },
   });
 
-  const cashier = await prisma.user.create({
-    data: {
-      name: 'Kasir 1',
-      username: 'kasir',
-      passwordHash: cashierPassword,
-      role: 'CASHIER',
-      isActive: true,
-    },
-  });
-
-  console.log('✅ Users berhasil dibuat:');
-  console.log('   - Admin: username=admin, password=admin123');
-  console.log('   - Kasir: username=kasir, password=kasir123');
-
-  // 2. Buat Categories
-  console.log('\n📦 Membuat kategori produk...');
-  const categories = await Promise.all([
-    prisma.category.create({
-      data: { name: 'Semen & Pasir', slug: 'semen-pasir' },
-    }),
-    prisma.category.create({
-      data: { name: 'Cat & Finishing', slug: 'cat-finishing' },
-    }),
-    prisma.category.create({
-      data: { name: 'Paku & Sekrup', slug: 'paku-sekrup' },
-    }),
-    prisma.category.create({
-      data: { name: 'Kayu & Triplek', slug: 'kayu-triplek' },
-    }),
-    prisma.category.create({
-      data: { name: 'Pipa & Plumbing', slug: 'pipa-plumbing' },
-    }),
-  ]);
-
-  console.log(`✅ ${categories.length} kategori berhasil dibuat`);
-
-  // 3. Buat Products dengan Units
-  console.log('\n🏗️  Membuat produk dengan unit...');
-
-  // Produk 1: Semen Gresik
-  const semen = await prisma.product.create({
-    data: {
-      name: 'Semen Gresik',
-      categoryId: categories[0].id,
-      description: 'Semen Portland Type I - 50kg',
-      baseUnit: 'Sak',
-      stock: 100,
-      minStock: 10,
-      supplierName: 'PT Semen Indonesia',
-      supplierCode: 'SGR-50',
-      units: {
-        create: [
-          {
-            name: 'Sak',
-            conversionFactor: 1,
-            buyPrice: 60000,
-            sellPrice: 65000,
-          },
-          {
-            name: 'DO (50 Sak)',
-            conversionFactor: 50,
-            buyPrice: 2950000,
-            sellPrice: 3150000,
-          },
-        ],
+  if (!kasirExists) {
+    const hash = await bcrypt.hash("kasir123", 10);
+    await prisma.user.create({
+      data: {
+        loginId: "kasir",
+        namaLogin: "Kasir 1",
+        passwordHash: hash,
+        aksesLevel: "Kasir",
+        status: true,
       },
-    },
+    });
+    console.log("✅ Kasir user created (login: kasir / pass: kasir123)");
+  }
+
+  // 3. Create default "UMUM" customer
+  const umumExists = await prisma.customer.findFirst({
+    where: { kode: "UMUM" },
   });
 
-  // Produk 2: Cat Tembok Avitex
-  const cat = await prisma.product.create({
-    data: {
-      name: 'Cat Tembok Avitex',
-      categoryId: categories[1].id,
-      description: 'Cat tembok interior - Putih',
-      baseUnit: 'Kaleng',
-      stock: 50,
-      minStock: 5,
-      units: {
-        create: [
-          {
-            name: 'Kaleng 5kg',
-            conversionFactor: 1,
-            buyPrice: 85000,
-            sellPrice: 95000,
-          },
-          {
-            name: 'Kaleng 25kg',
-            conversionFactor: 5,
-            buyPrice: 400000,
-            sellPrice: 450000,
-          },
-        ],
+  if (!umumExists) {
+    await prisma.customer.create({
+      data: {
+        kode: "UMUM",
+        nama: "-",
+        top: 0,
+        plafond: 0,
+        jenisHarga: "Normal",
+        status: true,
       },
-    },
+    });
+    console.log("✅ Customer UMUM created");
+  }
+
+  // 4. Create default Kas (cash register)
+  const kasExists = await prisma.kasBank.findFirst({
+    where: { kode: "KAS01" },
   });
 
-  // Produk 3: Paku Payung
-  const paku = await prisma.product.create({
-    data: {
-      name: 'Paku Payung',
-      categoryId: categories[2].id,
-      description: 'Paku payung ukuran 3 inch',
-      baseUnit: 'Kg',
-      stock: 200,
-      minStock: 20,
-      units: {
-        create: [
-          {
-            name: 'Kg',
-            conversionFactor: 1,
-            buyPrice: 18000,
-            sellPrice: 22000,
-          },
-          {
-            name: 'Dus (25 Kg)',
-            conversionFactor: 25,
-            buyPrice: 425000,
-            sellPrice: 520000,
-          },
-        ],
+  if (!kasExists) {
+    await prisma.kasBank.create({
+      data: {
+        kode: "KAS01",
+        nama: "Kas Kasir",
+        tipe: "Kas",
+        saldoAwal: 0,
+        status: true,
       },
-    },
-  });
+    });
+    console.log("✅ Kas Kasir (KAS01) created");
+  }
 
-  // Produk 4: Triplek 4mm
-  const triplek = await prisma.product.create({
-    data: {
-      name: 'Triplek 4mm',
-      categoryId: categories[3].id,
-      description: 'Triplek ukuran 122x244 cm',
-      baseUnit: 'Lembar',
-      stock: 30,
-      minStock: 5,
-      units: {
-        create: [
-          {
-            name: 'Lembar',
-            conversionFactor: 1,
-            buyPrice: 65000,
-            sellPrice: 75000,
-          },
-          {
-            name: 'Paket (10 Lembar)',
-            conversionFactor: 10,
-            buyPrice: 630000,
-            sellPrice: 720000,
-          },
-        ],
-      },
-    },
-  });
+  // 5. Seed some sample categories
+  const categories = [
+    { kode: "KRM", nama: "Keramik" },
+    { kode: "SMN", nama: "Semen" },
+    { kode: "BSI", nama: "Besi & Baja" },
+    { kode: "CAT", nama: "Cat" },
+    { kode: "KYU", nama: "Kayu" },
+    { kode: "PPA", nama: "Pipa PVC" },
+    { kode: "ELK", nama: "Elektrikal" },
+    { kode: "ATP", nama: "Atap" },
+    { kode: "PSR", nama: "Pasir & Batu" },
+    { kode: "ALT", nama: "Alat Tukang" },
+    { kode: "KCA", nama: "Kaca & Glassblock" },
+  ];
 
-  // Produk 5: Pipa PVC 1/2 inch
-  const pipa = await prisma.product.create({
-    data: {
-      name: 'Pipa PVC 1/2 inch',
-      categoryId: categories[4].id,
-      description: 'Pipa PVC air bersih 1/2 inch - 4 meter',
-      baseUnit: 'Batang',
-      stock: 80,
-      minStock: 10,
-      units: {
-        create: [
-          {
-            name: 'Batang',
-            conversionFactor: 1,
-            buyPrice: 25000,
-            sellPrice: 30000,
-          },
-          {
-            name: 'Paket (20 Batang)',
-            conversionFactor: 20,
-            buyPrice: 480000,
-            sellPrice: 570000,
-          },
-        ],
-      },
-    },
-  });
+  for (const cat of categories) {
+    const exists = await prisma.kategori.findFirst({ where: { kode: cat.kode } });
+    if (!exists) {
+      await prisma.kategori.create({
+        data: { kode: cat.kode, nama: cat.nama, status: true },
+      });
+    }
+  }
+  console.log(`✅ ${categories.length} kategori seeded`);
 
-  console.log('✅ 5 produk berhasil dibuat dengan unit masing-masing');
+  // 6. Seed basic satuan
+  const satuans = [
+    { kode: "PCS", nama: "Pcs", konversi: 1 },
+    { kode: "DUS", nama: "Dus", konversi: 1 },
+    { kode: "SAK", nama: "Sak", konversi: 1 },
+    { kode: "BTG", nama: "Batang", konversi: 1 },
+    { kode: "LBR", nama: "Lembar", konversi: 1 },
+    { kode: "KG", nama: "Kg", konversi: 1 },
+    { kode: "COLT", nama: "Colt", konversi: 1 },
+    { kode: "MTR", nama: "Meter", konversi: 1 },
+    { kode: "ROL", nama: "Roll", konversi: 1 },
+    { kode: "SET", nama: "Set", konversi: 1 },
+  ];
 
-  // 4. Buat transaksi contoh
-  console.log('\n💰 Membuat transaksi contoh...');
-  const transaction = await prisma.transaction.create({
-    data: {
-      invoiceNo: 'INV-20231215-001',
-      subtotal: 230000,
-      discount: 5000,
-      total: 225000,
-      cash: 250000,
-      change: 25000,
-      cashierId: cashier.id,
-      notes: 'Transaksi contoh',
-      items: {
-        create: [
-          {
-            productId: semen.id,
-            unitName: 'Sak',
-            quantity: 2,
-            priceAtTime: 65000,
-            subtotal: 130000,
-          },
-          {
-            productId: cat.id,
-            unitName: 'Kaleng 5kg',
-            quantity: 1,
-            priceAtTime: 95000,
-            subtotal: 95000,
-          },
-        ],
-      },
-    },
-  });
+  for (const sat of satuans) {
+    const exists = await prisma.satuan.findFirst({ where: { kode: sat.kode } });
+    if (!exists) {
+      await prisma.satuan.create({
+        data: { kode: sat.kode, nama: sat.nama, konversi: sat.konversi, status: true },
+      });
+    }
+  }
+  console.log(`✅ ${satuans.length} satuan seeded`);
 
-  // Update stock
-  await prisma.product.update({
-    where: { id: semen.id },
-    data: { stock: { decrement: 2 } },
-  });
-  await prisma.product.update({
-    where: { id: cat.id },
-    data: { stock: { decrement: 1 } },
-  });
-
-  console.log('✅ Transaksi contoh berhasil dibuat');
-
-  console.log('\n✨ Seeding selesai!');
-  console.log('\n📊 Ringkasan:');
-  console.log('   - 2 Users (1 Admin, 1 Kasir)');
-  console.log('   - 5 Kategori');
-  console.log('   - 5 Produk dengan 10 unit penjualan');
-  console.log('   - 1 Transaksi contoh');
-  console.log('\n🔐 Login Credentials:');
-  console.log('   Admin: username=admin, password=admin123');
-  console.log('   Kasir: username=kasir, password=kasir123');
+  console.log("\n🎉 Seeding complete!");
 }
 
 main()
   .catch((e) => {
-    console.error('❌ Error saat seeding:', e);
+    console.error("❌ Seed failed:", e);
     process.exit(1);
   })
   .finally(async () => {

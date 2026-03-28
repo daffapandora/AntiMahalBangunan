@@ -1,222 +1,298 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
-  Package,
+  Database,
+  Warehouse,
+  ShoppingCart,
   Receipt,
-  Users,
-  Settings,
-  ChevronLeft,
-  ChevronRight,
+  Wallet,
   BarChart3,
-  UserCircle,
+  Users,
+  ChevronDown,
+  ChevronRight,
+  LogOut,
   Menu,
   X,
+  Building2,
+  Loader2,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
+import type { AksesLevel } from "@prisma/client";
+import { getNavItemsForRole, type NavItem } from "@/lib/permissions";
 
-interface AdminLayoutProps {
-  children: React.ReactNode;
+// Icon mapping
+const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+  LayoutDashboard,
+  Database,
+  Warehouse,
+  ShoppingCart,
+  Receipt,
+  Wallet,
+  BarChart3,
+  Users,
+};
+
+interface UserInfo {
+  id: number;
+  loginId: string;
+  namaLogin: string;
+  aksesLevel: AksesLevel;
 }
 
-const navigation = [
-  { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
-  { name: "Inventory", href: "/admin/inventory", icon: Package },
-  { name: "Transactions", href: "/admin/transactions", icon: Receipt },
-  { name: "Reports", href: "/admin/reports", icon: BarChart3 },
-  { name: "Users", href: "/admin/users", icon: Users },
-  { name: "Settings", href: "/admin/settings", icon: Settings },
-];
-
-export function AdminLayout({ children }: AdminLayoutProps) {
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+export function AdminLayout({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
   const pathname = usePathname();
+  const [user, setUser] = useState<UserInfo | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [expandedMenus, setExpandedMenus] = useState<Set<string>>(new Set());
 
-  const handleLogout = async () => {
+  // Fetch current user
+  useEffect(() => {
+    fetch("/api/auth/me")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && data.user) {
+          setUser(data.user);
+        } else {
+          router.push("/login");
+        }
+      })
+      .catch(() => router.push("/login"))
+      .finally(() => setLoading(false));
+  }, [router]);
+
+  // Auto-expand active menu
+  useEffect(() => {
+    if (!user) return;
+    const navItems = getNavItemsForRole(user.aksesLevel);
+    for (const item of navItems) {
+      if (item.children?.some((child) => pathname.startsWith(child.href))) {
+        setExpandedMenus((prev) => new Set(prev).add(item.href));
+      }
+    }
+  }, [pathname, user]);
+
+  const handleLogout = useCallback(async () => {
     await fetch("/api/auth/logout", { method: "POST" });
-    window.location.href = "/login";
+    router.push("/login");
+  }, [router]);
+
+  const toggleMenu = useCallback((href: string) => {
+    setExpandedMenus((prev) => {
+      const next = new Set(prev);
+      if (next.has(href)) next.delete(href);
+      else next.add(href);
+      return next;
+    });
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <div className="text-center">
+          <Loader2 className="h-12 w-12 animate-spin text-orange-600 mx-auto mb-4" />
+          <p className="text-slate-600">Memuat...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) return null;
+
+  const navItems = getNavItemsForRole(user.aksesLevel);
+
+  const roleBadgeColor: Record<string, string> = {
+    Manager: "bg-purple-100 text-purple-700",
+    Admin: "bg-blue-100 text-blue-700",
+    Kasir: "bg-green-100 text-green-700",
+    Gudang: "bg-yellow-100 text-yellow-700",
   };
 
   return (
     <div className="min-h-screen bg-slate-50">
-      {/* Mobile menu button */}
-      <div className="lg:hidden fixed top-0 left-0 right-0 z-50 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Package className="h-6 w-6 text-orange-600" />
-          <span className="font-bold text-slate-900">Anti Mahal</span>
-        </div>
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-        >
-          {mobileMenuOpen ? (
-            <X className="h-5 w-5" />
-          ) : (
-            <Menu className="h-5 w-5" />
-          )}
-        </Button>
-      </div>
+      {/* Mobile sidebar overlay */}
+      {mobileSidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          onClick={() => setMobileSidebarOpen(false)}
+        />
+      )}
 
       {/* Sidebar */}
       <aside
-        className={cn(
-          "fixed top-0 left-0 z-40 h-screen transition-all duration-300 bg-slate-900 border-r border-slate-800",
-          sidebarOpen ? "w-64" : "w-20",
-          mobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
-        )}
+        className={`fixed top-0 left-0 z-50 h-full bg-slate-900 text-white transition-all duration-300 flex flex-col
+          ${sidebarOpen ? "w-64" : "w-16"}
+          ${mobileSidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
+        `}
       >
-        <div className="flex flex-col h-full">
-          {/* Logo */}
-          <div className="flex items-center justify-between p-4 border-b border-slate-800">
-            {sidebarOpen && (
-              <div className="flex items-center gap-2">
-                <Package className="h-6 w-6 text-orange-600" />
-                <span className="font-bold text-white">Anti Mahal</span>
-              </div>
-            )}
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="hidden lg:flex text-slate-400 hover:text-white hover:bg-slate-800"
-            >
-              {sidebarOpen ? (
-                <ChevronLeft className="h-5 w-5" />
-              ) : (
-                <ChevronRight className="h-5 w-5" />
-              )}
-            </Button>
+        {/* Logo */}
+        <div className="flex items-center gap-3 px-4 py-4 border-b border-slate-700">
+          <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center">
+            <Building2 className="w-4 h-4 text-white" />
           </div>
+          {sidebarOpen && (
+            <div className="overflow-hidden">
+              <h1 className="text-sm font-bold text-white whitespace-nowrap">
+                ANTIMAHAL
+              </h1>
+              <p className="text-[10px] text-slate-400 whitespace-nowrap">
+                Bangunan ERP
+              </p>
+            </div>
+          )}
+          <button
+            onClick={() => setMobileSidebarOpen(false)}
+            className="ml-auto lg:hidden text-slate-400 hover:text-white"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
 
-          {/* Navigation */}
-          <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
-            {navigation.map((item) => {
-              const isActive = pathname === item.href;
+        {/* Navigation */}
+        <nav className="flex-1 overflow-y-auto py-2 px-2">
+          {navItems.map((item) => {
+            const IconComp = item.icon ? ICON_MAP[item.icon] : null;
+            const isActive =
+              pathname === item.href ||
+              item.children?.some((c) => pathname.startsWith(c.href));
+            const isExpanded = expandedMenus.has(item.href);
+
+            if (item.children && item.children.length > 0) {
               return (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  className={cn(
-                    "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
-                    isActive
-                      ? "bg-orange-600 text-white"
-                      : "text-slate-400 hover:text-white hover:bg-slate-800",
-                    !sidebarOpen && "justify-center"
-                  )}
-                  title={!sidebarOpen ? item.name : undefined}
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  <item.icon className="h-5 w-5 shrink-0" />
-                  {sidebarOpen && <span>{item.name}</span>}
-                </Link>
-              );
-            })}
-          </nav>
-
-          {/* User Section */}
-          <div className="p-4 border-t border-slate-800">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button
-                  className={cn(
-                    "flex items-center gap-3 w-full p-2 rounded-lg hover:bg-slate-800 transition-colors",
-                    !sidebarOpen && "justify-center"
-                  )}
-                >
-                  <Avatar className="h-8 w-8">
-                    <AvatarFallback className="bg-orange-600 text-white">
-                      A
-                    </AvatarFallback>
-                  </Avatar>
-                  {sidebarOpen && (
-                    <div className="flex-1 text-left">
-                      <p className="text-sm font-medium text-white">Admin</p>
-                      <p className="text-xs text-slate-400">admin@store.com</p>
+                <div key={item.href} className="mb-0.5">
+                  <button
+                    onClick={() => toggleMenu(item.href)}
+                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors
+                      ${isActive ? "bg-orange-600/20 text-orange-400" : "text-slate-300 hover:bg-slate-800 hover:text-white"}
+                    `}
+                  >
+                    {IconComp && <IconComp className="w-4 h-4 flex-shrink-0" />}
+                    {sidebarOpen && (
+                      <>
+                        <span className="flex-1 text-left">{item.label}</span>
+                        {isExpanded ? (
+                          <ChevronDown className="w-4 h-4" />
+                        ) : (
+                          <ChevronRight className="w-4 h-4" />
+                        )}
+                      </>
+                    )}
+                  </button>
+                  {sidebarOpen && isExpanded && (
+                    <div className="ml-4 mt-0.5 space-y-0.5 border-l border-slate-700 pl-3">
+                      {item.children.map((child) => {
+                        const childActive = pathname.startsWith(child.href);
+                        return (
+                          <Link
+                            key={child.href}
+                            href={child.href}
+                            className={`block px-3 py-2 rounded-lg text-xs transition-colors
+                              ${childActive ? "bg-orange-600/20 text-orange-400" : "text-slate-400 hover:bg-slate-800 hover:text-white"}
+                            `}
+                            onClick={() => setMobileSidebarOpen(false)}
+                          >
+                            {child.label}
+                          </Link>
+                        );
+                      })}
                     </div>
                   )}
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuLabel>My Account</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem>
-                  <UserCircle className="mr-2 h-4 w-4" />
-                  Profile
-                </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <Settings className="mr-2 h-4 w-4" />
-                  Settings
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleLogout} className="text-red-600">
-                  Logout
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
+                </div>
+              );
+            }
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm mb-0.5 transition-colors
+                  ${isActive ? "bg-orange-600/20 text-orange-400" : "text-slate-300 hover:bg-slate-800 hover:text-white"}
+                `}
+                onClick={() => setMobileSidebarOpen(false)}
+              >
+                {IconComp && <IconComp className="w-4 h-4 flex-shrink-0" />}
+                {sidebarOpen && <span>{item.label}</span>}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* User info + Logout */}
+        <div className="p-3 border-t border-slate-700">
+          {sidebarOpen ? (
+            <div className="flex items-center gap-3">
+              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-xs font-bold text-slate-300">
+                {user.namaLogin.charAt(0).toUpperCase()}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-medium text-white truncate">
+                  {user.namaLogin}
+                </p>
+                <span
+                  className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${roleBadgeColor[user.aksesLevel] || "bg-slate-700 text-slate-300"}`}
+                >
+                  {user.aksesLevel}
+                </span>
+              </div>
+              <button
+                onClick={handleLogout}
+                className="text-slate-400 hover:text-red-400 transition-colors"
+                title="Logout"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={handleLogout}
+              className="w-full flex justify-center text-slate-400 hover:text-red-400"
+              title="Logout"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          )}
         </div>
       </aside>
 
-      {/* Main Content */}
+      {/* Main content */}
       <div
-        className={cn(
-          "transition-all duration-300 pt-16 lg:pt-0",
-          sidebarOpen ? "lg:ml-64" : "lg:ml-20"
-        )}
+        className={`transition-all duration-300 ${sidebarOpen ? "lg:ml-64" : "lg:ml-16"}`}
       >
-        {/* Top Bar */}
-        <header className="sticky top-0 z-30 bg-white border-b border-slate-200 px-6 py-4 hidden lg:block">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-sm text-slate-600">
-              <span>Admin</span>
-              <span>/</span>
-              <span className="text-slate-900 font-medium">
-                {navigation.find((item) => item.href === pathname)?.name ||
-                  "Dashboard"}
-              </span>
-            </div>
-            <div className="flex items-center gap-4">
-              <Badge variant="success" className="gap-2">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
-                </span>
-                Store Open
-              </Badge>
-              <Badge variant="secondary" className="gap-2">
-                Online
-              </Badge>
-            </div>
+        {/* Header */}
+        <header className="sticky top-0 z-30 bg-white border-b border-slate-200 px-4 py-3 flex items-center gap-3">
+          <button
+            onClick={() => {
+              if (window.innerWidth < 1024) {
+                setMobileSidebarOpen(true);
+              } else {
+                setSidebarOpen(!sidebarOpen);
+              }
+            }}
+            className="text-slate-600 hover:text-slate-900"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+          <div className="flex-1" />
+          <div className="flex items-center gap-2 text-sm">
+            <span className="text-slate-500 hidden sm:inline">
+              {user.namaLogin}
+            </span>
+            <span
+              className={`text-xs px-2 py-0.5 rounded-full font-medium ${roleBadgeColor[user.aksesLevel] || "bg-slate-100 text-slate-600"}`}
+            >
+              {user.aksesLevel}
+            </span>
           </div>
         </header>
 
         {/* Page Content */}
-        <main className="p-6">{children}</main>
+        <main className="p-4 md:p-6">{children}</main>
       </div>
-
-      {/* Mobile overlay */}
-      {mobileMenuOpen && (
-        <div
-          className="fixed inset-0 bg-black/50 z-30 lg:hidden"
-          onClick={() => setMobileMenuOpen(false)}
-        />
-      )}
     </div>
   );
 }

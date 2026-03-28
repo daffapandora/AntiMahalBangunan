@@ -1,65 +1,60 @@
 // app/api/auth/login/route.ts
 import { NextRequest, NextResponse } from "next/server";
-import { authenticateUser, generateToken } from "@/lib/auth";
-import { LoginCredentials } from "@/lib/types";
+import { authenticateUser } from "@/lib/auth";
+import { getClientIP } from "@/lib/audit";
 
 export async function POST(request: NextRequest) {
   try {
-    const body: LoginCredentials = await request.json();
-    const { username, password } = body;
+    const body = await request.json();
+    const { loginId, password } = body;
 
-    // Validate input
-    if (!username || !password) {
+    if (!loginId || !password) {
       return NextResponse.json(
-        { success: false, error: "Username and password are required" },
+        { success: false, error: "Login ID dan password harus diisi." },
         { status: 400 }
       );
     }
 
-    // Authenticate user
-    const user = await authenticateUser(username, password);
+    const ipAddress = getClientIP(request.headers);
+    const result = await authenticateUser(loginId, password, ipAddress);
 
-    if (!user) {
+    if (!result.success) {
       return NextResponse.json(
-        { success: false, error: "Invalid credentials" },
+        { success: false, error: result.error },
         { status: 401 }
       );
     }
 
-    // Generate JWT token
-    const token = generateToken(user);
-
-    // Create response with cookies
+    // Set access token in response + refresh token as httpOnly cookie
     const response = NextResponse.json({
       success: true,
-      user: {
-        id: user.id,
-        name: user.name,
-        username: user.username,
-        role: user.role,
-      },
+      user: result.user,
+      accessToken: result.accessToken,
     });
 
-    // Set auth cookies (httpOnly for security)
-    response.cookies.set("auth-token", token, {
+    // Set refresh token as httpOnly cookie
+    response.cookies.set("refresh_token", result.refreshToken!, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
-      maxAge: 60 * 60 * 24 * 7, // 7 days
+      maxAge: 7 * 24 * 60 * 60, // 7 days
+      path: "/",
     });
 
-    response.cookies.set("user-role", user.role, {
+    // Also set access token as cookie for middleware
+    response.cookies.set("access_token", result.accessToken!, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
-      maxAge: 60 * 60 * 24 * 7, // 7 days
+      maxAge: 15 * 60, // 15 minutes
+      path: "/",
     });
 
     return response;
   } catch (error) {
     console.error("Login error:", error);
     return NextResponse.json(
-      { success: false, error: "Internal server error" },
+      { success: false, error: "Terjadi kesalahan sistem." },
       { status: 500 }
     );
   }

@@ -1,23 +1,21 @@
-// app/login/page.tsx
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { ShieldCheck, ShoppingCart } from "lucide-react";
-
-import { Role } from "@/lib/types";
-
-type LoginMode = "cashier" | "admin";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Loader2, Building2, Eye, EyeOff } from "lucide-react";
 
 export default function LoginPage() {
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [loginMode, setLoginMode] = useState<LoginMode | null>(null);
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirect = searchParams.get("redirect") || "/admin";
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const [loginId, setLoginId] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setLoading(true);
@@ -26,181 +24,116 @@ export default function LoginPage() {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ loginId, password }),
       });
 
       const data = await res.json();
 
       if (data.success) {
-        // Validate role matches selected mode
-        if (loginMode === "admin" && data.user.role !== Role.ADMIN) {
-          setError("Akun ini tidak memiliki akses Admin");
-          setLoading(false);
-          return;
-        }
-        if (loginMode === "cashier" && data.user.role !== Role.CASHIER) {
-          setError("Akun ini tidak memiliki akses Kasir");
-          setLoading(false);
-          return;
-        }
-
-        // Redirect based on selected mode
-        if (loginMode === "admin") {
-          router.push("/admin");
-        } else {
-          router.push("/cashier");
-        }
+        router.push(redirect);
       } else {
-        setError(data.error || "Login gagal");
+        setError(data.error || "Login gagal.");
       }
-    } catch (err) {
-      setError("Koneksi error. Silakan coba lagi.");
+    } catch {
+      setError("Tidak dapat terhubung ke server.");
     } finally {
       setLoading(false);
     }
   };
 
-  // Show mode selection first
-  if (!loginMode) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-800 via-slate-700 to-slate-900 flex items-center justify-center p-4">
-        <div className="bg-white rounded-lg shadow-2xl p-4 sm:p-8 w-full max-w-2xl border-t-4 border-orange-600">
-          <h1 className="text-2xl sm:text-3xl font-bold text-center mb-2 text-slate-800">Anti Mahal Bangunan</h1>
-          <p className="text-slate-600 text-center mb-6 sm:mb-8 font-medium text-sm sm:text-base">Pilih Mode Login</p>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-            {/* Cashier Mode */}
-            <button
-              onClick={() => setLoginMode("cashier")}
-              className="group relative bg-gradient-to-br from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200 border-2 border-blue-300 rounded-xl p-6 sm:p-8 transition-all duration-200 transform hover:scale-105 hover:shadow-xl"
-            >
-              <div className="flex flex-col items-center text-center space-y-3 sm:space-y-4">
-                <div className="bg-blue-600 text-white p-3 sm:p-4 rounded-full group-hover:bg-blue-700 transition-colors">
-                  <ShoppingCart className="h-8 w-8 sm:h-10 sm:w-10" />
-                </div>
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-slate-800 mb-2">Kasir</h2>
-                  <p className="text-slate-600 text-xs sm:text-sm">
-                    Login sebagai kasir untuk melakukan transaksi penjualan
-                  </p>
-                </div>
-                <div className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold group-hover:bg-blue-700 transition-colors text-sm sm:text-base">
-                  Pilih Kasir →
-                </div>
-              </div>
-            </button>
-
-            {/* Admin Mode */}
-            <button
-              onClick={() => setLoginMode("admin")}
-              className="group relative bg-gradient-to-br from-orange-50 to-orange-100 hover:from-orange-100 hover:to-orange-200 border-2 border-orange-300 rounded-xl p-6 sm:p-8 transition-all duration-200 transform hover:scale-105 hover:shadow-xl"
-            >
-              <div className="flex flex-col items-center text-center space-y-3 sm:space-y-4">
-                <div className="bg-orange-600 text-white p-3 sm:p-4 rounded-full group-hover:bg-orange-700 transition-colors">
-                  <ShieldCheck className="h-8 w-8 sm:h-10 sm:w-10" />
-                </div>
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-slate-800 mb-2">Admin</h2>
-                  <p className="text-slate-600 text-xs sm:text-sm">
-                    Login sebagai admin untuk mengelola sistem dan data
-                  </p>
-                </div>
-                <div className="mt-4 px-4 py-2 bg-orange-600 text-white rounded-lg font-semibold group-hover:bg-orange-700 transition-colors text-sm sm:text-base">
-                  Pilih Admin →
-                </div>
-              </div>
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-800 via-slate-700 to-slate-900 flex items-center justify-center p-4">
-      <div className="bg-white rounded-lg shadow-2xl p-6 sm:p-8 w-full max-w-md border-t-4 border-orange-600">
-        {/* Back button */}
-        <button
-          onClick={() => {
-            setLoginMode(null);
-            setError("");
-            setUsername("");
-            setPassword("");
-          }}
-          className="mb-4 text-slate-600 hover:text-slate-800 flex items-center gap-2 font-medium text-sm sm:text-base"
-        >
-          ← Kembali
-        </button>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-orange-900">
+      {/* Background pattern */}
+      <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiMyMjIiIGZpbGwtb3BhY2l0eT0iMC4wNSI+PHBhdGggZD0iTTM2IDM0djZoNnYtNmgtNnptMCAydjJ2LTJ6bTItMmgydi0yaC0ydjJ6Ii8+PC9nPjwvZz48L3N2Zz4=')] opacity-50" />
 
-        <div className="flex items-center justify-center gap-3 mb-2">
-          {loginMode === "cashier" ? (
-            <ShoppingCart className="h-6 w-6 sm:h-8 sm:w-8 text-blue-600" />
-          ) : (
-            <ShieldCheck className="h-6 w-6 sm:h-8 sm:w-8 text-orange-600" />
-          )}
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-800">
-            Login {loginMode === "cashier" ? "Kasir" : "Admin"}
+      <div className="relative w-full max-w-md mx-4">
+        {/* Logo & Title */}
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-orange-500 to-orange-600 shadow-2xl shadow-orange-500/30 mb-4">
+            <Building2 className="w-10 h-10 text-white" />
+          </div>
+          <h1 className="text-3xl font-bold text-white tracking-tight">
+            ANTIMAHAL BANGUNAN
           </h1>
+          <p className="text-slate-400 mt-2 text-sm">
+            Sistem Manajemen Toko Bangunan
+          </p>
         </div>
-        <p className="text-slate-600 text-center mb-6 sm:mb-8 font-medium text-sm sm:text-base">Anti Mahal Bangunan</p>
 
-        {error && (
-          <div className="bg-red-50 border-l-4 border-red-500 text-red-800 px-4 py-3 rounded mb-4 font-medium text-sm">
-            {error}
-          </div>
-        )}
+        {/* Login Form */}
+        <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl p-8 shadow-2xl">
+          <form onSubmit={handleSubmit} className="space-y-5">
+            {error && (
+              <div className="bg-red-500/20 border border-red-500/30 rounded-lg px-4 py-3 text-red-200 text-sm">
+                {error}
+              </div>
+            )}
 
-        <form onSubmit={handleLogin} className="space-y-4">
-          <div>
-            <label className="block text-sm font-bold mb-2 text-slate-700">Username</label>
-            <input
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              className="w-full px-4 py-2 sm:py-3 border-2 border-slate-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 text-slate-800 font-medium text-sm sm:text-base"
-              required
-              autoFocus
-            />
-          </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-300 mb-1.5">
+                Login ID
+              </label>
+              <input
+                type="text"
+                value={loginId}
+                onChange={(e) => setLoginId(e.target.value)}
+                placeholder="Masukkan login ID"
+                className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500/50 transition-all"
+                autoFocus
+                required
+                disabled={loading}
+              />
+            </div>
 
-          <div>
-            <label className="block text-sm font-bold mb-2 text-slate-700">Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-2 sm:py-3 border-2 border-slate-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 text-slate-800 font-medium text-sm sm:text-base"
-              required
-            />
-          </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-300 mb-1.5">
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Masukkan password"
+                  className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500/50 transition-all pr-12"
+                  required
+                  disabled={loading}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition-colors"
+                >
+                  {showPassword ? (
+                    <EyeOff className="w-5 h-5" />
+                  ) : (
+                    <Eye className="w-5 h-5" />
+                  )}
+                </button>
+              </div>
+            </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-gradient-to-r from-orange-600 to-orange-700 text-white py-2 sm:py-3 rounded-lg font-bold text-base sm:text-lg hover:from-orange-700 hover:to-orange-800 disabled:from-slate-400 disabled:to-slate-500 shadow-lg transition-all duration-200 transform hover:scale-[1.02]"
-          >
-            {loading ? "Memproses..." : "Login"}
-          </button>
-        </form>
-
-        <div className="mt-6 p-3 sm:p-4 bg-slate-50 rounded-lg border-2 border-slate-200 text-xs sm:text-sm">
-          <p className="font-bold mb-2 text-slate-800">Akun Demo:</p>
-          {loginMode === "admin" ? (
-            <>
-              <p className="text-slate-700"><span className="font-semibold">Admin:</span> <code className="bg-slate-200 px-2 py-1 rounded text-slate-800 font-mono text-xs">admin / admin123</code></p>
-              <p className="text-xs text-slate-500 mt-2">
-                (Admin default dibuat otomatis saat setup)
-              </p>
-            </>
-          ) : (
-            <>
-              <p className="text-slate-700"><span className="font-semibold">Kasir:</span> <code className="bg-slate-200 px-2 py-1 rounded text-slate-800 font-mono text-xs">kasir / kasir123</code></p>
-              <p className="text-xs text-slate-500 mt-2">
-                (Akun kasir dapat dibuat oleh admin)
-              </p>
-            </>
-          )}
+            <button
+              type="submit"
+              disabled={loading || !loginId || !password}
+              className="w-full py-3 px-4 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-semibold rounded-lg shadow-lg shadow-orange-500/30 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                  Memproses...
+                </>
+              ) : (
+                "Masuk"
+              )}
+            </button>
+          </form>
         </div>
+
+        {/* Footer */}
+        <p className="text-center text-slate-500 text-xs mt-6">
+          © 2026 AntiMahal Bangunan. All rights reserved.
+        </p>
       </div>
     </div>
   );

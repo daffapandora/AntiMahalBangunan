@@ -1,6 +1,6 @@
 // prisma/schema.prisma
-// BuildingStorePOS - Hardware Store ERP System
-// Designed for complex unit conversions (e.g., buy in Boxes, sell in Pieces)
+// AntiMahal Bangunan - Full ERP System
+// PostgreSQL via Supabase
 
 generator client {
   provider = "prisma-client-js"
@@ -8,194 +8,1019 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 // ============================================
 // ENUM DEFINITIONS
 // ============================================
 
-// Role-based access control
-enum Role {
-  ADMIN   // Owner/Manager - Full access
-  CASHIER // Staff - Limited to POS only
+enum AksesLevel {
+  Manager
+  Admin
+  Kasir
+  Gudang
+}
+
+enum LokasiStok {
+  Toko
+  Gudang
+}
+
+enum JenisHarga {
+  Normal
+  Khusus
+  Grosir
+}
+
+enum TipeKasBank {
+  Kas
+  Bank
+}
+
+enum TipeAkun {
+  Aktiva
+  Pasiva
+  Modal
+  Pendapatan
+  Biaya
+}
+
+enum StatusPO {
+  Baru
+  TerimaSebagian
+  TerimaSemua
+  Batal
+  Tutup
+}
+
+enum StatusBayar {
+  Belum
+  Sebagian
+  Lunas
+}
+
+enum StatusSO {
+  Baru
+  Diproses
+  Selesai
+  Batal
+}
+
+enum TipeBayarFJ {
+  Tunai
+  Piutang
+  BayarDitempat
+  Debit
+}
+
+enum StatusBayarRJ {
+  Belum
+  Sudah
+}
+
+enum TipeDPCustomer {
+  Terima
+  Kembali
+}
+
+enum TipeBayarPelunasan {
+  Tunai
+  Transfer
+  Cek
+  Giro
+}
+
+enum TipeTransCG {
+  Masuk
+  Keluar
+}
+
+enum StatusCG {
+  BelumDiproses
+  Diproses
+  Ditolak
+}
+
+enum StatusTutupBuku {
+  Open
+  Closed
+}
+
+enum StatusOpname {
+  Draft
+  Final
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  LOGIN
+  LOGOUT
+  OVERRIDE
+}
+
+enum JabatanPegawai {
+  KepalaGudang
+  Sales
+  Admin
+}
+
+enum TipeRelasi {
+  Perorangan
+  Perusahaan
 }
 
 // ============================================
-// USER MANAGEMENT
+// USER MANAGEMENT & AUTH
 // ============================================
 
 model User {
-  id           String        @id @default(uuid())
-  name         String
-  username     String        @unique
-  passwordHash String        // bcrypt hashed password
-  role         Role          @default(CASHIER)
-  isActive     Boolean       @default(true)
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-  
-  transactions Transaction[] // Transactions handled by this user
+  id            Int         @id @default(autoincrement())
+  loginId       String      @unique @map("login_id")
+  namaLogin     String      @map("nama_login")
+  passwordHash  String      @map("password_hash")
+  aksesLevel    AksesLevel  @default(Kasir) @map("akses_level")
+  status        Boolean     @default(true)
+  createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @updatedAt @map("updated_at")
+
+  refreshTokens     RefreshToken[]
+  auditLogs         AuditLog[]
+
+  // Relations as creator
+  kategoriCreated       Kategori[]
+  satuanCreated         Satuan[]
+  barangCreated         Barang[]
+  supplierCreated       Supplier[]
+  customerCreated       Customer[]
+  relasiCreated         Relasi[]
+  pegawaiCreated        Pegawai[]
+  kasBankCreated        KasBank[]
+  akunCreated           Akun[]
+
+  // Transaction relations
+  mutasiAntarBarang     MutasiAntarBarang[]
+  stokOpname            StokOpname[]
+  purchaseOrders        PurchaseOrder[]
+  penerimaanBarang      PenerimaanBarang[]
+  fakturBeli            FakturBeli[]
+  returPembelian        ReturPembelian[]
+  salesOrders           SalesOrder[]
+  fakturJual            FakturJual[]
+  returJual             ReturJual[]
+  pengeluaranBarang     PengeluaranBarang[]
+  pelunasanHutang       PelunasanHutang[]
+  dpCustomer            DPCustomer[]
+  pelunasanPiutang      PelunasanPiutang[]
+  pengeluaranUangRetur  PengeluaranUangRetur[]
+  pengeluaranBiaya      PengeluaranBiaya[]
+  penerimaanPendapatan  PenerimaanPendapatan[]
+  mutasiDana            MutasiDana[]
+  cekGiro               CekGiro[]
+  periodeTutupBuku      PeriodeTutupBuku[]
 
   @@map("users")
 }
 
-// ============================================
-// INVENTORY MANAGEMENT
-// ============================================
-
-model Category {
+model RefreshToken {
   id        Int       @id @default(autoincrement())
-  name      String
-  slug      String    @unique
-  products  Product[]
-  createdAt DateTime  @default(now())
+  userId    Int       @map("user_id")
+  token     String    @unique
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime  @default(now()) @map("created_at")
 
-  @@map("categories")
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("refresh_tokens")
 }
 
-// CRITICAL: Product table uses BASE UNIT system
-// Stock is ALWAYS stored in the smallest unit for accuracy
-// Example: Cement -> Base Unit = "Sak" (Sack), Stock = 100 means 100 sacks
-// Example: Sand -> Base Unit = "Kg", Stock = 5000 means 5000 kg
-model Product {
-  id           String   @id @default(uuid())
-  name         String
-  categoryId   Int
-  description  String?
-  
-  // Base unit is the smallest measurable unit for stock tracking
-  baseUnit     String   // e.g., "Pcs", "Kg", "Sak", "Batang", "Liter"
-  
-  // Stock is ALWAYS in base units (Float for precision like 0.5 kg)
-  stock        Float    @default(0)
-  minStock     Float    @default(5) // Low stock alert threshold
-  
-  // Optional: For products with supplier info
-  supplierName String?
-  supplierCode String?  // SKU from supplier
-  
-  isActive     Boolean  @default(true)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+model AuditLog {
+  id        Int         @id @default(autoincrement())
+  userId    Int?        @map("user_id")
+  action    AuditAction
+  tableName String      @map("table_name")
+  recordId  String?     @map("record_id")
+  oldData   Json?       @map("old_data")
+  newData   Json?       @map("new_data")
+  ipAddress String?     @map("ip_address")
+  createdAt DateTime    @default(now()) @map("created_at")
 
-  category         Category          @relation(fields: [categoryId], references: [id])
-  units            ProductUnit[]     // Multiple selling units with different prices
-  transactionItems TransactionItem[]
-  stockHistory     StockHistory[]
+  user User? @relation(fields: [userId], references: [id])
 
-  @@index([categoryId])
-  @@index([name])
-  @@map("products")
+  @@index([tableName, recordId])
+  @@index([userId])
+  @@index([createdAt])
+  @@map("audit_logs")
 }
 
 // ============================================
-// UNIT CONVERSION SYSTEM (CRITICAL FOR HARDWARE STORES)
+// MASTER DATA
 // ============================================
-// This is the MOST IMPORTANT table for building material stores
-// Allows selling the same product in different units with different prices
-//
-// Example: "Paku Payung" (Nails)
-// 1. Unit "Ons" -> conversionFactor = 1 -> sellPrice = Rp 2,000
-// 2. Unit "Dus" -> conversionFactor = 100 (1 box = 100 ons) -> sellPrice = Rp 180,000 (bulk discount)
-//
-// Example: "Semen" (Cement)
-// 1. Unit "Sak" -> conversionFactor = 1 -> sellPrice = Rp 65,000
-// 2. Unit "DO" (Delivery Order) -> conversionFactor = 50 -> sellPrice = Rp 3,000,000
-model ProductUnit {
-  id               String  @id @default(uuid())
-  productId        String
-  
-  name             String  // e.g., "Dus", "Truk", "Eceran", "Sak", "DO"
-  
-  // How many base units does this represent?
-  // Example: If base unit is "Pcs" and this unit is "Box", 
-  // and 1 Box = 12 Pcs, then conversionFactor = 12
-  conversionFactor Float
-  
-  buyPrice         Float   // Cost price per this unit (for profit calculation)
-  sellPrice        Float   // Selling price per this unit
-  
-  // Optional: Each unit can have its own barcode
-  barcode          String? @unique
-  
-  isActive         Boolean @default(true)
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
 
-  product          Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+model Kategori {
+  id          Int      @id @default(autoincrement())
+  kode        String   @unique
+  nama        String
+  keterangan  String?
+  status      Boolean  @default(true)
+  createdBy   Int?     @map("created_by")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
 
-  @@index([productId])
+  creator User?    @relation(fields: [createdBy], references: [id])
+  barang  Barang[]
+
+  @@map("kategori")
+}
+
+model Satuan {
+  id          Int            @id @default(autoincrement())
+  kode        String         @unique
+  nama        String
+  konversi    Decimal        @default(1) @db.Decimal(10, 4)
+  keterangan  String?
+  status      Boolean        @default(true)
+  createdBy   Int?           @map("created_by")
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+
+  creator User?   @relation(fields: [createdBy], references: [id])
+  barang  Barang[]
+
+  // Detail relations where satuan is used
+  poDetails             PurchaseOrderDetail[]
+  penerimaanDetails     PenerimaanBarangDetail[]
+  soDetails             SalesOrderDetail[]
+  fjDetails             FakturJualDetail[]
+  rjDetails             ReturJualDetail[]
+  rpbDetails            ReturPembelianDetail[]
+  pbDetails             PengeluaranBarangDetail[]
+
+  @@map("satuan")
+}
+
+model Barang {
+  id          Int       @id @default(autoincrement())
+  kode        String    @unique
+  nama        String
+  kategoriId  Int       @map("kategori_id")
+  satuanId    Int       @map("satuan_id")
+  hargaBeli   Decimal   @default(0) @map("harga_beli") @db.Decimal(15, 2)
+  margin      Decimal   @default(0) @db.Decimal(5, 2)
+  het         Decimal   @default(0) @db.Decimal(15, 2)
+  hargaMini   Decimal   @default(0) @map("harga_mini") @db.Decimal(15, 2)
+  minStok     Decimal   @default(0) @map("min_stok") @db.Decimal(10, 2)
+  lokasi      String?   @db.VarChar(100)
+  barcode     String?   @db.VarChar(100)
+  keterangan  String?
+  status      Boolean   @default(true)
+  createdBy   Int?      @map("created_by")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  kategori  Kategori @relation(fields: [kategoriId], references: [id])
+  satuan    Satuan   @relation(fields: [satuanId], references: [id])
+  creator   User?    @relation(fields: [createdBy], references: [id])
+
+  stokBarang            StokBarang[]
+  poDetails             PurchaseOrderDetail[]
+  penerimaanDetails     PenerimaanBarangDetail[]
+  soDetails             SalesOrderDetail[]
+  fjDetails             FakturJualDetail[]
+  rjDetails             ReturJualDetail[]
+  rpbDetails            ReturPembelianDetail[]
+  pbDetails             PengeluaranBarangDetail[]
+  stokOpnameDetails     StokOpnameDetail[]
+  mutasiAsal            MutasiAntarBarang[] @relation("BarangAsal")
+  mutasiTujuan          MutasiAntarBarang[] @relation("BarangTujuan")
+
+  @@index([kategoriId])
+  @@index([nama])
   @@index([barcode])
-  @@map("product_units")
+  @@map("barang")
+}
+
+model StokBarang {
+  id        Int       @id @default(autoincrement())
+  barangId  Int       @map("barang_id")
+  lokasi    LokasiStok
+  stok      Decimal   @default(0) @db.Decimal(10, 2)
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  barang Barang @relation(fields: [barangId], references: [id])
+
+  @@unique([barangId, lokasi])
+  @@map("stok_barang")
+}
+
+model Supplier {
+  id        Int      @id @default(autoincrement())
+  kode      String   @unique
+  nama      String
+  alamat    String?
+  top       Int      @default(30)
+  noTelp1   String?  @map("no_telp1")
+  noTelp2   String?  @map("no_telp2")
+  noFax1    String?  @map("no_fax1")
+  noFax2    String?  @map("no_fax2")
+  email     String?
+  namaCp    String?  @map("nama_cp")
+  status    Boolean  @default(true)
+  createdBy Int?     @map("created_by")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  creator          User?              @relation(fields: [createdBy], references: [id])
+  purchaseOrders   PurchaseOrder[]
+  penerimaanBarang PenerimaanBarang[]
+  fakturBeli       FakturBeli[]
+  returPembelian   ReturPembelian[]
+  pelunasanHutang  PelunasanHutang[]
+  cekGiro          CekGiro[]
+
+  @@map("supplier")
+}
+
+model Customer {
+  id          Int        @id @default(autoincrement())
+  kode        String     @unique
+  nama        String
+  alamat      String?
+  noTelp1     String?    @map("no_telp1")
+  noTelp2     String?    @map("no_telp2")
+  top         Int        @default(0)
+  plafond     Decimal    @default(0) @db.Decimal(15, 2)
+  jenisHarga  JenisHarga @default(Normal) @map("jenis_harga")
+  keterangan  String?
+  status      Boolean    @default(true)
+  createdBy   Int?       @map("created_by")
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+
+  creator           User?               @relation(fields: [createdBy], references: [id])
+  salesOrders       SalesOrder[]
+  fakturJual        FakturJual[]
+  returJual         ReturJual[]
+  dpCustomer        DPCustomer[]
+  pelunasanPiutang  PelunasanPiutang[]
+  pengeluaranUangRetur PengeluaranUangRetur[]
+  cekGiro           CekGiro[]
+
+  @@map("customer")
+}
+
+model Relasi {
+  id        Int         @id @default(autoincrement())
+  kode      String      @unique
+  nama      String
+  alamat    String?
+  noTelp    String?     @map("no_telp")
+  tipe      TipeRelasi  @default(Perorangan)
+  status    Boolean     @default(true)
+  createdBy Int?        @map("created_by")
+  createdAt DateTime    @default(now()) @map("created_at")
+  updatedAt DateTime    @updatedAt @map("updated_at")
+
+  creator User?     @relation(fields: [createdBy], references: [id])
+  cekGiro CekGiro[]
+
+  @@map("relasi")
+}
+
+model Pegawai {
+  id         Int             @id @default(autoincrement())
+  kode       String          @unique
+  nama       String
+  tglMasuk   DateTime?       @map("tgl_masuk") @db.Date
+  jabatan    JabatanPegawai  @default(Sales)
+  alamat     String?
+  noTelp1    String?         @map("no_telp1")
+  noTelp2    String?         @map("no_telp2")
+  keterangan String?
+  status     Boolean         @default(true)
+  createdBy  Int?            @map("created_by")
+  createdAt  DateTime        @default(now()) @map("created_at")
+  updatedAt  DateTime        @updatedAt @map("updated_at")
+
+  creator    User?        @relation(fields: [createdBy], references: [id])
+  fakturJual FakturJual[]
+
+  @@map("pegawai")
+}
+
+model KasBank {
+  id          Int          @id @default(autoincrement())
+  kode        String       @unique
+  nama        String
+  tipe        TipeKasBank
+  noRekening  String?      @map("no_rekening")
+  namaBank    String?      @map("nama_bank")
+  saldoAwal   Decimal      @default(0) @map("saldo_awal") @db.Decimal(15, 2)
+  status      Boolean      @default(true)
+  createdBy   Int?         @map("created_by")
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  creator              User?                  @relation(fields: [createdBy], references: [id])
+  fakturJual           FakturJual[]
+  pelunasanHutang      PelunasanHutang[]
+  dpCustomer           DPCustomer[]
+  pelunasanPiutang     PelunasanPiutang[]
+  pengeluaranUangRetur PengeluaranUangRetur[]
+  pengeluaranBiaya     PengeluaranBiaya[]
+  penerimaanPendapatan PenerimaanPendapatan[]
+  mutasiDanaDari       MutasiDana[]           @relation("DariKas")
+  mutasiDanaKe         MutasiDana[]           @relation("KeKas")
+
+  @@map("kas_bank")
+}
+
+model Akun {
+  id          Int       @id @default(autoincrement())
+  kode        String    @unique
+  nama        String
+  tipe        TipeAkun
+  keterangan  String?
+  status      Boolean   @default(true)
+  createdBy   Int?      @map("created_by")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  creator              User?                  @relation(fields: [createdBy], references: [id])
+  pengeluaranBiaya     PengeluaranBiaya[]
+  penerimaanPendapatan PenerimaanPendapatan[]
+
+  @@map("akun")
 }
 
 // ============================================
-// TRANSACTION MANAGEMENT
+// NOMOR DOKUMEN (auto-increment per tipe per bulan)
 // ============================================
 
-// Transaction header (Receipt/Invoice)
-model Transaction {
-  id        String   @id @default(uuid())
-  invoiceNo String   @unique // e.g., INV-20231201-001
-  
-  // Financial summary
-  subtotal  Float    // Total before discount
-  discount  Float    @default(0) // Discount amount
-  total     Float    // Final total
-  cash      Float    // Cash received
-  change    Float    // Change given
-  
-  // Metadata
-  cashierId String?
-  notes     String?  // Optional customer notes
-  createdAt DateTime @default(now())
-  
-  cashier   User?           @relation(fields: [cashierId], references: [id])
-  items     TransactionItem[]
+model NomorDokumen {
+  id         Int    @id @default(autoincrement())
+  tipe       String @db.VarChar(10)
+  bulan      String @db.Char(4)
+  lastNumber Int    @default(0) @map("last_number")
 
-  @@index([invoiceNo])
-  @@index([createdAt])
-  @@map("transactions")
-}
-
-// Transaction items (Line items in receipt)
-model TransactionItem {
-  id            String @id @default(uuid())
-  transactionId String
-  productId     String
-  
-  // IMPORTANT: Store the unit name and price at transaction time
-  // This ensures historical data remains accurate even if prices change
-  unitName      String // e.g., "Dus", "Sak"
-  quantity      Float  // Quantity purchased
-  priceAtTime   Float  // Price per unit at time of sale (historical record)
-  subtotal      Float  // quantity * priceAtTime
-  
-  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
-  product       Product     @relation(fields: [productId], references: [id])
-
-  @@index([transactionId])
-  @@index([productId])
-  @@map("transaction_items")
+  @@unique([tipe, bulan])
+  @@map("nomor_dokumen")
 }
 
 // ============================================
-// STOCK TRACKING (OPTIONAL BUT RECOMMENDED)
+// TRANSAKSI GUDANG
 // ============================================
 
-model StockHistory {
-  id          String   @id @default(uuid())
-  productId   String
-  type        String   // "PURCHASE", "SALE", "ADJUSTMENT", "RETURN"
-  quantity    Float    // Positive for addition, negative for deduction
-  notes       String?
-  createdAt   DateTime @default(now())
-  createdBy   String?  // User ID who made the change
-  
-  product     Product  @relation(fields: [productId], references: [id])
+model MutasiAntarBarang {
+  id          Int      @id @default(autoincrement())
+  nomor       String   @unique
+  tanggal     DateTime @db.Date
+  brgAsalId   Int      @map("brg_asal_id")
+  brgTujuanId Int      @map("brg_tujuan_id")
+  qtyKeluar   Decimal  @map("qty_keluar") @db.Decimal(10, 2)
+  qtyMasuk    Decimal  @map("qty_masuk") @db.Decimal(10, 2)
+  gudang      String?  @db.VarChar(50)
+  keterangan  String?
+  userId      Int      @map("user_id")
+  createdAt   DateTime @default(now()) @map("created_at")
 
-  @@index([productId])
-  @@index([createdAt])
-  @@map("stock_history")
+  user        User   @relation(fields: [userId], references: [id])
+  barangAsal  Barang @relation("BarangAsal", fields: [brgAsalId], references: [id])
+  barangTujuan Barang @relation("BarangTujuan", fields: [brgTujuanId], references: [id])
+
+  @@map("mutasi_antar_barang")
+}
+
+model StokOpname {
+  id          Int          @id @default(autoincrement())
+  nomor       String       @unique
+  tanggal     DateTime     @db.Date
+  keterangan  String?
+  status      StatusOpname @default(Draft)
+  userId      Int          @map("user_id")
+  createdAt   DateTime     @default(now()) @map("created_at")
+
+  user    User               @relation(fields: [userId], references: [id])
+  details StokOpnameDetail[]
+
+  @@map("stok_opname")
+}
+
+model StokOpnameDetail {
+  id          Int     @id @default(autoincrement())
+  opnameId    Int     @map("opname_id")
+  barangId    Int     @map("barang_id")
+  stokSistem  Decimal @map("stok_sistem") @db.Decimal(10, 2)
+  stokFisik   Decimal @map("stok_fisik") @db.Decimal(10, 2)
+
+  opname StokOpname @relation(fields: [opnameId], references: [id], onDelete: Cascade)
+  barang Barang     @relation(fields: [barangId], references: [id])
+
+  @@map("stok_opname_detail")
+}
+
+// ============================================
+// TRANSAKSI PEMBELIAN
+// ============================================
+
+model PurchaseOrder {
+  id          Int       @id @default(autoincrement())
+  nomor       String    @unique
+  tanggal     DateTime  @db.Date
+  supplierId  Int       @map("supplier_id")
+  subtotal    Decimal   @default(0) @db.Decimal(15, 2)
+  diskon      Decimal   @default(0) @db.Decimal(15, 2)
+  total       Decimal   @default(0) @db.Decimal(15, 2)
+  status      StatusPO  @default(Baru)
+  keterangan  String?
+  userId      Int       @map("user_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  user     User                  @relation(fields: [userId], references: [id])
+  supplier Supplier              @relation(fields: [supplierId], references: [id])
+  details  PurchaseOrderDetail[]
+  penerimaanBarang PenerimaanBarang[]
+
+  @@map("purchase_order")
+}
+
+model PurchaseOrderDetail {
+  id          Int     @id @default(autoincrement())
+  poId        Int     @map("po_id")
+  barangId    Int     @map("barang_id")
+  satuanId    Int     @map("satuan_id")
+  qty         Decimal @db.Decimal(10, 2)
+  harga       Decimal @db.Decimal(15, 2)
+  diskon      Decimal @default(0) @db.Decimal(5, 2)
+  total       Decimal @db.Decimal(15, 2)
+  qtyDiterima Decimal @default(0) @map("qty_diterima") @db.Decimal(10, 2)
+
+  po     PurchaseOrder @relation(fields: [poId], references: [id], onDelete: Cascade)
+  barang Barang        @relation(fields: [barangId], references: [id])
+  satuan Satuan        @relation(fields: [satuanId], references: [id])
+
+  @@map("purchase_order_detail")
+}
+
+model PenerimaanBarang {
+  id          Int      @id @default(autoincrement())
+  nomor       String   @unique
+  tanggal     DateTime @db.Date
+  poId        Int?     @map("po_id")
+  supplierId  Int      @map("supplier_id")
+  keterangan  String?
+  userId      Int      @map("user_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user     User                     @relation(fields: [userId], references: [id])
+  po       PurchaseOrder?           @relation(fields: [poId], references: [id])
+  supplier Supplier                 @relation(fields: [supplierId], references: [id])
+  details  PenerimaanBarangDetail[]
+  fakturBeli FakturBeli[]
+
+  @@map("penerimaan_barang")
+}
+
+model PenerimaanBarangDetail {
+  id      Int     @id @default(autoincrement())
+  grnId   Int     @map("grn_id")
+  barangId Int    @map("barang_id")
+  satuanId Int    @map("satuan_id")
+  qty     Decimal @db.Decimal(10, 2)
+  harga   Decimal @db.Decimal(15, 2)
+  total   Decimal @db.Decimal(15, 2)
+
+  grn    PenerimaanBarang @relation(fields: [grnId], references: [id], onDelete: Cascade)
+  barang Barang           @relation(fields: [barangId], references: [id])
+  satuan Satuan           @relation(fields: [satuanId], references: [id])
+
+  @@map("penerimaan_barang_detail")
+}
+
+model FakturBeli {
+  id          Int         @id @default(autoincrement())
+  nomor       String      @unique
+  tanggal     DateTime    @db.Date
+  grnId       Int?        @map("grn_id")
+  supplierId  Int         @map("supplier_id")
+  subtotal    Decimal     @default(0) @db.Decimal(15, 2)
+  total       Decimal     @default(0) @db.Decimal(15, 2)
+  statusBayar StatusBayar @default(Belum) @map("status_bayar")
+  keterangan  String?
+  userId      Int         @map("user_id")
+  createdAt   DateTime    @default(now()) @map("created_at")
+
+  user     User              @relation(fields: [userId], references: [id])
+  grn      PenerimaanBarang? @relation(fields: [grnId], references: [id])
+  supplier Supplier          @relation(fields: [supplierId], references: [id])
+  returPembelian ReturPembelian[]
+  pelunasanDetail PelunasanHutangDetail[]
+
+  @@map("faktur_beli")
+}
+
+model ReturPembelian {
+  id            Int      @id @default(autoincrement())
+  nomor         String   @unique
+  tanggal       DateTime @db.Date
+  fakturBeliId  Int      @map("faktur_beli_id")
+  supplierId    Int      @map("supplier_id")
+  total         Decimal  @default(0) @db.Decimal(15, 2)
+  keterangan    String?
+  userId        Int      @map("user_id")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  user       User                    @relation(fields: [userId], references: [id])
+  fakturBeli FakturBeli              @relation(fields: [fakturBeliId], references: [id])
+  supplier   Supplier                @relation(fields: [supplierId], references: [id])
+  details    ReturPembelianDetail[]
+
+  @@map("retur_pembelian")
+}
+
+model ReturPembelianDetail {
+  id        Int     @id @default(autoincrement())
+  returId   Int     @map("retur_id")
+  barangId  Int     @map("barang_id")
+  satuanId  Int     @map("satuan_id")
+  qty       Decimal @db.Decimal(10, 2)
+  harga     Decimal @db.Decimal(15, 2)
+  total     Decimal @db.Decimal(15, 2)
+
+  retur  ReturPembelian @relation(fields: [returId], references: [id], onDelete: Cascade)
+  barang Barang         @relation(fields: [barangId], references: [id])
+  satuan Satuan         @relation(fields: [satuanId], references: [id])
+
+  @@map("retur_pembelian_detail")
+}
+
+// ============================================
+// TRANSAKSI PENJUALAN
+// ============================================
+
+model SalesOrder {
+  id          Int       @id @default(autoincrement())
+  nomor       String    @unique
+  tanggal     DateTime  @db.Date
+  customerId  Int       @map("customer_id")
+  keterangan  String?
+  status      StatusSO  @default(Baru)
+  userId      Int       @map("user_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  user     User               @relation(fields: [userId], references: [id])
+  customer Customer           @relation(fields: [customerId], references: [id])
+  details  SalesOrderDetail[]
+  fakturJual FakturJual[]
+
+  @@map("sales_order")
+}
+
+model SalesOrderDetail {
+  id       Int     @id @default(autoincrement())
+  soId     Int     @map("so_id")
+  barangId Int     @map("barang_id")
+  satuanId Int     @map("satuan_id")
+  qty      Decimal @db.Decimal(10, 2)
+  harga    Decimal @db.Decimal(15, 2)
+  total    Decimal @db.Decimal(15, 2)
+
+  so     SalesOrder @relation(fields: [soId], references: [id], onDelete: Cascade)
+  barang Barang     @relation(fields: [barangId], references: [id])
+  satuan Satuan     @relation(fields: [satuanId], references: [id])
+
+  @@map("sales_order_detail")
+}
+
+model FakturJual {
+  id              Int          @id @default(autoincrement())
+  nomor           String       @unique
+  tanggal         DateTime     @db.Date
+  customerId      Int          @map("customer_id")
+  soId            Int?         @map("so_id")
+  salesId         Int?         @map("sales_id")
+  subtotal        Decimal      @default(0) @db.Decimal(15, 2)
+  diskon          Decimal      @default(0) @db.Decimal(15, 2)
+  total           Decimal      @default(0) @db.Decimal(15, 2)
+  titipan         Decimal      @default(0) @db.Decimal(15, 2)
+  tglJatuhTempo   DateTime?    @map("tgl_jatuh_tempo") @db.Date
+  tipeBayar       TipeBayarFJ  @default(Tunai) @map("tipe_bayar")
+  kasBankId       Int?         @map("kas_bank_id")
+  statusBayar     StatusBayar  @default(Lunas) @map("status_bayar")
+  keterangan      String?
+  userId          Int          @map("user_id")
+  createdAt       DateTime     @default(now()) @map("created_at")
+
+  user     User        @relation(fields: [userId], references: [id])
+  customer Customer    @relation(fields: [customerId], references: [id])
+  so       SalesOrder? @relation(fields: [soId], references: [id])
+  sales    Pegawai?    @relation(fields: [salesId], references: [id])
+  kasBank  KasBank?    @relation(fields: [kasBankId], references: [id])
+  details  FakturJualDetail[]
+  returJual ReturJual[]
+  pelunasanDetail PelunasanPiutangDetail[]
+
+  @@index([customerId])
+  @@index([tanggal])
+  @@map("faktur_jual")
+}
+
+model FakturJualDetail {
+  id          Int     @id @default(autoincrement())
+  fjId        Int     @map("fj_id")
+  barangId    Int     @map("barang_id")
+  satuanId    Int     @map("satuan_id")
+  qty         Decimal @db.Decimal(10, 2)
+  harga       Decimal @db.Decimal(15, 2)
+  diskonPersen Decimal @default(0) @map("diskon_persen") @db.Decimal(5, 2)
+  total       Decimal @db.Decimal(15, 2)
+  keterangan  String?
+
+  fj     FakturJual @relation(fields: [fjId], references: [id], onDelete: Cascade)
+  barang Barang     @relation(fields: [barangId], references: [id])
+  satuan Satuan     @relation(fields: [satuanId], references: [id])
+
+  @@map("faktur_jual_detail")
+}
+
+model ReturJual {
+  id            Int            @id @default(autoincrement())
+  nomor         String         @unique
+  tanggal       DateTime       @db.Date
+  customerId    Int            @map("customer_id")
+  fakturJualId  Int            @map("faktur_jual_id")
+  subtotal      Decimal        @default(0) @db.Decimal(15, 2)
+  statusBayar   StatusBayarRJ  @default(Belum) @map("status_bayar")
+  keterangan    String?
+  userId        Int            @map("user_id")
+  createdAt     DateTime       @default(now()) @map("created_at")
+
+  user       User                   @relation(fields: [userId], references: [id])
+  customer   Customer               @relation(fields: [customerId], references: [id])
+  fakturJual FakturJual             @relation(fields: [fakturJualId], references: [id])
+  details    ReturJualDetail[]
+  pengeluaranUangRetur PengeluaranUangRetur[]
+
+  @@map("retur_jual")
+}
+
+model ReturJualDetail {
+  id       Int     @id @default(autoincrement())
+  rjId     Int     @map("rj_id")
+  barangId Int     @map("barang_id")
+  satuanId Int     @map("satuan_id")
+  qty      Decimal @db.Decimal(10, 2)
+  harga    Decimal @db.Decimal(15, 2)
+  total    Decimal @db.Decimal(15, 2)
+
+  rj     ReturJual @relation(fields: [rjId], references: [id], onDelete: Cascade)
+  barang Barang    @relation(fields: [barangId], references: [id])
+  satuan Satuan    @relation(fields: [satuanId], references: [id])
+
+  @@map("retur_jual_detail")
+}
+
+model PengeluaranBarang {
+  id          Int      @id @default(autoincrement())
+  nomor       String   @unique
+  tanggal     DateTime @db.Date
+  total       Decimal  @default(0) @db.Decimal(15, 2)
+  keterangan  String?
+  userId      Int      @map("user_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user    User                      @relation(fields: [userId], references: [id])
+  details PengeluaranBarangDetail[]
+
+  @@map("pengeluaran_barang")
+}
+
+model PengeluaranBarangDetail {
+  id        Int     @id @default(autoincrement())
+  pbId      Int     @map("pb_id")
+  barangId  Int     @map("barang_id")
+  satuanId  Int     @map("satuan_id")
+  qty       Decimal @db.Decimal(10, 2)
+  harga     Decimal @db.Decimal(15, 2)
+  total     Decimal @db.Decimal(15, 2)
+
+  pb     PengeluaranBarang @relation(fields: [pbId], references: [id], onDelete: Cascade)
+  barang Barang            @relation(fields: [barangId], references: [id])
+  satuan Satuan            @relation(fields: [satuanId], references: [id])
+
+  @@map("pengeluaran_barang_detail")
+}
+
+// ============================================
+// TRANSAKSI KEUANGAN
+// ============================================
+
+model PelunasanHutang {
+  id          Int      @id @default(autoincrement())
+  nomor       String   @unique
+  tanggal     DateTime @db.Date
+  supplierId  Int      @map("supplier_id")
+  kasBankId   Int      @map("kas_bank_id")
+  subtotal    Decimal  @default(0) @db.Decimal(15, 2)
+  biaya       Decimal  @default(0) @db.Decimal(15, 2)
+  pendapatan  Decimal  @default(0) @db.Decimal(15, 2)
+  total       Decimal  @default(0) @db.Decimal(15, 2)
+  lebihBayar  Decimal  @default(0) @map("lebih_bayar") @db.Decimal(15, 2)
+  keterangan  String?
+  userId      Int      @map("user_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user     User                    @relation(fields: [userId], references: [id])
+  supplier Supplier                @relation(fields: [supplierId], references: [id])
+  kasBank  KasBank                 @relation(fields: [kasBankId], references: [id])
+  details  PelunasanHutangDetail[]
+
+  @@map("pelunasan_hutang")
+}
+
+model PelunasanHutangDetail {
+  id           Int     @id @default(autoincrement())
+  phId         Int     @map("ph_id")
+  fakturBeliId Int     @map("faktur_beli_id")
+  nominal      Decimal @db.Decimal(15, 2)
+  keterangan   String?
+
+  ph         PelunasanHutang @relation(fields: [phId], references: [id], onDelete: Cascade)
+  fakturBeli FakturBeli      @relation(fields: [fakturBeliId], references: [id])
+
+  @@map("pelunasan_hutang_detail")
+}
+
+model DPCustomer {
+  id          Int             @id @default(autoincrement())
+  nomor       String          @unique
+  tanggal     DateTime        @db.Date
+  customerId  Int             @map("customer_id")
+  kasBankId   Int             @map("kas_bank_id")
+  nominal     Decimal         @db.Decimal(15, 2)
+  tipe        TipeDPCustomer
+  keterangan  String?
+  userId      Int             @map("user_id")
+  createdAt   DateTime        @default(now()) @map("created_at")
+
+  user     User     @relation(fields: [userId], references: [id])
+  customer Customer @relation(fields: [customerId], references: [id])
+  kasBank  KasBank  @relation(fields: [kasBankId], references: [id])
+
+  @@map("dp_customer")
+}
+
+model PelunasanPiutang {
+  id          Int                @id @default(autoincrement())
+  nomor       String             @unique
+  tanggal     DateTime           @db.Date
+  customerId  Int                @map("customer_id")
+  kasBankId   Int                @map("kas_bank_id")
+  tipeBayar   TipeBayarPelunasan @map("tipe_bayar")
+  subtotal    Decimal            @default(0) @db.Decimal(15, 2)
+  biaya       Decimal            @default(0) @db.Decimal(15, 2)
+  pendapatan  Decimal            @default(0) @db.Decimal(15, 2)
+  total       Decimal            @default(0) @db.Decimal(15, 2)
+  lebihBayar  Decimal            @default(0) @map("lebih_bayar") @db.Decimal(15, 2)
+  keterangan  String?
+  userId      Int                @map("user_id")
+  createdAt   DateTime           @default(now()) @map("created_at")
+
+  user     User                     @relation(fields: [userId], references: [id])
+  customer Customer                 @relation(fields: [customerId], references: [id])
+  kasBank  KasBank                  @relation(fields: [kasBankId], references: [id])
+  details  PelunasanPiutangDetail[]
+
+  @@map("pelunasan_piutang")
+}
+
+model PelunasanPiutangDetail {
+  id           Int     @id @default(autoincrement())
+  ppId         Int     @map("pp_id")
+  fakturJualId Int     @map("faktur_jual_id")
+  nominal      Decimal @db.Decimal(15, 2)
+  keterangan   String?
+
+  pp         PelunasanPiutang @relation(fields: [ppId], references: [id], onDelete: Cascade)
+  fakturJual FakturJual       @relation(fields: [fakturJualId], references: [id])
+
+  @@map("pelunasan_piutang_detail")
+}
+
+model PengeluaranUangRetur {
+  id          Int      @id @default(autoincrement())
+  nomor       String   @unique
+  tanggal     DateTime @db.Date
+  customerId  Int      @map("customer_id")
+  returJualId Int      @map("retur_jual_id")
+  kasBankId   Int      @map("kas_bank_id")
+  nominal     Decimal  @db.Decimal(15, 2)
+  keterangan  String?
+  userId      Int      @map("user_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user      User      @relation(fields: [userId], references: [id])
+  customer  Customer  @relation(fields: [customerId], references: [id])
+  returJual ReturJual @relation(fields: [returJualId], references: [id])
+  kasBank   KasBank   @relation(fields: [kasBankId], references: [id])
+
+  @@map("pengeluaran_uang_retur")
+}
+
+model PengeluaranBiaya {
+  id          Int      @id @default(autoincrement())
+  nomor       String   @unique
+  tanggal     DateTime @db.Date
+  akunId      Int      @map("akun_id")
+  kasBankId   Int      @map("kas_bank_id")
+  nominal     Decimal  @db.Decimal(15, 2)
+  keterangan  String?
+  userId      Int      @map("user_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user    User    @relation(fields: [userId], references: [id])
+  akun    Akun    @relation(fields: [akunId], references: [id])
+  kasBank KasBank @relation(fields: [kasBankId], references: [id])
+
+  @@map("pengeluaran_biaya")
+}
+
+model PenerimaanPendapatan {
+  id          Int      @id @default(autoincrement())
+  nomor       String   @unique
+  tanggal     DateTime @db.Date
+  akunId      Int      @map("akun_id")
+  kasBankId   Int      @map("kas_bank_id")
+  nominal     Decimal  @db.Decimal(15, 2)
+  keterangan  String?
+  userId      Int      @map("user_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user    User    @relation(fields: [userId], references: [id])
+  akun    Akun    @relation(fields: [akunId], references: [id])
+  kasBank KasBank @relation(fields: [kasBankId], references: [id])
+
+  @@map("penerimaan_pendapatan")
+}
+
+model MutasiDana {
+  id              Int      @id @default(autoincrement())
+  nomor           String   @unique
+  tanggal         DateTime @db.Date
+  dariKasId       Int      @map("dari_kas_id")
+  keKasId         Int      @map("ke_kas_id")
+  nominal         Decimal  @db.Decimal(15, 2)
+  biayaTransfer   Decimal  @default(0) @map("biaya_transfer") @db.Decimal(15, 2)
+  keterangan      String?
+  userId          Int      @map("user_id")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  user    User    @relation(fields: [userId], references: [id])
+  dariKas KasBank @relation("DariKas", fields: [dariKasId], references: [id])
+  keKas   KasBank @relation("KeKas", fields: [keKasId], references: [id])
+
+  @@map("mutasi_dana")
+}
+
+model CekGiro {
+  id                Int        @id @default(autoincrement())
+  nomor             String     @unique
+  tipeTrans         TipeTransCG @map("tipe_trans")
+  tanggalTransaksi  DateTime   @map("tanggal_transaksi") @db.Date
+  noDokumen         String?    @map("no_dokumen") @db.VarChar(50)
+  bank              String?    @db.VarChar(100)
+  relasiId          Int?       @map("relasi_id")
+  supplierId        Int?       @map("supplier_id")
+  customerId        Int?       @map("customer_id")
+  jumlah            Decimal    @db.Decimal(15, 2)
+  tglJatuhTempo     DateTime   @map("tgl_jatuh_tempo") @db.Date
+  tglTerima         DateTime?  @map("tgl_terima") @db.Date
+  status            StatusCG   @default(BelumDiproses)
+  referensi         String?    @db.VarChar(100)
+  userId            Int        @map("user_id")
+  createdAt         DateTime   @default(now()) @map("created_at")
+
+  user     User      @relation(fields: [userId], references: [id])
+  relasi   Relasi?   @relation(fields: [relasiId], references: [id])
+  supplier Supplier? @relation(fields: [supplierId], references: [id])
+  customer Customer? @relation(fields: [customerId], references: [id])
+
+  @@map("cek_giro")
+}
+
+model PeriodeTutupBuku {
+  id            Int             @id @default(autoincrement())
+  periode       String          @db.Char(6)
+  tanggalTutup  DateTime        @map("tanggal_tutup") @db.Date
+  status        StatusTutupBuku @default(Open)
+  userId        Int             @map("user_id")
+  createdAt     DateTime        @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([periode])
+  @@map("periode_tutup_buku")
 }

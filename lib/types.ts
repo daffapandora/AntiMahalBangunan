@@ -1,227 +1,230 @@
 // lib/types.ts
-// Type definitions for BuildingStorePOS
+// Shared TypeScript types for AntiMahal Bangunan ERP
 
-export enum Role {
-  ADMIN = "ADMIN",
-  CASHIER = "CASHIER",
-}
+import type { AksesLevel } from "@prisma/client";
+
+// Re-export Prisma enums for frontend use
+export { AksesLevel } from "@prisma/client";
 
 // ============================================
-// USER & AUTHENTICATION TYPES
+// SESSION & AUTH
 // ============================================
 
 export interface SessionUser {
-  id: string;
-  name: string;
-  username: string;
-  role: Role;
+  id: number;
+  loginId: string;
+  namaLogin: string;
+  aksesLevel: AksesLevel;
 }
 
 export interface LoginCredentials {
-  username: string;
+  loginId: string;
   password: string;
 }
 
 export interface LoginResponse {
   success: boolean;
   user?: SessionUser;
+  accessToken?: string;
   error?: string;
 }
 
 // ============================================
-// PRODUCT & INVENTORY TYPES
+// API RESPONSE ENVELOPE
 // ============================================
 
-export interface ProductWithUnits {
-  id: string;
-  name: string;
-  categoryId: number;
-  category: {
-    id: number;
-    name: string;
-  };
-  description?: string;
-  baseUnit: string;
-  stock: number;
-  minStock: number;
-  units: ProductUnit[];
-  isActive: boolean;
-}
-
-export interface ProductUnit {
-  id: string;
-  productId: string;
-  name: string;
-  conversionFactor: number;
-  buyPrice: number;
-  sellPrice: number;
-  barcode?: string;
-  isActive: boolean;
-}
-
-export interface StockAlert {
-  productId: string;
-  productName: string;
-  currentStock: number;
-  minStock: number;
-  baseUnit: string;
-}
-
-// ============================================
-// POS & CART TYPES
-// ============================================
-
-export interface CartItem {
-  id: string; // Temporary cart ID (not saved to DB)
-  productId: string;
-  productName: string;
-  unitId: string;
-  unitName: string;
-  conversionFactor: number;
-  sellPrice: number;
-  quantity: number;
-  subtotal: number;
-  availableStock: number; // In base units
-}
-
-export interface Cart {
-  items: CartItem[];
-  subtotal: number;
-  discount: number;
-  total: number;
-}
-
-export interface CheckoutPayload {
-  items: {
-    productId: string;
-    unitId: string;
-    unitName: string;
-    quantity: number;
-    priceAtTime: number;
-    conversionFactor: number;
-  }[];
-  subtotal: number;
-  discount: number;
-  total: number;
-  cash: number;
-  change: number;
-  cashierId?: string;
-  notes?: string;
-}
-
-export interface CheckoutResponse {
+export interface ApiResponse<T> {
   success: boolean;
-  invoiceNo?: string;
-  transactionId?: string;
-  error?: string;
-  insufficientStock?: {
-    productName: string;
-    requested: number;
-    available: number;
-  }[];
-}
-
-// ============================================
-// DASHBOARD & REPORTS TYPES
-// ============================================
-
-export interface DashboardStats {
-  todaySales: number;
-  todayTransactions: number;
-  todayProfit: number;
-  lowStockCount: number;
-  topProducts: TopProduct[];
-  recentTransactions: RecentTransaction[];
-}
-
-export interface TopProduct {
-  productName: string;
-  totalSold: number;
-  revenue: number;
-}
-
-export interface RecentTransaction {
-  id: string;
-  invoiceNo: string;
-  total: number;
-  cashierName: string;
-  createdAt: Date;
-  itemCount: number;
-}
-
-export interface SalesReport {
-  period: string; // "daily", "weekly", "monthly"
-  date: string;
-  sales: number;
-  transactions: number;
-  profit: number;
-}
-
-// ============================================
-// API RESPONSE TYPES
-// ============================================
-
-export type ApiResponse<T> =
-  | {
-      success: true;
-      data: T;
-    }
-  | {
-      success: false;
-      error: string;
-    };
-
-// ============================================
-// FORM & VALIDATION TYPES
-// ============================================
-
-export interface CreateProductPayload {
-  name: string;
-  categoryId: number;
-  description?: string;
-  baseUnit: string;
-  stock: number;
-  minStock: number;
-  supplierName?: string;
-  units: {
-    name: string;
-    conversionFactor: number;
-    buyPrice: number;
-    sellPrice: number;
-    barcode?: string;
-  }[];
-}
-
-export interface UpdateProductPayload extends Partial<CreateProductPayload> {
-  id: string;
-}
-
-export interface CreateUserPayload {
-  name: string;
-  username: string;
-  password: string;
-  role: Role;
-}
-
-// ============================================
-// UTILITY TYPES
-// ============================================
-
-export interface PaginatedResponse<T> {
-  data: T[];
-  pagination: {
-    page: number;
-    pageSize: number;
-    total: number;
-    totalPages: number;
+  data?: T;
+  meta?: PaginationMeta;
+  message?: string;
+  error?: {
+    code: string;
+    message: string;
+    details?: Array<{ field: string; message: string }>;
   };
 }
 
-export interface SearchParams {
-  query?: string;
-  categoryId?: number;
+export interface PaginationMeta {
+  total: number;
+  page: number;
+  perPage: number;
+  totalPages: number;
+}
+
+// ============================================
+// QUERY PARAMS
+// ============================================
+
+export interface ListParams {
   page?: number;
-  pageSize?: number;
+  perPage?: number;
+  search?: string;
+  status?: "aktif" | "nonaktif" | "semua";
   sortBy?: string;
   sortOrder?: "asc" | "desc";
+}
+
+// ============================================
+// MASTER DATA TYPES
+// ============================================
+
+export interface KategoriForm {
+  kode: string;
+  nama: string;
+  keterangan?: string;
+}
+
+export interface SatuanForm {
+  kode: string;
+  nama: string;
+  konversi: number;
+  keterangan?: string;
+}
+
+export interface BarangForm {
+  kode: string;
+  nama: string;
+  kategoriId: number;
+  satuanId: number;
+  hargaBeli: number;
+  margin: number;
+  het: number;
+  hargaMini: number;
+  minStok: number;
+  lokasi?: string;
+  barcode?: string;
+  keterangan?: string;
+}
+
+export interface SupplierForm {
+  kode: string;
+  nama: string;
+  alamat?: string;
+  top: number;
+  noTelp1?: string;
+  noTelp2?: string;
+  noFax1?: string;
+  noFax2?: string;
+  email?: string;
+  namaCp?: string;
+}
+
+export interface CustomerForm {
+  kode: string;
+  nama: string;
+  alamat?: string;
+  noTelp1?: string;
+  noTelp2?: string;
+  top: number;
+  plafond: number;
+  jenisHarga: "Normal" | "Khusus" | "Grosir";
+  keterangan?: string;
+}
+
+export interface KasBankForm {
+  kode: string;
+  nama: string;
+  tipe: "Kas" | "Bank";
+  noRekening?: string;
+  namaBank?: string;
+  saldoAwal: number;
+}
+
+export interface AkunForm {
+  kode: string;
+  nama: string;
+  tipe: "Aktiva" | "Pasiva" | "Modal" | "Pendapatan" | "Biaya";
+  keterangan?: string;
+}
+
+export interface PegawaiForm {
+  kode: string;
+  nama: string;
+  tglMasuk?: string;
+  jabatan: "KepalaGudang" | "Sales" | "Admin";
+  alamat?: string;
+  noTelp1?: string;
+  noTelp2?: string;
+  keterangan?: string;
+}
+
+export interface RelasiForm {
+  kode: string;
+  nama: string;
+  alamat?: string;
+  noTelp?: string;
+  tipe: "Perorangan" | "Perusahaan";
+}
+
+export interface UserForm {
+  loginId: string;
+  namaLogin: string;
+  password?: string;
+  aksesLevel: AksesLevel;
+}
+
+// ============================================
+// DASHBOARD
+// ============================================
+
+export interface DashboardKPI {
+  totalPenjualanHariIni: number;
+  jumlahTransaksiHariIni: number;
+  totalPembelianHariIni: number;
+  piutangJatuhTempo: { jumlah: number; nilai: number };
+  hutangJatuhTempo: { jumlah: number; nilai: number };
+  stokMinimumCount: number;
+}
+
+export interface DashboardChart {
+  penjualan7Hari: Array<{ tanggal: string; total: number }>;
+  top5Barang: Array<{ nama: string; qty: number; total: number }>;
+  penjualanPerKategori: Array<{ kategori: string; total: number }>;
+}
+
+// ============================================
+// TRANSACTION TYPES
+// ============================================
+
+export interface FakturJualItem {
+  barangId: number;
+  satuanId: number;
+  qty: number;
+  harga: number;
+  diskonPersen: number;
+  total: number;
+  keterangan?: string;
+}
+
+export interface FakturJualPayload {
+  tanggal: string;
+  customerId: number;
+  soId?: number;
+  salesId?: number;
+  tipeBayar: "Tunai" | "Piutang" | "BayarDitempat" | "Debit";
+  kasBankId?: number;
+  items: FakturJualItem[];
+  subtotal: number;
+  diskon: number;
+  total: number;
+  titipan: number;
+  bayar: number;
+  keterangan?: string;
+}
+
+export interface POItem {
+  barangId: number;
+  satuanId: number;
+  qty: number;
+  harga: number;
+  diskon: number;
+  total: number;
+}
+
+export interface POPayload {
+  tanggal: string;
+  supplierId: number;
+  items: POItem[];
+  keterangan?: string;
 }

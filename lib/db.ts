@@ -1,5 +1,5 @@
 // lib/db.ts
-// Database client singleton
+// Database client singleton using Prisma with PostgreSQL adapter
 
 import { PrismaClient } from "@prisma/client";
 import { Pool } from "pg";
@@ -10,19 +10,23 @@ const globalForPrisma = globalThis as unknown as {
   pool: Pool | undefined;
 };
 
-// Use DIRECT_URL for direct connection (better compatibility)
 const databaseUrl = process.env.DIRECT_URL || process.env.DATABASE_URL;
 
 if (!databaseUrl) {
   throw new Error("DIRECT_URL or DATABASE_URL must be set");
 }
 
-console.log("Database URL configured:", databaseUrl.substring(0, 30) + "...");
-
-// Initialize pool only once
 if (!globalForPrisma.pool) {
-  console.log("Creating PostgreSQL connection pool...");
-  globalForPrisma.pool = new Pool({ connectionString: databaseUrl });
+  globalForPrisma.pool = new Pool({
+    connectionString: databaseUrl,
+    max: 10,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 10000,
+  });
+
+  globalForPrisma.pool.on("error", (err) => {
+    console.error("Unexpected error on idle client", err);
+  });
 }
 
 const adapter = new PrismaPg(globalForPrisma.pool);
@@ -38,9 +42,6 @@ if (process.env.NODE_ENV !== "production") {
   globalForPrisma.prisma = prisma;
 }
 
-console.log("Prisma Client initialized with PostgreSQL adapter");
-
-// Helper function to check database connection
 export async function checkDbConnection(): Promise<boolean> {
   try {
     await prisma.$queryRaw`SELECT 1`;
