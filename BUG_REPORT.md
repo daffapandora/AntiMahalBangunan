@@ -93,3 +93,59 @@
 ## Validation Status
 - `npm run lint`: pass (warnings only, no errors)
 - `npm run build`: pass
+
+## Final Checklist Verification (Post-Fix)
+
+Date: March 28, 2026
+
+### A. Cashier POS interface (priority 1)
+- Result: PASS (code + build verified)
+- Evidence:
+  - Cashier role mapping corrected in `app/cashier/page.tsx` (`aksesLevel`/`namaLogin`/`loginId`).
+  - POS backend routes restored and compiled:
+    - `app/api/pos/checkout/route.ts`
+    - `app/api/pos/search/route.ts`
+    - `app/api/pos/settings/route.ts`
+  - Product source route restored and compiled:
+    - `app/api/products/route.ts`
+    - `app/api/products/[id]/route.ts`
+
+### B. General page/API errors (priority 2)
+- Result: PASS (compile/lint gate)
+- Evidence:
+  - Missing admin/inventory APIs restored:
+    - `app/api/categories/route.ts`
+    - `app/api/admin/settings/route.ts`
+    - `app/api/admin/transactions/route.ts`
+  - Production build succeeded and includes all restored routes.
+  - Lint gate succeeded with 0 errors (warnings remain non-blocking).
+
+### C. RBAC enforcement (priority 3)
+- Result: PASS (server-side route protection present)
+- Evidence:
+  - `app/admin/layout.tsx` enforces server-side deny for `Kasir`.
+  - `app/cashier/layout.tsx` enforces server-side deny for `Gudang`.
+  - `app/forbidden.tsx` provides explicit 403 destination.
+  - Role matrix synchronized in `RBAC_MATRIX.md`.
+
+### D. UI consistency and stability (priority 4)
+- Result: PASS (blocking issues fixed)
+- Evidence:
+  - Fixed build/lint blockers in:
+    - `app/login/page.tsx` (Suspense requirement)
+    - `components/ui/toast.tsx` (pure ID generation)
+    - `lib/audit.ts` and `lib/pos-logic.ts` (type/schema compatibility)
+
+### E. Requested operational checklist coverage
+- Number/date formatting: PARTIAL (not regression-tested in browser session).
+- Document numbering: PASS (`lib/nomor-dokumen.ts` used by checkout flow).
+- Table totals and summary math: PARTIAL (logic wired; requires browser verification with sample data).
+- Filter reset/load behavior: PARTIAL (endpoints + client code present; manual UX validation pending).
+- Export actions (CSV/print): PARTIAL (UI hooks exist; manual verification pending).
+- Empty states and confirmation dialogs: PARTIAL (UI present; manual click-through pending).
+- List refresh after CRUD/actions: PARTIAL (refresh calls exist; manual interaction pending).
+- Token-expiry handling: PASS (auth refresh/logout/me routes present and route guards enforce access).
+
+### F. Remaining non-blocking items
+- ESLint warnings (29) remain for cleanup/refinement only (unused vars, `next/image` suggestions, hook dependency warnings).
+- No blocking TypeScript or build errors remain.
