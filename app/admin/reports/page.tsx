@@ -67,14 +67,14 @@ export default function ReportsPage() {
     }
   };
 
-  // Check user role and redirect if ADMIN_INVENTORY
+  // Redirect cashier away from admin reports page.
   useEffect(() => {
     fetch("/api/auth/me")
       .then((res) => res.json())
       .then((data) => {
         if (data.success && data.user) {
-          if (data.user.role === "ADMIN_INVENTORY") {
-            router.replace("/admin/inventory");
+          if (data.user.aksesLevel === "Kasir") {
+            router.replace("/cashier");
           }
         }
       })

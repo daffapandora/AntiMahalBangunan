@@ -73,13 +73,13 @@ export default function SettingsPage() {
     }
   };
 
-  // Check user role and redirect if ADMIN_INVENTORY
+  // Redirect non-manager away from Settings module.
   useEffect(() => {
     fetch("/api/auth/me")
       .then((res) => res.json())
       .then((data) => {
         if (data.success && data.user) {
-          if (data.user.role === "ADMIN_INVENTORY") {
+          if (data.user.aksesLevel !== "Manager") {
             router.replace("/admin/inventory");
           }
         }

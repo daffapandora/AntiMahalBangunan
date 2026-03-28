@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { verifyAccessToken } from "@/lib/auth";
+import { hasPermission, PERMISSIONS } from "@/lib/permissions";
 
 export async function GET(request: NextRequest) {
   try {
@@ -13,6 +14,10 @@ export async function GET(request: NextRequest) {
     const user = verifyAccessToken(accessToken);
     if (!user) {
       return NextResponse.json({ success: false, error: "Invalid token" }, { status: 401 });
+    }
+
+    if (!hasPermission(user.aksesLevel, PERMISSIONS.VIEW_DASHBOARD)) {
+      return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 });
     }
 
     const today = new Date();

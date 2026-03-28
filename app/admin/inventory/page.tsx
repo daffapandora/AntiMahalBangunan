@@ -55,6 +55,33 @@ interface ProductUpdatePayload {
   image?: string;
 }
 
+interface CategoryOption {
+  id: number;
+  name: string;
+}
+
+interface ApiProductUnit {
+  name: string;
+  conversionFactor: number;
+  buyPrice: number;
+  sellPrice: number;
+}
+
+interface ApiProduct {
+  id: string;
+  image: string | null;
+  name: string;
+  supplierCode?: string | null;
+  category?: { name: string } | null;
+  categoryId?: number | null;
+  baseUnit: string;
+  stock: number;
+  minStock: number;
+  supplierName?: string | null;
+  description?: string | null;
+  units?: ApiProductUnit[];
+}
+
 type Product = {
   id: string;
   image: string | null;
@@ -80,7 +107,7 @@ export default function InventoryPage() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
-  const [categories, setCategories] = useState<any[]>([]);
+  const [categories, setCategories] = useState<CategoryOption[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -115,7 +142,7 @@ export default function InventoryPage() {
       if (res.ok) {
         const data = await res.json();
         if (data.success && data.user) {
-          setUserRole(data.user.role);
+          setUserRole(data.user.aksesLevel);
         }
       }
     } catch (error) {
@@ -170,7 +197,7 @@ export default function InventoryPage() {
         const response = await res.json();
         const data = response.products || [];
         // Transform database products to match Product type
-        const transformedProducts = data.map((p: any) => ({
+        const transformedProducts = (data as ApiProduct[]).map((p) => ({
           id: p.id,
           image: p.image || null,
           name: p.name,
@@ -182,7 +209,7 @@ export default function InventoryPage() {
           minStock: p.minStock,
           buyPrice: p.units?.[0]?.buyPrice || 0,
           sellPrice: p.units?.[0]?.sellPrice || 0,
-          units: p.units?.map((u: any) => ({
+          units: p.units?.map((u) => ({
             unit: u.name,
             factor: u.conversionFactor,
           })) || [],
@@ -937,7 +964,7 @@ export default function InventoryPage() {
                     </div>
                   </div>
                   <p className="text-xs text-slate-500">
-                    Contoh: Jika unit dasar = "Pcs", nama unit = "Karton", faktor = 12, maka 1 Karton = 12 Pcs
+                    Contoh: Jika unit dasar = &quot;Pcs&quot;, nama unit = &quot;Karton&quot;, faktor = 12, maka 1 Karton = 12 Pcs
                   </p>
                 </div>
               </div>
@@ -1005,8 +1032,8 @@ export default function InventoryPage() {
             </CardContent>
           </Card>
 
-          {/* Total Inventory Value - Only visible to SUPER_ADMIN and ADMIN */}
-          {(userRole === "SUPER_ADMIN" || userRole === "ADMIN") && (
+          {/* Total Inventory Value - only visible to Manager and Admin */}
+          {(userRole === "Manager" || userRole === "Admin") && (
             <Card className="border-l-4 border-l-green-600">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-medium text-slate-600">

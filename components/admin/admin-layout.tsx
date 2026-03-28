@@ -21,7 +21,7 @@ import {
   Loader2,
 } from "lucide-react";
 import type { AksesLevel } from "@prisma/client";
-import { getNavItemsForRole, type NavItem } from "@/lib/permissions";
+import { getNavItemsForRole } from "@/lib/permissions";
 
 // Icon mapping
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -65,17 +65,6 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
       .catch(() => router.push("/login"))
       .finally(() => setLoading(false));
   }, [router]);
-
-  // Auto-expand active menu
-  useEffect(() => {
-    if (!user) return;
-    const navItems = getNavItemsForRole(user.aksesLevel);
-    for (const item of navItems) {
-      if (item.children?.some((child) => pathname.startsWith(child.href))) {
-        setExpandedMenus((prev) => new Set(prev).add(item.href));
-      }
-    }
-  }, [pathname, user]);
 
   const handleLogout = useCallback(async () => {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -160,7 +149,9 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
             const isActive =
               pathname === item.href ||
               item.children?.some((c) => pathname.startsWith(c.href));
-            const isExpanded = expandedMenus.has(item.href);
+            const isExpanded =
+              expandedMenus.has(item.href) ||
+              !!item.children?.some((child) => pathname.startsWith(child.href));
 
             if (item.children && item.children.length > 0) {
               return (

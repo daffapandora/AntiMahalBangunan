@@ -13,10 +13,10 @@ import { useCartStore } from "@/lib/pos-store";
 
 // Type definitions
 interface UserData {
-  id: string;
-  name: string;
-  username: string;
-  role: "SUPER_ADMIN" | "ADMIN" | "ADMIN_INVENTORY" | "CASHIER";
+  id: number;
+  loginId: string;
+  namaLogin: string;
+  aksesLevel: "Manager" | "Admin" | "Kasir" | "Gudang";
 }
 
 interface POSProduct {
@@ -170,7 +170,7 @@ export default function CashierPage() {
     return matchesSearch && matchesCategory;
   });
 
-  const handleOpenShift = (initialCash: number) => {
+  const handleOpenShift = (_initialCash: number) => {
     // TODO: Implement shift tracking in production
     setHasActiveShift(true);
     setIsShiftOpen(false);
@@ -234,11 +234,11 @@ export default function CashierPage() {
             )}
             <div className="text-sm">
               <p className="text-slate-400 text-xs">Kasir</p>
-              <p className="font-semibold">{user?.name || user?.username}</p>
+              <p className="font-semibold">{user?.namaLogin || user?.loginId}</p>
             </div>
           </div>
           {/* Go to Admin Button - Only for SUPER_ADMIN and ADMIN */}
-          {user && (user.role === "SUPER_ADMIN" || user.role === "ADMIN") && (
+          {user && (user.aksesLevel === "Manager" || user.aksesLevel === "Admin") && (
             <Link
               href="/admin"
               className="hidden sm:flex px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-orange-600 hover:bg-orange-700 rounded-xl transition-all items-center gap-2"
