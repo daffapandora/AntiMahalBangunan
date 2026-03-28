@@ -3,7 +3,6 @@
 
 import "dotenv/config";
 import { prisma } from "../lib/db";
-import { Role } from "../lib/types";
 import bcrypt from "bcryptjs";
 
 const connectionString = process.env.DATABASE_URL;
@@ -14,7 +13,7 @@ async function main() {
 
   // Check if admin exists
   const existingAdmin = await prisma.user.findUnique({
-    where: { username: "admin" },
+    where: { loginId: "admin" },
   });
 
   if (existingAdmin) {
@@ -27,11 +26,11 @@ async function main() {
 
   const admin = await prisma.user.create({
     data: {
-      name: "Administrator",
-      username: "admin",
+      loginId: "admin",
+      namaLogin: "Administrator",
       passwordHash: passwordHash,
-      role: Role.ADMIN,
-      isActive: true,
+      aksesLevel: "Manager",
+      status: true,
     },
   });
 

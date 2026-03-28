@@ -1,7 +1,7 @@
 // components/ui/toast.tsx
 "use client";
 
-import { useState, useEffect, createContext, useContext, ReactNode } from "react";
+import { useState, useRef, createContext, useContext, ReactNode } from "react";
 import { CheckCircle, XCircle, AlertTriangle, Info, X } from "lucide-react";
 
 type ToastType = "success" | "error" | "warning" | "info";
@@ -32,9 +32,10 @@ export function useToast() {
 
 export function ToastProvider({ children }: { children: ReactNode }) {
     const [toasts, setToasts] = useState<Toast[]>([]);
+    const nextToastId = useRef(1);
 
     const showToast = (type: ToastType, title: string, message?: string, duration = 4000) => {
-        const id = Math.random().toString(36).substring(2, 9);
+        const id = `toast-${nextToastId.current++}`;
         const newToast: Toast = { id, type, title, message, duration };
         setToasts((prev) => [...prev, newToast]);
 

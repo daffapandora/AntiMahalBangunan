@@ -12,7 +12,7 @@ export default function UnauthorizedPage() {
         <div className="text-6xl mb-4">🚫</div>
         <h1 className="text-2xl font-bold mb-4">Access Denied</h1>
         <p className="text-gray-600 mb-6">
-          You don't have permission to access this page. Please contact your administrator.
+          You don&apos;t have permission to access this page. Please contact your administrator.
         </p>
         <button
           onClick={() => router.push("/cashier")}

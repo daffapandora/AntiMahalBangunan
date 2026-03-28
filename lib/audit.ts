@@ -2,7 +2,7 @@
 // Audit trail system — logs every data mutation to audit_logs table
 
 import { prisma } from "./db";
-import { AuditAction } from "@prisma/client";
+import { AuditAction, Prisma } from "@prisma/client";
 
 interface AuditLogParams {
     userId: number | null;
@@ -25,8 +25,8 @@ export async function createAuditLog(params: AuditLogParams): Promise<void> {
                 action: params.action,
                 tableName: params.tableName,
                 recordId: params.recordId?.toString() ?? null,
-                oldData: params.oldData ?? undefined,
-                newData: params.newData ?? undefined,
+                oldData: params.oldData as Prisma.InputJsonValue | undefined,
+                newData: params.newData as Prisma.InputJsonValue | undefined,
                 ipAddress: params.ipAddress ?? null,
             },
         });

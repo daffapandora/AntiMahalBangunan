@@ -228,3 +228,51 @@ export interface POPayload {
   items: POItem[];
   keterangan?: string;
 }
+
+// ============================================
+// LEGACY POS TYPES (kept for compatibility)
+// ============================================
+
+export interface CartItem {
+  id: string;
+  productId: string;
+  productName: string;
+  unitId: string;
+  unitName: string;
+  conversionFactor: number;
+  sellPrice: number;
+  quantity: number;
+  subtotal: number;
+  availableStock: number;
+}
+
+export interface CheckoutPayload {
+  items: {
+    productId: string;
+    unitId: string;
+    unitName: string;
+    quantity: number;
+    priceAtTime: number;
+    conversionFactor: number;
+  }[];
+  subtotal: number;
+  discount: number;
+  total: number;
+  cash: number;
+  change: number;
+  cashierId?: string;
+  notes?: string;
+}
+
+export interface CheckoutResponse {
+  success: boolean;
+  invoiceNo?: string;
+  transactionId?: string;
+  error?: string;
+  insufficientStock?: {
+    productId?: string;
+    productName: string;
+    requested: number;
+    available: number;
+  }[];
+}
