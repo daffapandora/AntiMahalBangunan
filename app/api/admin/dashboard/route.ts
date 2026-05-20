@@ -1,139 +1,181 @@
-// app/api/admin/dashboard/route.ts
-import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/db";
-import { verifyAccessToken } from "@/lib/auth";
+import { NextRequest, NextResponse } from 'next/server'
+import { db } from '@/lib/db'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
 
-export async function GET(request: NextRequest) {
-  try {
-    const accessToken = request.cookies.get("access_token")?.value;
-    if (!accessToken) {
-      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
-    }
+export async function GET(req: NextRequest) {
+  const session = await getServerSession(authOptions)
+  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-    const user = verifyAccessToken(accessToken);
-    if (!user) {
-      return NextResponse.json({ success: false, error: "Invalid token" }, { status: 401 });
-    }
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const tomorrow = new Date(today)
+  tomorrow.setDate(tomorrow.getDate() + 1)
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const tomorrow = new Date(today);
-    tomorrow.setDate(tomorrow.getDate() + 1);
+  const startOfWeek = new Date(today)
+  startOfWeek.setDate(today.getDate() - today.getDay())
 
-    // KPI: Penjualan hari ini
-    const penjualanHariIni = await prisma.fakturJual.aggregate({
+  const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1)
+
+  const sevenDaysAgo = new Date(today)
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6)
+
+  const [penjualanHarian, penjualanKemarin, penjualanBulan, 
+    piutangOutstanding, hutangOutstanding, stokKritis,
+    penjualan7Hari, topBarang] = await Promise.all([
+
+    // Penjualan hari ini
+    db.fakturJual.aggregate({
+      where: { tanggal: { gte: today, lt: tomorrow } },
+      _sum: { total: true },
+      _count: { id: true },
+    }),
+
+    // Penjualan kemarin
+    db.fakturJual.aggregate({
       where: {
-        createdAt: { gte: today, lt: tomorrow },
+        tanggal: {
+          gte: new Date(new Date(today).setDate(today.getDate() - 1)),
+          lt: today,
+        },
       },
       _sum: { total: true },
-      _count: true,
-    });
+    }),
 
-    // KPI: Pembelian hari ini
-    const pembelianHariIni = await prisma.fakturBeli.aggregate({
-      where: {
-        createdAt: { gte: today, lt: tomorrow },
-      },
+    // Penjualan bulan ini
+    db.fakturJual.aggregate({
+      where: { tanggal: { gte: startOfMonth, lt: tomorrow } },
       _sum: { total: true },
-    });
+      _count: { id: true },
+    }),
 
-    // KPI: Piutang jatuh tempo
-    const piutangJT = await prisma.fakturJual.aggregate({
-      where: {
-        tipeBayar: "Piutang",
-        statusBayar: { not: "Lunas" },
-        tglJatuhTempo: { lte: today },
+    // Total piutang outstanding
+    db.fakturJual.findMany({
+      where: { tipeBayar: 'Piutang', statusBayar: { in: ['Belum', 'Sebagian'] } },
+      include: {
+        customer: { select: { id: true, nama: true } },
+        pelunasanDetail: { select: { nominal: true } },
       },
-      _sum: { total: true },
-      _count: true,
-    });
+      orderBy: { tglJatuhTempo: 'asc' },
+      take: 5,
+    }),
 
-    // KPI: Hutang jatuh tempo (estimated from supplier TOP)
-    const hutangJT = await prisma.fakturBeli.aggregate({
-      where: {
-        statusBayar: { not: "Lunas" },
+    // Hutang ke supplier outstanding
+    db.fakturBeli.findMany({
+      where: { statusBayar: { in: ['Belum', 'Sebagian'] } },
+      include: {
+        supplier: { select: { id: true, nama: true, top: true } },
+        pelunasanDetail: { select: { nominal: true } },
       },
-      _sum: { total: true },
-      _count: true,
-    });
+      orderBy: { createdAt: 'asc' },
+      take: 5,
+    }),
 
-    // KPI: Stok minimum count
-    const stokMinItems = await prisma.$queryRaw<{ count: bigint }[]>`
-      SELECT COUNT(*) as count FROM barang b
-      LEFT JOIN (
-        SELECT barang_id, SUM(stok) as total_stok
-        FROM stok_barang GROUP BY barang_id
-      ) s ON b.id = s.barang_id
-      WHERE b.status = true AND COALESCE(s.total_stok, 0) <= b.min_stok
-    `;
-    const stokMinCount = Number(stokMinItems[0]?.count || 0);
-
-    // Chart: Penjualan 7 hari terakhir
-    const sevenDaysAgo = new Date(today);
-    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-
-    const penjualan7Hari = await prisma.$queryRaw<Array<{ tanggal: string; total: number }>>`
-      SELECT
-        TO_CHAR(tanggal, 'DD/MM') as tanggal,
-        COALESCE(SUM(total::numeric), 0)::float as total
-      FROM faktur_jual
-      WHERE tanggal >= ${sevenDaysAgo}::date AND tanggal < ${tomorrow}::date
-      GROUP BY tanggal
-      ORDER BY tanggal
-    `;
-
-    // Low stock items
-    const lowStockItems = await prisma.$queryRaw<Array<{
-      kode: string;
-      nama: string;
-      kategori_nama: string;
-      total_stok: number;
-      min_stok: number;
-    }>>`
-      SELECT b.kode, b.nama, k.nama as kategori_nama,
-        COALESCE(s.total_stok, 0)::float as total_stok,
-        b.min_stok::float as min_stok
+    // Stok kritis (stok <= minStok)
+    db.$queryRaw`
+      SELECT b.id, b.kode, b.nama, s.kode as satuan_nama,
+             COALESCE(SUM(sb.stok), 0) as total_stok, b.min_stok
       FROM barang b
-      LEFT JOIN kategori k ON b.kategori_id = k.id
-      LEFT JOIN (
-        SELECT barang_id, SUM(stok) as total_stok
-        FROM stok_barang GROUP BY barang_id
-      ) s ON b.id = s.barang_id
-      WHERE b.status = true AND COALESCE(s.total_stok, 0) <= b.min_stok
-      ORDER BY COALESCE(s.total_stok, 0) - b.min_stok ASC
-      LIMIT 8
-    `;
+      JOIN satuan s ON s.id = b.satuan_id
+      LEFT JOIN stok_barang sb ON sb.barang_id = b.id
+      WHERE b.status = true
+      GROUP BY b.id, b.kode, b.nama, s.kode, b.min_stok
+      HAVING COALESCE(SUM(sb.stok), 0) <= b.min_stok AND b.min_stok > 0
+      ORDER BY (COALESCE(SUM(sb.stok), 0) - b.min_stok) ASC
+      LIMIT 10
+    `,
 
-    return NextResponse.json({
-      success: true,
-      kpi: {
-        totalPenjualanHariIni: Number(penjualanHariIni._sum.total || 0),
-        jumlahTransaksiHariIni: penjualanHariIni._count,
-        totalPembelianHariIni: Number(pembelianHariIni._sum.total || 0),
-        piutangJatuhTempo: {
-          jumlah: piutangJT._count,
-          nilai: Number(piutangJT._sum.total || 0),
-        },
-        hutangJatuhTempo: {
-          jumlah: hutangJT._count,
-          nilai: Number(hutangJT._sum.total || 0),
-        },
-        stokMinimumCount: stokMinCount,
-      },
-      penjualan7Hari,
-      lowStockItems: lowStockItems.map((item) => ({
-        kode: item.kode,
-        nama: item.nama,
-        kategori: item.kategori_nama,
-        stok: item.total_stok,
-        minStok: item.min_stok,
-      })),
-    });
-  } catch (error) {
-    console.error("Dashboard API error:", error);
-    return NextResponse.json(
-      { success: false, error: "Gagal memuat dashboard." },
-      { status: 500 }
-    );
-  }
+    // Grafik penjualan 7 hari terakhir
+    db.$queryRaw`
+      SELECT DATE(tanggal) as tanggal, SUM(total) as total, COUNT(id) as jumlah
+      FROM faktur_jual
+      WHERE tanggal >= ${sevenDaysAgo}
+      GROUP BY DATE(tanggal)
+      ORDER BY DATE(tanggal) ASC
+    `,
+
+    // Top 5 barang terlaris bulan ini
+    db.$queryRaw`
+      SELECT b.id, b.kode, b.nama,
+             SUM(fjd.qty) as total_qty,
+             SUM(fjd.total) as total_nilai
+      FROM faktur_jual_detail fjd
+      JOIN barang b ON b.id = fjd.barang_id
+      JOIN faktur_jual fj ON fj.id = fjd.fj_id
+      WHERE fj.tanggal >= ${startOfMonth}
+      GROUP BY b.id, b.kode, b.nama
+      ORDER BY total_nilai DESC
+      LIMIT 5
+    `,
+  ])
+
+  // Hitung piutang overdue
+  const now = new Date()
+  const piutangData = piutangOutstanding.map((f) => {
+    const dibayar = f.pelunasanDetail.reduce((s, d) => s + Number(d.nominal), 0)
+    return {
+      id: f.id,
+      nomor: f.nomor,
+      customer: f.customer,
+      sisa: Number(f.total) - dibayar,
+      tglJatuhTempo: f.tglJatuhTempo,
+      isOverdue: f.tglJatuhTempo ? new Date(f.tglJatuhTempo) < now : false,
+    }
+  })
+
+  const hutangData = hutangOutstanding.map((f) => {
+    const dibayar = f.pelunasanDetail.reduce((s, d) => s + Number(d.nominal), 0)
+    const jatuhTempo = new Date(f.createdAt)
+    jatuhTempo.setDate(jatuhTempo.getDate() + (f.supplier.top || 30))
+    return {
+      id: f.id,
+      nomor: f.nomor,
+      supplier: f.supplier,
+      sisa: Number(f.total) - dibayar,
+      jatuhTempo,
+      isOverdue: jatuhTempo < now,
+    }
+  })
+
+  const totalPiutang = piutangOutstanding.reduce((sum, f) => {
+    const dibayar = f.pelunasanDetail.reduce((s, d) => s + Number(d.nominal), 0)
+    return sum + (Number(f.total) - dibayar)
+  }, 0)
+
+  const totalHutang = hutangOutstanding.reduce((sum, f) => {
+    const dibayar = f.pelunasanDetail.reduce((s, d) => s + Number(d.nominal), 0)
+    return sum + (Number(f.total) - dibayar)
+  }, 0)
+
+  const penjualanHarianTotal = Number(penjualanHarian._sum.total || 0)
+  const penjualanKemarinTotal = Number(penjualanKemarin._sum.total || 0)
+  const growthPersen = penjualanKemarinTotal > 0
+    ? ((penjualanHarianTotal - penjualanKemarinTotal) / penjualanKemarinTotal) * 100
+    : 0
+
+  return NextResponse.json({
+    penjualan: {
+      hari_ini: penjualanHarianTotal,
+      kemarin: penjualanKemarinTotal,
+      growth_persen: Math.round(growthPersen * 10) / 10,
+      jumlah_transaksi: penjualanHarian._count.id,
+      bulan_ini: Number(penjualanBulan._sum.total || 0),
+    },
+    piutang: {
+      total_outstanding: totalPiutang,
+      daftar: piutangData,
+      overdue_count: piutangData.filter((p) => p.isOverdue).length,
+    },
+    hutang: {
+      total_outstanding: totalHutang,
+      daftar: hutangData,
+      jatuh_tempo_minggu_ini: hutangData.filter((h) => {
+        const diff = (h.jatuhTempo.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)
+        return diff <= 7 && diff >= 0
+      }).length,
+    },
+    stok_kritis: stokKritis,
+    grafik_7_hari: penjualan7Hari,
+    top_barang: topBarang,
+  })
 }

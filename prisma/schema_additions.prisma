@@ -1,0 +1,63 @@
+// ============================================
+// TAMBAHKAN KE prisma/schema.prisma
+// Model SuratJalan dan SuratJalanItem
+// ============================================
+
+// Tambahkan enum ini ke bagian ENUM DEFINITIONS
+enum StatusSuratJalan {
+  Disiapkan
+  Dikirim
+  Sampai
+  Selesai
+  Batal
+}
+
+// Tambahkan field ini ke model FakturJual (setelah pelunasanDetail)
+// suratJalan SuratJalan[]
+
+// Tambahkan model baru ini di bagian TRANSAKSI PENJUALAN
+model SuratJalan {
+  id            Int              @id @default(autoincrement())
+  nomor         String           @unique
+  tanggal       DateTime         @db.Date
+  fakturJualId  Int              @map("faktur_jual_id")
+  alamatTujuan  String?          @map("alamat_tujuan")
+  namaSupir     String?          @map("nama_supir") @db.VarChar(100)
+  kendaraan     String?          @db.VarChar(100)
+  status        StatusSuratJalan @default(Disiapkan)
+  keterangan    String?
+  tglSampai     DateTime?        @map("tgl_sampai")
+  tglSelesai    DateTime?        @map("tgl_selesai")
+  userId        Int              @map("user_id")
+  createdAt     DateTime         @default(now()) @map("created_at")
+  updatedAt     DateTime         @updatedAt @map("updated_at")
+
+  user       User              @relation(fields: [userId], references: [id])
+  fakturJual FakturJual        @relation(fields: [fakturJualId], references: [id])
+  items      SuratJalanItem[]
+
+  @@index([fakturJualId])
+  @@index([status])
+  @@index([tanggal])
+  @@map("surat_jalan")
+}
+
+model SuratJalanItem {
+  id         Int     @id @default(autoincrement())
+  sjId       Int     @map("sj_id")
+  barangId   Int     @map("barang_id")
+  satuanId   Int     @map("satuan_id")
+  qty        Decimal @db.Decimal(10, 2)
+  keterangan String?
+
+  suratJalan SuratJalan @relation(fields: [sjId], references: [id], onDelete: Cascade)
+  barang     Barang     @relation(fields: [barangId], references: [id])
+  satuan     Satuan     @relation(fields: [satuanId], references: [id])
+
+  @@map("surat_jalan_item")
+}
+
+// ============================================
+// TAMBAHKAN ke model User (bagian relations):
+// suratJalan SuratJalan[]
+// ============================================
