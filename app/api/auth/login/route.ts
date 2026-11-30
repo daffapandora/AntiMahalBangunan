@@ -2,11 +2,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authenticateUser } from "@/lib/auth";
 import { getClientIP } from "@/lib/audit";
+import { checkRateLimit, recordFailedAttempt, resetRateLimit } from "@/lib/rate-limit";
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const { loginId, password } = body;
+    const ipAddress = getClientIP(request.headers);
 
     if (!loginId || !password) {
       return NextResponse.json(
@@ -15,12 +17,53 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const ipAddress = getClientIP(request.headers);
+    const rateLimit = checkRateLimit(ipAddress);
+    if (!rateLimit.allowed) {
+      const retryAfter = rateLimit.retryAfterSeconds ?? 60;
+      const retryAfterMinutes = Math.ceil(retryAfter / 60);
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Terlalu banyak percobaan login. Coba lagi dalam ${retryAfterMinutes} menit.`,
+          retryAfterSeconds: retryAfter,
+        },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(retryAfter),
+          },
+        }
+      );
+    }
+
     const result = await authenticateUser(loginId, password, ipAddress);
 
     if (!result.success) {
+      const failed = recordFailedAttempt(ipAddress);
+      if (failed.locked) {
+        const retryAfter = failed.retryAfterSeconds ?? 60;
+        const retryAfterMinutes = Math.ceil(retryAfter / 60);
+        return NextResponse.json(
+          {
+            success: false,
+            error: `Terlalu banyak percobaan login. Coba lagi dalam ${retryAfterMinutes} menit.`,
+            retryAfterSeconds: retryAfter,
+          },
+          {
+            status: 429,
+            headers: {
+              "Retry-After": String(retryAfter),
+            },
+          }
+        );
+      }
+
       return NextResponse.json(
-        { success: false, error: result.error },
+        {
+          success: false,
+          error: result.error,
+          remainingAttempts: failed.remaining,
+        },
         { status: 401 }
       );
     }
@@ -31,6 +74,8 @@ export async function POST(request: NextRequest) {
       user: result.user,
       accessToken: result.accessToken,
     });
+
+    resetRateLimit(ipAddress);
 
     // Set refresh token as httpOnly cookie
     response.cookies.set("refresh_token", result.refreshToken!, {
@@ -46,7 +91,7 @@ export async function POST(request: NextRequest) {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
-      maxAge: 15 * 60, // 15 minutes
+      maxAge: 24 * 60 * 60, // 24 hours
       path: "/",
     });
 

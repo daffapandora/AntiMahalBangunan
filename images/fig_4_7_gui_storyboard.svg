@@ -1,0 +1,242 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="650" viewBox="0 0 1140 650">
+<defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f172a"/>
+          </marker>
+        </defs>
+        <rect x="0" y="0" width="1140" height="650" fill="#ffffff"/>
+
+    <rect x="20" y="20" width="250" height="265" rx="5" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+    <rect x="20" y="20" width="250" height="28" rx="5" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.4"/>
+    <rect x="20" y="42" width="250" height="6" fill="#e2e8f0"/>
+    <line x1="20" y1="48" x2="270" y2="48" stroke="#1e293b" stroke-width="1.2"/>
+    <circle cx="33" cy="34" r="3.5" fill="none" stroke="#475569" stroke-width="1.2"/>
+    <circle cx="44" cy="34" r="3.5" fill="none" stroke="#475569" stroke-width="1.2"/>
+    <circle cx="55" cy="34" r="3.5" fill="none" stroke="#475569" stroke-width="1.2"/>
+    <text x="68" y="38" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#0f172a">1. LayarLogin</text>
+    <rect x="142" y="26" width="120" height="16" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
+    <text x="148" y="37.5" font-family="Courier New, monospace" font-size="9" fill="#475569">/login</text>
+    
+
+      <rect x="42" y="62" width="206" height="32" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="3,2"/>
+      <text x="145" y="82" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#334155">TB. AntiMahal Bangunan</text>
+      <text x="42" y="112" font-family="Helvetica, Arial, sans-serif" font-size="9.5" fill="#334155">Login ID</text>
+      <rect x="42" y="117" width="206" height="24" rx="2" fill="#ffffff" stroke="#475569"/>
+      <text x="49" y="133" font-family="Courier New, monospace" font-size="9.5" fill="#64748b">kasir1 / admin / gudang</text>
+      <text x="42" y="158" font-family="Helvetica, Arial, sans-serif" font-size="9.5" fill="#334155">Kata Sandi</text>
+      <rect x="42" y="163" width="206" height="24" rx="2" fill="#ffffff" stroke="#475569"/>
+      <text x="49" y="179" font-family="Courier New, monospace" font-size="9.5" fill="#64748b">••••••••••</text>
+      <rect x="42" y="200" width="206" height="28" rx="3" fill="#334155" stroke="#0f172a"/>
+      <text x="145" y="218" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#ffffff">[ Masuk ]</text>
+      <text x="145" y="248" font-family="Helvetica, Arial, sans-serif" font-size="8.8" text-anchor="middle" fill="#475569">Validasi JWT + RBAC (4 Peran)</text>
+      <text x="145" y="263" font-family="Helvetica, Arial, sans-serif" font-size="8.5" text-anchor="middle" fill="#64748b">Alt: Blokir setelah 5x gagal / 403</text>
+    
+
+    <rect x="335" y="20" width="395" height="265" rx="5" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+    <rect x="335" y="20" width="395" height="28" rx="5" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.4"/>
+    <rect x="335" y="42" width="395" height="6" fill="#e2e8f0"/>
+    <line x1="335" y1="48" x2="730" y2="48" stroke="#1e293b" stroke-width="1.2"/>
+    <circle cx="348" cy="34" r="3.5" fill="none" stroke="#475569" stroke-width="1.2"/>
+    <circle cx="359" cy="34" r="3.5" fill="none" stroke="#475569" stroke-width="1.2"/>
+    <circle cx="370" cy="34" r="3.5" fill="none" stroke="#475569" stroke-width="1.2"/>
+    <text x="383" y="38" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#0f172a">2. LayarPOSKasir</text>
+    <rect x="602" y="26" width="120" height="16" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
+    <text x="608" y="37.5" font-family="Courier New, monospace" font-size="9" fill="#475569">/cashier</text>
+    
+
+      <rect x="348" y="60" width="232" height="23" rx="2" fill="#ffffff" stroke="#475569"/>
+      <text x="355" y="75" font-family="Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b">Cari nama barang / kode / barcode...</text>
+      <rect x="348" y="92" width="112" height="68" rx="2" fill="#f8fafc" stroke="#64748b"/>
+      <text x="404" y="108" font-family="Helvetica, Arial, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#0f172a">Semen PPC 50Kg</text>
+      <text x="404" y="122" font-family="Helvetica, Arial, sans-serif" font-size="8.8" text-anchor="middle" fill="#334155">Toko: 50 Sak</text>
+      <text x="404" y="135" font-family="Helvetica, Arial, sans-serif" font-size="8.8" text-anchor="middle" fill="#334155">Rp 70.000 / Sak</text>
+      <rect x="372" y="141" width="64" height="14" rx="2" fill="#e2e8f0" stroke="#475569"/>
+      <text x="404" y="151" font-family="Helvetica, Arial, sans-serif" font-size="8" text-anchor="middle" fill="#0f172a">+ Tambah</text>
+
+      <rect x="468" y="92" width="112" height="68" rx="2" fill="#f8fafc" stroke="#64748b"/>
+      <text x="524" y="108" font-family="Helvetica, Arial, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#0f172a">Paku Payung</text>
+      <text x="524" y="122" font-family="Helvetica, Arial, sans-serif" font-size="8.8" text-anchor="middle" fill="#334155">Toko: 400 Ons</text>
+      <text x="524" y="135" font-family="Helvetica, Arial, sans-serif" font-size="8.5" text-anchor="middle" fill="#475569">1 Dus = 100 Ons</text>
+      <rect x="492" y="141" width="64" height="14" rx="2" fill="#e2e8f0" stroke="#475569"/>
+      <text x="524" y="151" font-family="Helvetica, Arial, sans-serif" font-size="8" text-anchor="middle" fill="#0f172a">+ Tambah</text>
+
+      <rect x="348" y="170" width="232" height="98" rx="2" fill="#ffffff" stroke="#64748b" stroke-dasharray="4,2"/>
+      <text x="356" y="186" font-family="Helvetica, Arial, sans-serif" font-size="9.2" font-weight="bold" fill="#0f172a">Panel Satuan &amp; Validasi Etalase (Toko)</text>
+      <text x="356" y="202" font-family="Helvetica, Arial, sans-serif" font-size="8.8" fill="#334155">• Pilih Satuan Jual: [ Sak / Dus / Ons v ]</text>
+      <text x="356" y="217" font-family="Helvetica, Arial, sans-serif" font-size="8.8" fill="#334155">• Konversi ke satuan dasar (Qty x K)</text>
+      <text x="356" y="232" font-family="Helvetica, Arial, sans-serif" font-size="8.8" fill="#334155">• Lencana peringatan jika Stok ≤ MinStok</text>
+      <text x="356" y="247" font-family="Helvetica, Arial, sans-serif" font-size="8.8" fill="#0f172a">• Alt: Tolak jika Qty &gt; Stok Toko (BR-04)</text>
+
+      <rect x="590" y="60" width="128" height="208" rx="2" fill="#f8fafc" stroke="#334155"/>
+      <text x="654" y="76" font-family="Helvetica, Arial, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#0f172a">Keranjang</text>
+      <line x1="596" y1="82" x2="712" y2="82" stroke="#94a3b8"/>
+      <text x="598" y="98" font-family="Helvetica, Arial, sans-serif" font-size="8.5" fill="#1e293b">2x Semen Sak</text>
+      <text x="708" y="98" font-family="Courier New, monospace" font-size="8.2" text-anchor="end" fill="#1e293b">140.000</text>
+      <text x="598" y="114" font-family="Helvetica, Arial, sans-serif" font-size="8.5" fill="#1e293b">1x Paku Dus</text>
+      <text x="708" y="114" font-family="Courier New, monospace" font-size="8.2" text-anchor="end" fill="#1e293b">180.000</text>
+      <line x1="596" y1="196" x2="712" y2="196" stroke="#94a3b8"/>
+      <text x="598" y="212" font-family="Helvetica, Arial, sans-serif" font-size="9" font-weight="bold" fill="#0f172a">Total:</text>
+      <text x="710" y="212" font-family="Courier New, monospace" font-size="9" font-weight="bold" text-anchor="end" fill="#0f172a">320.000</text>
+      <rect x="598" y="226" width="112" height="28" rx="3" fill="#334155" stroke="#0f172a"/>
+      <text x="654" y="244" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">[ Bayar ]</text>
+    
+
+    <rect x="790" y="20" width="330" height="265" rx="5" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+    <rect x="790" y="20" width="330" height="28" rx="5" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.4"/>
+    <rect x="790" y="42" width="330" height="6" fill="#e2e8f0"/>
+    <line x1="790" y1="48" x2="1120" y2="48" stroke="#1e293b" stroke-width="1.2"/>
+    <circle cx="803" cy="34" r="3.5" fill="none" stroke="#475569" stroke-width="1.2"/>
+    <circle cx="814" cy="34" r="3.5" fill="none" stroke="#475569" stroke-width="1.2"/>
+    <circle cx="825" cy="34" r="3.5" fill="none" stroke="#475569" stroke-width="1.2"/>
+    <text x="838" y="38" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#0f172a">3. DialogBayar & Struk</text>
+    <rect x="992" y="26" width="120" height="16" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
+    <text x="998" y="37.5" font-family="Courier New, monospace" font-size="9" fill="#475569">Modal POS</text>
+    
+
+      <rect x="802" y="60" width="152" height="208" rx="2" fill="#f8fafc" stroke="#334155"/>
+      <text x="878" y="76" font-family="Helvetica, Arial, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#0f172a">DialogKonfirmasiBayar</text>
+      <line x1="808" y1="82" x2="948" y2="82" stroke="#94a3b8"/>
+      <text x="810" y="99" font-family="Helvetica, Arial, sans-serif" font-size="8.8" fill="#334155">Metode: [ Tunai v ]</text>
+      <text x="810" y="117" font-family="Helvetica, Arial, sans-serif" font-size="8.8" fill="#334155">Total : Rp 320.000</text>
+      <text x="810" y="135" font-family="Helvetica, Arial, sans-serif" font-size="8.8" fill="#334155">Nominal Tunai:</text>
+      <rect x="810" y="140" width="134" height="22" rx="2" fill="#ffffff" stroke="#475569"/>
+      <text x="816" y="155" font-family="Courier New, monospace" font-size="9.5" fill="#0f172a">350.000</text>
+      <text x="810" y="180" font-family="Helvetica, Arial, sans-serif" font-size="9" font-weight="bold" fill="#0f172a">Kembali: Rp 30.000</text>
+      <rect x="810" y="196" width="134" height="24" rx="2" fill="#334155" stroke="#0f172a"/>
+      <text x="877" y="212" font-family="Helvetica, Arial, sans-serif" font-size="9.2" font-weight="bold" text-anchor="middle" fill="#ffffff">[ Konfirmasi Bayar ]</text>
+      <text x="810" y="240" font-family="Helvetica, Arial, sans-serif" font-size="8.2" fill="#475569">Alt: Tombol terkunci</text>
+      <text x="810" y="252" font-family="Helvetica, Arial, sans-serif" font-size="8.2" fill="#475569">jika tunai &lt; total</text>
+
+      <rect x="964" y="60" width="144" height="208" rx="2" fill="#ffffff" stroke="#334155" stroke-dasharray="4,2"/>
+      <text x="1036" y="76" font-family="Helvetica, Arial, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#0f172a">StrukFakturView</text>
+      <text x="1036" y="94" font-family="Courier New, monospace" font-size="8.5" text-anchor="middle" fill="#334155">No: FJ/1026/00001</text>
+      <line x1="972" y1="102" x2="1100" y2="102" stroke="#94a3b8"/>
+      <text x="974" y="118" font-family="Courier New, monospace" font-size="8.3" fill="#1e293b">Semen 2x   140.000</text>
+      <text x="974" y="133" font-family="Courier New, monospace" font-size="8.3" fill="#1e293b">Paku  1x   180.000</text>
+      <line x1="972" y1="146" x2="1100" y2="146" stroke="#94a3b8"/>
+      <text x="974" y="162" font-family="Courier New, monospace" font-size="8.5" font-weight="bold" fill="#0f172a">TOTAL      320.000</text>
+      <text x="974" y="177" font-family="Courier New, monospace" font-size="8.3" fill="#334155">TUNAI      350.000</text>
+      <text x="974" y="192" font-family="Courier New, monospace" font-size="8.3" fill="#334155">KEMBALI     30.000</text>
+      <rect x="978" y="216" width="116" height="24" rx="2" fill="#e2e8f0" stroke="#334155"/>
+      <text x="1036" y="232" font-family="Helvetica, Arial, sans-serif" font-size="9.2" font-weight="bold" text-anchor="middle" fill="#0f172a">[ Cetak Nota ]</text>
+    
+
+    <rect x="20" y="355" width="330" height="270" rx="5" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+    <rect x="20" y="355" width="330" height="28" rx="5" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.4"/>
+    <rect x="20" y="377" width="330" height="6" fill="#e2e8f0"/>
+    <line x1="20" y1="383" x2="350" y2="383" stroke="#1e293b" stroke-width="1.2"/>
+    <circle cx="33" cy="369" r="3.5" fill="none" stroke="#475569" stroke-width="1.2"/>
+    <circle cx="44" cy="369" r="3.5" fill="none" stroke="#475569" stroke-width="1.2"/>
+    <circle cx="55" cy="369" r="3.5" fill="none" stroke="#475569" stroke-width="1.2"/>
+    <text x="68" y="373" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#0f172a">4. FormMasterBarang</text>
+    <rect x="222" y="361" width="120" height="16" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
+    <text x="228" y="372.5" font-family="Courier New, monospace" font-size="9" fill="#475569">/admin/inventory</text>
+    
+
+      <text x="36" y="402" font-family="Helvetica, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#0f172a">Input Katalog Material &amp; Konversi Satuan</text>
+      <text x="36" y="420" font-family="Helvetica, Arial, sans-serif" font-size="8.8" fill="#334155">Nama Barang</text>
+      <rect x="36" y="424" width="142" height="22" rx="2" fill="#ffffff" stroke="#475569"/>
+      <text x="42" y="439" font-family="Helvetica, Arial, sans-serif" font-size="8.5" fill="#64748b">Semen Gresik 50 Kg</text>
+
+      <text x="188" y="420" font-family="Helvetica, Arial, sans-serif" font-size="8.8" fill="#334155">Kategori</text>
+      <rect x="188" y="424" width="146" height="22" rx="2" fill="#ffffff" stroke="#475569"/>
+      <text x="194" y="439" font-family="Helvetica, Arial, sans-serif" font-size="8.5" fill="#64748b">[ Semen &amp; Mortar v ]</text>
+
+      <text x="36" y="464" font-family="Helvetica, Arial, sans-serif" font-size="8.8" fill="#334155">Satuan &amp; Rasio Konversi (&gt;0)</text>
+      <rect x="36" y="468" width="142" height="22" rx="2" fill="#ffffff" stroke="#475569"/>
+      <text x="42" y="483" font-family="Helvetica, Arial, sans-serif" font-size="8.5" fill="#64748b">Dus (K = 100 Ons)</text>
+
+      <text x="188" y="464" font-family="Helvetica, Arial, sans-serif" font-size="8.8" fill="#334155">Batas Min. Stok</text>
+      <rect x="188" y="468" width="146" height="22" rx="2" fill="#ffffff" stroke="#475569"/>
+      <text x="194" y="483" font-family="Helvetica, Arial, sans-serif" font-size="8.5" fill="#64748b">20</text>
+
+      <text x="36" y="508" font-family="Helvetica, Arial, sans-serif" font-size="8.8" fill="#334155">Harga Beli (&gt;0)</text>
+      <rect x="36" y="512" width="142" height="22" rx="2" fill="#ffffff" stroke="#475569"/>
+      <text x="42" y="527" font-family="Courier New, monospace" font-size="8.8" fill="#64748b">62.000</text>
+
+      <text x="188" y="508" font-family="Helvetica, Arial, sans-serif" font-size="8.8" fill="#334155">Harga Jual (HET)</text>
+      <rect x="188" y="512" width="146" height="22" rx="2" fill="#ffffff" stroke="#475569"/>
+      <text x="194" y="527" font-family="Courier New, monospace" font-size="8.8" fill="#64748b">70.000</text>
+
+      <rect x="36" y="550" width="298" height="26" rx="3" fill="#334155" stroke="#0f172a"/>
+      <text x="185" y="567" font-family="Helvetica, Arial, sans-serif" font-size="9.8" font-weight="bold" text-anchor="middle" fill="#ffffff">[ Simpan Master Barang &amp; Stok Awal ]</text>
+      <text x="36" y="596" font-family="Helvetica, Arial, sans-serif" font-size="8.5" fill="#475569">Akses: Manager &amp; Admin (BR-01, BR-02)</text>
+      <text x="36" y="610" font-family="Helvetica, Arial, sans-serif" font-size="8.5" fill="#64748b">Alt: Tolak jika konversi ≤ 0 atau duplikat</text>
+    
+
+    <rect x="390" y="355" width="360" height="270" rx="5" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+    <rect x="390" y="355" width="360" height="28" rx="5" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.4"/>
+    <rect x="390" y="377" width="360" height="6" fill="#e2e8f0"/>
+    <line x1="390" y1="383" x2="750" y2="383" stroke="#1e293b" stroke-width="1.2"/>
+    <circle cx="403" cy="369" r="3.5" fill="none" stroke="#475569" stroke-width="1.2"/>
+    <circle cx="414" cy="369" r="3.5" fill="none" stroke="#475569" stroke-width="1.2"/>
+    <circle cx="425" cy="369" r="3.5" fill="none" stroke="#475569" stroke-width="1.2"/>
+    <text x="438" y="373" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#0f172a">5. FormPO, GRN & FakturBeli</text>
+    <rect x="622" y="361" width="120" height="16" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
+    <text x="628" y="372.5" font-family="Courier New, monospace" font-size="9" fill="#475569">/admin/pembelian</text>
+    
+
+      <text x="406" y="402" font-family="Helvetica, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#0f172a">Siklus Pengadaan: PO → GRN → Faktur Beli</text>
+      <rect x="406" y="412" width="328" height="23" rx="2" fill="#ffffff" stroke="#475569"/>
+      <text x="413" y="427" font-family="Helvetica, Arial, sans-serif" font-size="8.8" fill="#334155">Referensi PO: [ PO/1026/00001 - PT. Semen Indo v ]</text>
+
+      <rect x="406" y="444" width="328" height="84" rx="2" fill="#f8fafc" stroke="#64748b"/>
+      <rect x="406" y="444" width="328" height="20" fill="#e2e8f0" stroke="#64748b"/>
+      <text x="413" y="457" font-family="Helvetica, Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#0f172a">Material                      | Qty  | Konv.   | Harga Beli</text>
+      <text x="413" y="478" font-family="Courier New, monospace" font-size="8.4" fill="#1e293b">Semen Gresik PPC 50 Kg       | 100  | 1 Sak   | 62.000</text>
+      <line x1="410" y1="487" x2="730" y2="487" stroke="#cbd5e1"/>
+      <text x="413" y="502" font-family="Courier New, monospace" font-size="8.4" fill="#1e293b">Paku Payung Ulir (Dus)       |   5  | 100 Ons | 180.000</text>
+      <line x1="410" y1="511" x2="730" y2="511" stroke="#cbd5e1"/>
+      <text x="413" y="523" font-family="Helvetica, Arial, sans-serif" font-size="8.2" fill="#475569">No. Surat Jalan Pemasok: SJ-2026-0891</text>
+
+      <rect x="406" y="542" width="158" height="26" rx="3" fill="#334155" stroke="#0f172a"/>
+      <text x="485" y="559" font-family="Helvetica, Arial, sans-serif" font-size="9.2" font-weight="bold" text-anchor="middle" fill="#ffffff">[ Simpan GRN (+Gudang) ]</text>
+
+      <rect x="576" y="542" width="158" height="26" rx="3" fill="#e2e8f0" stroke="#334155"/>
+      <text x="655" y="559" font-family="Helvetica, Arial, sans-serif" font-size="9.2" font-weight="bold" text-anchor="middle" fill="#0f172a">[ Cocokkan Faktur Beli ]</text>
+
+      <text x="406" y="592" font-family="Helvetica, Arial, sans-serif" font-size="8.5" fill="#475569">• GRN menambah saldo lokasi Gudang &amp; update status PO</text>
+      <text x="406" y="608" font-family="Helvetica, Arial, sans-serif" font-size="8.5" fill="#64748b">• Alt: Tolak Faktur Beli jika nominal ≠ total GRN (BR-08)</text>
+    
+
+    <rect x="790" y="355" width="330" height="270" rx="5" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+    <rect x="790" y="355" width="330" height="28" rx="5" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.4"/>
+    <rect x="790" y="377" width="330" height="6" fill="#e2e8f0"/>
+    <line x1="790" y1="383" x2="1120" y2="383" stroke="#1e293b" stroke-width="1.2"/>
+    <circle cx="803" cy="369" r="3.5" fill="none" stroke="#475569" stroke-width="1.2"/>
+    <circle cx="814" cy="369" r="3.5" fill="none" stroke="#475569" stroke-width="1.2"/>
+    <circle cx="825" cy="369" r="3.5" fill="none" stroke="#475569" stroke-width="1.2"/>
+    <text x="838" y="373" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#0f172a">6. FormMutasiStok</text>
+    <rect x="992" y="361" width="120" height="16" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
+    <text x="998" y="372.5" font-family="Courier New, monospace" font-size="9" fill="#475569">/admin/gudang/mutasi</text>
+    
+
+      <text x="806" y="402" font-family="Helvetica, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#0f172a">Pemindahan Stok Antarlokasi (Atomik)</text>
+      <text x="806" y="420" font-family="Helvetica, Arial, sans-serif" font-size="8.8" fill="#334155">Pilih Barang</text>
+      <rect x="806" y="424" width="298" height="22" rx="2" fill="#ffffff" stroke="#475569"/>
+      <text x="813" y="439" font-family="Helvetica, Arial, sans-serif" font-size="8.5" fill="#334155">[ BRG-SMN-01 - Semen Gresik PPC 50 Kg v ]</text>
+
+      <text x="806" y="462" font-family="Helvetica, Arial, sans-serif" font-size="8.8" fill="#334155">Arah Transfer</text>
+      <rect x="806" y="466" width="298" height="22" rx="2" fill="#ffffff" stroke="#475569"/>
+      <text x="813" y="481" font-family="Helvetica, Arial, sans-serif" font-size="8.5" fill="#334155">[ Gudang → Toko (Pengisian Etalase) v ]</text>
+
+      <rect x="806" y="497" width="298" height="24" rx="2" fill="#f1f5f9" stroke="#94a3b8"/>
+      <text x="815" y="513" font-family="Courier New, monospace" font-size="8.6" fill="#0f172a">Gudang: 200 Sak | Toko: 50 Sak | Qty: [15]</text>
+
+      <rect x="806" y="534" width="298" height="26" rx="3" fill="#334155" stroke="#0f172a"/>
+      <text x="955" y="551" font-family="Helvetica, Arial, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#ffffff">[ Transfer &amp; Terbitkan MAB/MMYY/XXXXX ]</text>
+
+      <text x="806" y="584" font-family="Helvetica, Arial, sans-serif" font-size="8.5" fill="#475569">• Kurangi lokasi asal &amp; tambah tujuan dalam 1 transaksi</text>
+      <text x="806" y="600" font-family="Helvetica, Arial, sans-serif" font-size="8.5" fill="#64748b">• Alt: Tolak jika lokasi sama atau stok asal kurang (BR-03)</text>
+    
+<line x1="270" y1="150" x2="332" y2="150" stroke="#0f172a" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="301" y="142" font-family="Helvetica, Arial, sans-serif" font-size="9" font-weight="bold" text-anchor="middle" fill="#0f172a">Kasir</text>
+<line x1="730" y1="150" x2="787" y2="150" stroke="#0f172a" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="758" y="142" font-family="Helvetica, Arial, sans-serif" font-size="9" font-weight="bold" text-anchor="middle" fill="#0f172a">Bayar</text>
+<line x1="145" y1="285" x2="145" y2="352" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+<text x="136" y="324" font-family="Helvetica, Arial, sans-serif" font-size="8.8" font-weight="bold" text-anchor="end" fill="#0f172a">Admin / Manager</text>
+<polyline points="200,285 200,320 570,320 570,352" fill="none" stroke="#0f172a" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+<text x="410" y="314" font-family="Helvetica, Arial, sans-serif" font-size="8.8" font-weight="bold" text-anchor="middle" fill="#0f172a">Admin / Petugas Gudang</text>
+<line x1="750" y1="490" x2="787" y2="490" stroke="#0f172a" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+<text x="768" y="481" font-family="Helvetica, Arial, sans-serif" font-size="8.5" font-weight="bold" text-anchor="middle" fill="#0f172a">Mutasi</text>
+</svg>

@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="700" viewBox="0 0 980 700">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+    </marker>
+    <marker id="open-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+    </marker>
+    <marker id="diamond-open" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="12" markerHeight="9" orient="auto">
+      <path d="M 0 5 L 7 1 L 14 5 L 7 9 z" fill="white" stroke="#1e293b" stroke-width="1.4"/>
+    </marker>
+    <marker id="diamond-solid" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="12" markerHeight="9" orient="auto">
+      <path d="M 0 5 L 7 1 L 14 5 L 7 9 z" fill="#1e293b" stroke="#1e293b" stroke-width="1.2"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="980" height="700" fill="#ffffff"/>
+  <rect x="1" y="1" width="978" height="698" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="0" y="0" width="980" height="42" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/><text x="490.0" y="27" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="middle" fill="#0f172a">Robustness Diagram: UC-05 Penerimaan Barang Pemasok (GRN)</text>
+  <text x="85" y="64" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#64748b">Aktor</text>
+<text x="260" y="64" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#64748b">Boundary (Layar)</text>
+<text x="545" y="64" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#64748b">Control (Logika)</text>
+<text x="845" y="64" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#64748b">Entity (Domain)</text>
+<line x1="110.9" y1="351.9" x2="236.1" y2="360.8" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="276.1" y1="347.5" x2="512.5" y2="126.4" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="535.9" y1="131.2" x2="558.6" y2="213.1" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="584.9" y1="226.9" x2="813.3" y2="120.2" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="586.5" y1="231.7" x2="841.5" y2="178.1" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="586.5" y1="240.8" x2="841.5" y2="294.4" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="559.1" y1="257.5" x2="536.4" y2="339.4" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="552.0" y1="362.5" x2="811.0" y2="362.5" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="535.9" y1="383.7" x2="558.6" y2="465.6" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="586.5" y1="484.2" x2="841.5" y2="430.6" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="587.0" y1="488.8" x2="811.0" y2="488.8" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="586.5" y1="493.3" x2="841.5" y2="546.9" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="584.9" y1="498.1" x2="813.3" y2="604.8" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="559.1" y1="510.0" x2="536.4" y2="591.9" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="543.8" y1="597.9" x2="819.9" y2="254.9" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="543.3" y1="597.5" x2="850.5" y2="192.3" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="513.9" y1="600.0" x2="277.5" y2="378.9" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="544.7" y1="244.7" x2="282.2" y2="353.3" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrow-red)"/>
+<rect x="368.79857291415146" y="261.6940333429127" width="168" height="16" rx="3" fill="#fef2f2" stroke="#fca5a5" stroke-width="0.8" opacity="0.95"/>
+<text x="452.79857291415146" y="272.6940333429127" font-family="Helvetica, Arial, sans-serif" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#b91c1c">[PO tidak ada / item kosong]</text>
+<circle cx="85" cy="328.0" r="11.0" fill="white" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="85" y1="339.0" x2="85" y2="361.0" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="71.0" y1="347.0" x2="99.0" y2="347.0" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="85" y1="361.0" x2="73.0" y2="379.0" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="85" y1="361.0" x2="97.0" y2="379.0" stroke="#0f172a" stroke-width="1.8"/>
+<text x="85" y="387.5" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">Petugas</text>
+<text x="85" y="402.5" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">Gudang</text>
+<line x1="230" y1="344.5" x2="230" y2="380.5" stroke="#0f172a" stroke-width="2"/>
+<line x1="230" y1="362.5" x2="242" y2="362.5" stroke="#0f172a" stroke-width="2"/>
+<circle cx="260" cy="362.5" r="18" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
+<text x="260" y="389.0" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">FormPenerimaan</text>
+<text x="260" y="404.0" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">Barang</text>
+<circle cx="530" cy="110.0" r="18" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
+<path d="M 527 86.0 L 534 92.0 L 527 97.0" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+<text x="530" y="136.5" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">VerifikasiSesiDan</text>
+<text x="530" y="151.5" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">Periode</text>
+<circle cx="565" cy="236.25" r="18" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
+<path d="M 562 212.25 L 569 218.25 L 562 223.25" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+<text x="565" y="262.75" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">ValidasiItemDan</text>
+<text x="565" y="277.75" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">ReferensiPO</text>
+<circle cx="530" cy="362.5" r="18" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
+<path d="M 527 338.5 L 534 344.5 L 527 349.5" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+<text x="530" y="389.0" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">HitungKonversi</text>
+<text x="530" y="404.0" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">SatuanBeli</text>
+<circle cx="565" cy="488.75" r="18" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
+<path d="M 562 464.75 L 569 470.75 L 562 475.75" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+<text x="565" y="515.25" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">CatatGRNDanTambah</text>
+<text x="565" y="530.25" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">StokGudang</text>
+<circle cx="530" cy="615.0" r="18" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
+<path d="M 527 591.0 L 534 597.0 L 527 602.0" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+<text x="530" y="649.0" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">PerbaruiStatusPO</text>
+<circle cx="835" cy="110.0" r="18" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="813" y1="128.0" x2="857" y2="128.0" stroke="#0f172a" stroke-width="2.2"/>
+<text x="835" y="144.0" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">Supplier</text>
+<circle cx="865" cy="173.125" r="18" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="843" y1="191.125" x2="887" y2="191.125" stroke="#0f172a" stroke-width="2.2"/>
+<text x="865" y="207.125" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">PurchaseOrder</text>
+<circle cx="835" cy="236.25" r="18" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="813" y1="254.25" x2="857" y2="254.25" stroke="#0f172a" stroke-width="2.2"/>
+<text x="835" y="262.75" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">PurchaseOrder</text>
+<text x="835" y="277.75" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">Detail</text>
+<circle cx="865" cy="299.375" r="18" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="843" y1="317.375" x2="887" y2="317.375" stroke="#0f172a" stroke-width="2.2"/>
+<text x="865" y="333.375" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">Barang</text>
+<circle cx="835" cy="362.5" r="18" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="813" y1="380.5" x2="857" y2="380.5" stroke="#0f172a" stroke-width="2.2"/>
+<text x="835" y="396.5" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">Satuan</text>
+<circle cx="865" cy="425.625" r="18" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="843" y1="443.625" x2="887" y2="443.625" stroke="#0f172a" stroke-width="2.2"/>
+<text x="865" y="459.625" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">NomorDokumen</text>
+<circle cx="835" cy="488.75" r="18" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="813" y1="506.75" x2="857" y2="506.75" stroke="#0f172a" stroke-width="2.2"/>
+<text x="835" y="522.75" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">PenerimaanBarang</text>
+<circle cx="865" cy="551.875" r="18" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="843" y1="569.875" x2="887" y2="569.875" stroke="#0f172a" stroke-width="2.2"/>
+<text x="865" y="585.875" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">PenerimaanDetail</text>
+<circle cx="835" cy="615.0" r="18" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
+<line x1="813" y1="633.0" x2="857" y2="633.0" stroke="#0f172a" stroke-width="2.2"/>
+<text x="835" y="649.0" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">StokBarang</text>
+<line x1="30" y1="676" x2="65" y2="676" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="72" y="680" font-family="Helvetica, Arial, sans-serif" font-size="10.5" fill="#1e293b">Alur Normal (Basic Course)</text>
+<line x1="250" y1="676" x2="285" y2="676" stroke="#b91c1c" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arrow-red)"/>
+<text x="292" y="680" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#b91c1c">Alur Alternatif (Alternate Course)</text>
+</svg>

@@ -3,9 +3,33 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { verifyAccessToken, hashPassword } from "@/lib/auth";
+import { verifyAccessToken, hashPassword, revokeAllUserTokens } from "@/lib/auth";
 import { createAuditLog, getClientIP } from "@/lib/audit";
 import { hasPermission, PERMISSIONS } from "@/lib/permissions";
+
+const DISALLOWED_LOGIN_IDS = new Set([
+    "admin",
+    "manager",
+    "kasir",
+    "gudang",
+    "user",
+    "test",
+]);
+
+function isStrongLoginId(loginId: string): boolean {
+    const normalized = loginId.trim().toLowerCase();
+    if (DISALLOWED_LOGIN_IDS.has(normalized)) return false;
+    if (normalized.length < 6) return false;
+    return /^[a-z][a-z0-9._-]{5,31}$/i.test(loginId) && /\d/.test(loginId);
+}
+
+function isStrongPassword(password: string): boolean {
+    if (password.length < 8) return false;
+    if (!/[A-Z]/.test(password)) return false;
+    if (!/[a-z]/.test(password)) return false;
+    if (!/\d/.test(password)) return false;
+    return true;
+}
 
 function getUser(request: NextRequest) {
     const token = request.cookies.get("access_token")?.value;
@@ -33,7 +57,12 @@ export async function GET(request: NextRequest) {
             orderBy: { createdAt: "desc" },
         });
 
-        return NextResponse.json({ success: true, data: users });
+        const maskedUsers = users.map(u => ({
+            ...u,
+            loginId: `***${u.loginId.slice(-4)}`
+        }));
+
+        return NextResponse.json({ success: true, data: maskedUsers });
     } catch (error) {
         console.error("Users GET error:", error);
         return NextResponse.json({ success: false, error: "Internal error" }, { status: 500 });
@@ -54,6 +83,26 @@ export async function POST(request: NextRequest) {
         if (!loginId || !namaLogin || !password || !aksesLevel) {
             return NextResponse.json(
                 { success: false, error: "Semua field wajib diisi." },
+                { status: 400 }
+            );
+        }
+
+        if (!isStrongLoginId(loginId)) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: "Login ID minimal 6 karakter, diawali huruf, mengandung angka, dan tidak boleh menggunakan ID umum.",
+                },
+                { status: 400 }
+            );
+        }
+
+        if (!isStrongPassword(password)) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: "Password minimal 8 karakter dan wajib mengandung huruf besar, huruf kecil, serta angka.",
+                },
                 { status: 400 }
             );
         }
@@ -121,6 +170,11 @@ export async function PUT(request: NextRequest) {
             select: { id: true, loginId: true, namaLogin: true, aksesLevel: true, status: true },
         });
 
+        // Revoke all active tokens if password was reset or status deactivated
+        if (password || status === false) {
+            await revokeAllUserTokens(id);
+        }
+
         await createAuditLog({
             userId: currentUser.id,
             action: "UPDATE",
@@ -164,6 +218,8 @@ export async function DELETE(request: NextRequest) {
             where: { id },
             data: { status: false },
         });
+
+        await revokeAllUserTokens(id);
 
         await createAuditLog({
             userId: currentUser.id,

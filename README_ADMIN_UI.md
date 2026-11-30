@@ -157,8 +157,8 @@ http://localhost:3000/admin
 ```
 
 ## Login Credentials
-- **Username:** admin
-- **Password:** admin123
+- Username and password must be set during setup.
+- Do not store plaintext credentials in repository documentation.
 
 ## Next Steps (Not Implemented Yet)
 - [ ] Add Product Modal (with Unit Conversion form)

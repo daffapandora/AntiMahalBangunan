@@ -14,18 +14,17 @@ import { AksesLevel } from "@prisma/client";
 const getJwtSecret = (): string => {
   const secret = process.env.NEXTAUTH_SECRET;
   if (!secret) {
-    if (process.env.NODE_ENV === "production") {
-      throw new Error("CRITICAL: NEXTAUTH_SECRET is not set in production!");
-    }
-    console.warn("⚠️ Using dev fallback JWT secret");
-    return "dev-only-fallback-secret-not-for-production";
+    throw new Error(
+      "NEXTAUTH_SECRET environment variable is required for all environments. " +
+      "Set it in your environment configuration before starting the app."
+    );
   }
   return secret;
 };
 
 const JWT_SECRET = getJwtSecret();
 const SALT_ROUNDS = 10;
-const ACCESS_TOKEN_EXPIRY = "15m";      // 15 minutes
+const ACCESS_TOKEN_EXPIRY = "24h";      // 24 hours (prevents session drop in POS operations)
 const REFRESH_TOKEN_EXPIRY_DAYS = 7;    // 7 days
 const MAX_LOGIN_ATTEMPTS = 5;
 const LOCKOUT_MINUTES = 15;
@@ -188,6 +187,42 @@ export async function revokeAllUserTokens(userId: number): Promise<void> {
     where: { userId, revokedAt: null },
     data: { revokedAt: new Date() },
   });
+}
+
+/**
+ * Universal authentication resolver for API routes.
+ * Checks Bearer header, access_token cookie, and seamlessly refreshes
+ * using refresh_token if the access token has expired or is missing.
+ */
+export async function getAuthenticatedUser(request: {
+  cookies: { get(name: string): { value?: string } | undefined };
+  headers: { get(name: string): string | null };
+}): Promise<{ user: SessionUser | null; newAccessToken?: string }> {
+  // 1. Check Bearer token from Authorization header
+  const authHeader = request.headers.get("authorization");
+  if (authHeader?.startsWith("Bearer ")) {
+    const token = authHeader.substring(7).trim();
+    const user = verifyAccessToken(token);
+    if (user) return { user };
+  }
+
+  // 2. Check access_token cookie
+  const accessToken = request.cookies.get("access_token")?.value;
+  if (accessToken) {
+    const user = verifyAccessToken(accessToken);
+    if (user) return { user };
+  }
+
+  // 3. Fallback to refresh_token cookie (Auto-renew session)
+  const refreshToken = request.cookies.get("refresh_token")?.value;
+  if (refreshToken) {
+    const refreshed = await refreshAccessToken(refreshToken);
+    if (refreshed) {
+      return { user: refreshed.user, newAccessToken: refreshed.accessToken };
+    }
+  }
+
+  return { user: null };
 }
 
 // ============================================

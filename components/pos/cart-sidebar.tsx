@@ -2,8 +2,22 @@
 "use client";
 
 import { useState } from "react";
-import { ShoppingCart, Plus, Minus, Trash2, Package2, User, Percent, CreditCard } from "lucide-react";
+import {
+  ShoppingCart,
+  Plus,
+  Minus,
+  Trash2,
+  User,
+  Percent,
+  CreditCard,
+  PauseCircle,
+  PlayCircle,
+  Clock,
+  ChevronDown,
+  ChevronUp,
+} from "lucide-react";
 import { useCartStore } from "@/lib/pos-store";
+import { ProductImage } from "@/components/ui/product-image";
 
 interface CartSidebarProps {
   onCheckout: () => void;
@@ -12,6 +26,10 @@ interface CartSidebarProps {
 export function CartSidebar({ onCheckout }: CartSidebarProps) {
   const {
     items,
+    heldCarts,
+    holdCurrentCart,
+    resumeHeldCart,
+    deleteHeldCart,
     updateQty,
     removeItem,
     clearCart,
@@ -21,14 +39,16 @@ export function CartSidebar({ onCheckout }: CartSidebarProps) {
     discount,
     setDiscount,
     customerName,
-    setCustomerName
+    setCustomerName,
   } = useCartStore();
 
   const [discountInput, setDiscountInput] = useState(discount.toString());
+  const [showHeldList, setShowHeldList] = useState(false);
 
   const subtotal = getSubtotal();
   const tax = getTax();
   const total = getTotal();
+  const maxDiscount = subtotal + tax;
 
   const handleDiscountChange = (value: string) => {
     setDiscountInput(value);
@@ -37,201 +57,277 @@ export function CartSidebar({ onCheckout }: CartSidebarProps) {
   };
 
   return (
-    <div className="w-full lg:w-[400px] xl:w-[450px] bg-white border-l border-slate-200 flex flex-col h-full">
-      {/* Cart Header */}
-      <div className="bg-slate-800 text-white px-5 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="bg-white/10 p-2 rounded-lg">
-            <ShoppingCart className="h-5 w-5" />
+    <aside className="w-full lg:w-[380px] xl:w-[400px] bg-white border-l border-slate-200/80 flex flex-col h-full shrink-0">
+      {/* Header */}
+      <div className="px-5 py-4 flex items-center justify-between border-b border-slate-200/80 bg-white">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-slate-700">
+            <ShoppingCart className="h-4 w-4 stroke-[1.75]" />
           </div>
           <div>
-            <h2 className="font-bold text-lg">Keranjang Belanja</h2>
-            <p className="text-xs text-slate-400">{items.length} item ditambahkan</p>
+            <h2 className="font-semibold text-sm text-slate-900 tracking-tight">
+              Keranjang
+            </h2>
+            <p className="text-[11px] text-slate-400">
+              {items.length} material terpilih
+            </p>
           </div>
         </div>
-        <span className="bg-emerald-500 text-white px-3 py-1.5 rounded-full font-bold text-sm">
-          {items.length}
-        </span>
+
+        <div className="flex items-center gap-1.5">
+          {heldCarts.length > 0 && (
+            <button
+              onClick={() => setShowHeldList(!showHeldList)}
+              className="px-2 py-1 rounded-lg text-xs font-medium bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 flex items-center gap-1 transition-colors cursor-pointer"
+              title="Lihat Nota Ditahan"
+            >
+              <PauseCircle className="h-3.5 w-3.5 text-amber-600" />
+              <span>{heldCarts.length} Tahan</span>
+              {showHeldList ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+            </button>
+          )}
+          <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-semibold tabular-nums">
+            {items.reduce((sum, item) => sum + item.qty, 0)} item
+          </span>
+        </div>
       </div>
 
-      {/* Cart Items */}
-      <div className="flex-1 overflow-y-auto p-4 bg-slate-50">
+      {/* Held Carts Dropdown */}
+      {heldCarts.length > 0 && showHeldList && (
+        <div className="bg-amber-50/70 border-b border-amber-200/80 p-3 space-y-2 max-h-48 overflow-y-auto animate-in slide-in-from-top-1 duration-150">
+          <div className="flex items-center justify-between text-xs font-semibold text-amber-900">
+            <span className="flex items-center gap-1.5">
+              <Clock className="h-3.5 w-3.5 text-amber-700" />
+              Daftar Nota Ditahan
+            </span>
+            <span className="text-amber-700 font-normal text-[11px]">
+              {heldCarts.length} transaksi
+            </span>
+          </div>
+          {heldCarts.map((held) => {
+            const heldTotal = held.items.reduce((s, it) => s + it.subtotal, 0);
+            return (
+              <div
+                key={held.id}
+                className="bg-white rounded-xl p-2.5 border border-amber-200/80 flex items-center justify-between gap-2 shadow-2xs"
+              >
+                <div className="min-w-0">
+                  <p className="font-medium text-xs text-slate-900 truncate">
+                    {held.customerName || "Pelanggan Umum"}
+                  </p>
+                  <p className="text-[11px] text-slate-400 font-mono">
+                    {held.createdAt} • Rp {heldTotal.toLocaleString("id-ID")}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    onClick={() => {
+                      resumeHeldCart(held.id);
+                      setShowHeldList(false);
+                    }}
+                    className="px-2 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-medium flex items-center gap-1 transition-colors cursor-pointer"
+                  >
+                    <PlayCircle className="h-3 w-3" />
+                    Buka
+                  </button>
+                  <button
+                    onClick={() => deleteHeldCart(held.id)}
+                    className="p-1 text-slate-400 hover:text-rose-600 rounded-lg transition-colors cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Cart Items List */}
+      <div className="flex-1 overflow-y-auto p-4 space-y-2.5 bg-slate-50/40">
         {items.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full text-center p-8">
-            <div className="bg-slate-200 p-8 rounded-2xl mb-4">
-              <ShoppingCart className="h-16 w-16 text-slate-400 mx-auto" />
+          <div className="flex flex-col items-center justify-center h-full text-center p-6">
+            <div className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center mb-3 text-slate-400">
+              <ShoppingCart className="h-5 w-5 stroke-[1.5]" />
             </div>
-            <p className="text-slate-700 font-bold text-lg">Keranjang Masih Kosong</p>
-            <p className="text-slate-500 text-sm mt-2 max-w-xs">
-              Klik produk di sebelah kiri untuk menambahkan ke keranjang
+            <p className="text-slate-700 font-medium text-xs sm:text-sm">
+              Keranjang masih kosong
+            </p>
+            <p className="text-slate-400 text-xs mt-1 max-w-[220px]">
+              Klik produk pada katalog atau tekan <kbd className="px-1 py-0.5 bg-slate-200 rounded text-[10px] font-mono">F2</kbd> untuk mencari material.
             </p>
           </div>
         ) : (
-          <div className="space-y-3">
-            {items.map((item) => (
-              <div
-                key={item.id}
-                className="bg-white rounded-xl p-4 border border-slate-200 hover:border-slate-300 transition-all shadow-sm"
-              >
-                <div className="flex gap-3">
-                  {/* Product Image */}
-                  <div className="shrink-0 w-16 h-16 bg-slate-100 rounded-lg flex items-center justify-center overflow-hidden">
-                    {item.image ? (
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <Package2 className="h-8 w-8 text-slate-400" />
-                    )}
+          items.map((item) => (
+            <div
+              key={item.id}
+              className="bg-white rounded-xl p-3 border border-slate-200/70 shadow-2xs transition-all hover:border-slate-300"
+            >
+              <div className="flex gap-3">
+                <div className="shrink-0 w-11 h-11">
+                  <ProductImage
+                    src={item.image}
+                    alt={item.name}
+                    className="aspect-square rounded-lg"
+                  />
+                </div>
+
+                <div className="flex-1 min-w-0">
+                  <div className="flex justify-between items-start gap-1">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium text-slate-900 text-xs leading-snug truncate">
+                        {item.name}
+                      </p>
+                      <p className="text-[11px] text-slate-400 mt-0.5 tabular-nums">
+                        Rp {item.price.toLocaleString("id-ID")}{" "}
+                        <span className="text-[10px]">/{item.unit}</span>
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => removeItem(item.id)}
+                      className="text-slate-400 hover:text-rose-600 p-1 rounded-md transition-colors cursor-pointer"
+                      title="Hapus"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
                   </div>
 
-                  {/* Product Info */}
-                  <div className="flex-1 min-w-0">
-                    {/* Name and Delete */}
-                    <div className="flex justify-between items-start mb-2">
-                      <div className="flex-1 pr-2">
-                        <p className="font-bold text-slate-900 text-sm leading-snug line-clamp-2">
-                          {item.name}
-                        </p>
-                        <p className="text-xs text-slate-500 mt-1 font-medium">
-                          {item.unit}
-                        </p>
-                      </div>
+                  {/* Quantity Stepper & Subtotal */}
+                  <div className="flex items-center justify-between mt-2.5 pt-2 border-t border-slate-100">
+                    <div className="flex items-center bg-slate-100 rounded-lg p-0.5">
                       <button
-                        onClick={() => removeItem(item.id)}
-                        className="shrink-0 text-red-500 hover:text-white hover:bg-red-500 p-1.5 rounded-lg transition-all"
-                        title="Hapus item"
+                        type="button"
+                        onClick={() => updateQty(item.id, item.qty - 1)}
+                        className="w-6 h-6 flex items-center justify-center text-slate-600 hover:bg-white hover:text-slate-900 rounded-md transition-all cursor-pointer"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Minus className="h-3 w-3" />
+                      </button>
+                      <span className="w-7 text-center font-semibold text-slate-900 text-xs tabular-nums">
+                        {item.qty}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => updateQty(item.id, item.qty + 1)}
+                        className="w-6 h-6 flex items-center justify-center text-slate-600 hover:bg-white hover:text-slate-900 rounded-md transition-all cursor-pointer disabled:opacity-40"
+                        disabled={item.qty >= item.stock}
+                      >
+                        <Plus className="h-3 w-3" />
                       </button>
                     </div>
 
-                    {/* Price Info */}
-                    <div className="flex items-center justify-between mb-3">
-                      <p className="text-xs text-slate-600">
-                        Rp {item.price.toLocaleString("id-ID")} / {item.unit}
-                      </p>
-                      <p className="font-bold text-slate-800 text-base">
-                        Rp {item.subtotal.toLocaleString("id-ID")}
-                      </p>
-                    </div>
-
-                    {/* Quantity Controls */}
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-1 bg-slate-100 rounded-lg border border-slate-200">
-                        <button
-                          onClick={() => updateQty(item.id, item.qty - 1)}
-                          className="p-2 hover:bg-slate-700 hover:text-white rounded-l-lg transition-all"
-                        >
-                          <Minus className="h-3.5 w-3.5" />
-                        </button>
-                        <span className="px-4 py-1.5 font-bold text-slate-900 min-w-12 text-center text-sm">
-                          {item.qty}
-                        </span>
-                        <button
-                          onClick={() => updateQty(item.id, item.qty + 1)}
-                          className="p-2 hover:bg-slate-700 hover:text-white rounded-r-lg transition-all disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-slate-600"
-                          disabled={item.qty >= item.stock}
-                        >
-                          <Plus className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                      <p className="text-xs text-slate-500">
-                        Stok: <span className="font-semibold text-slate-700">{item.stock}</span>
-                      </p>
-                    </div>
+                    <span className="font-semibold text-slate-900 text-xs tabular-nums">
+                      Rp {item.subtotal.toLocaleString("id-ID")}
+                    </span>
                   </div>
                 </div>
               </div>
-            ))}
-          </div>
+            </div>
+          ))
         )}
       </div>
 
-      {/* Cart Summary */}
+      {/* Cart Summary & Checkout */}
       {items.length > 0 && (
-        <div className="border-t border-slate-200 bg-white p-5 space-y-4">
-          {/* Customer Name Input */}
-          <div className="space-y-2">
-            <label className="text-xs font-semibold text-slate-600 flex items-center gap-1">
-              <User className="h-3 w-3" />
-              Nama Pelanggan (Opsional)
-            </label>
-            <input
-              type="text"
-              value={customerName}
-              onChange={(e) => setCustomerName(e.target.value)}
-              placeholder="Masukkan nama pelanggan..."
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:border-slate-500 focus:ring-2 focus:ring-slate-200 transition-all text-slate-900"
-            />
+        <div className="border-t border-slate-200/80 bg-white p-4 space-y-3">
+          {/* Customer & Discount inputs */}
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="text-[10px] font-medium text-slate-500 flex items-center gap-1 mb-1">
+                <User className="h-3 w-3 text-slate-400" />
+                Pelanggan
+              </label>
+              <input
+                type="text"
+                value={customerName}
+                onChange={(e) => setCustomerName(e.target.value)}
+                placeholder="Umum..."
+                className="w-full px-2.5 py-1.5 text-xs bg-slate-50/80 border border-slate-200 rounded-lg focus:bg-white focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 text-slate-900 transition-all"
+              />
+            </div>
+            <div>
+              <label className="text-[10px] font-medium text-slate-500 flex items-center gap-1 mb-1">
+                <Percent className="h-3 w-3 text-slate-400" />
+                Diskon (Rp)
+              </label>
+              <input
+                type="number"
+                value={discountInput}
+                onChange={(e) => handleDiscountChange(e.target.value)}
+                placeholder="0"
+                min="0"
+                max={maxDiscount}
+                className="w-full px-2.5 py-1.5 text-xs bg-slate-50/80 border border-slate-200 rounded-lg focus:bg-white focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 text-slate-900 tabular-nums transition-all"
+              />
+            </div>
           </div>
 
-          {/* Discount Input */}
-          <div className="space-y-2">
-            <label className="text-xs font-semibold text-slate-600 flex items-center gap-1">
-              <Percent className="h-3 w-3" />
-              Diskon (Rp)
-            </label>
-            <input
-              type="number"
-              value={discountInput}
-              onChange={(e) => handleDiscountChange(e.target.value)}
-              placeholder="0"
-              min="0"
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:border-slate-500 focus:ring-2 focus:ring-slate-200 transition-all text-slate-900"
-            />
-          </div>
-
-          {/* Totals */}
-          <div className="space-y-3 pt-2 border-t border-slate-100">
-            <div className="flex justify-between text-sm">
-              <span className="text-slate-600 font-medium">Subtotal</span>
-              <span className="font-bold text-slate-900">
+          {/* Breakdown */}
+          <div className="space-y-1 pt-1.5 text-xs">
+            <div className="flex justify-between text-slate-500">
+              <span>Subtotal</span>
+              <span className="tabular-nums font-medium text-slate-700">
                 Rp {subtotal.toLocaleString("id-ID")}
               </span>
             </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-slate-600 font-medium">PPN 11%</span>
-              <span className="font-bold text-slate-900">
+            <div className="flex justify-between text-slate-500">
+              <span>PPN (11%)</span>
+              <span className="tabular-nums font-medium text-slate-700">
                 Rp {tax.toLocaleString("id-ID")}
               </span>
             </div>
             {discount > 0 && (
-              <div className="flex justify-between text-sm">
-                <span className="text-emerald-600 font-medium">Diskon</span>
-                <span className="font-bold text-emerald-600">
+              <div className="flex justify-between text-emerald-600">
+                <span>Diskon Toko</span>
+                <span className="tabular-nums font-medium">
                   - Rp {discount.toLocaleString("id-ID")}
                 </span>
               </div>
             )}
-            <div className="flex justify-between text-xl pt-3 border-t-2 border-slate-200">
-              <span className="font-bold text-slate-900">Total</span>
-              <span className="font-bold text-slate-800">
-                Rp {total.toLocaleString("id-ID")}
-              </span>
-            </div>
           </div>
 
-          {/* Action Buttons */}
-          <div className="space-y-3 pt-2">
+          {/* Grand Total Row */}
+          <div className="pt-2 border-t border-slate-100 flex items-baseline justify-between">
+            <span className="text-xs font-medium text-slate-500">Total Pembayaran</span>
+            <span className="text-xl font-bold text-slate-900 tabular-nums tracking-tight">
+              Rp {total.toLocaleString("id-ID")}
+            </span>
+          </div>
+
+          {/* Checkout CTA */}
+          <div className="space-y-2 pt-1">
             <button
               onClick={onCheckout}
-              className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-4 rounded-xl font-bold transition-all shadow-lg text-base flex items-center justify-center gap-2"
+              className="w-full bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white py-2.5 px-4 rounded-xl font-medium text-xs sm:text-sm transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer"
             >
-              <CreditCard className="h-5 w-5" />
-              BAYAR SEKARANG
+              <CreditCard className="h-4 w-4" />
+              <span>Bayar Transaksi</span>
+              <kbd className="ml-1 px-1.5 py-0.5 bg-white/20 text-white rounded text-[10px] font-mono font-medium">
+                F8
+              </kbd>
             </button>
-            <button
-              onClick={clearCart}
-              className="w-full bg-slate-100 text-slate-700 py-3 rounded-xl font-semibold hover:bg-slate-200 transition-all text-sm border border-slate-200"
-            >
-              Kosongkan Keranjang
-            </button>
+
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => holdCurrentCart()}
+                className="py-1.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                title="Tahan transaksi saat ini (F9)"
+              >
+                <PauseCircle className="h-3.5 w-3.5" />
+                <span>Tahan (F9)</span>
+              </button>
+              <button
+                type="button"
+                onClick={clearCart}
+                className="py-1.5 px-3 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>Kosongkan</span>
+              </button>
+            </div>
           </div>
         </div>
       )}
-    </div>
+    </aside>
   );
 }

@@ -3,6 +3,7 @@
 // Dengan atomic increment per tipe per bulan
 
 import { prisma } from "./db";
+import { formatDocumentNumber } from "./domain-controllers";
 
 /**
  * Tipe kode dokumen yang tersedia
@@ -66,7 +67,5 @@ export async function generateNomor(tipe: string, tanggal: Date): Promise<string
         }
     });
 
-    // Pad nomor ke 5 digit
-    const nomor = result.toString().padStart(5, "0");
-    return `${tipe}/${bulan}/${nomor}`;
+    return formatDocumentNumber(tipe, tanggal, result);
 }

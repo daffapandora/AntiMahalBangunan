@@ -1,0 +1,233 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="820" viewBox="0 0 1180 820">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+    </marker>
+    <marker id="open-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+    </marker>
+    <marker id="diamond-open" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="12" markerHeight="9" orient="auto">
+      <path d="M 0 5 L 7 1 L 14 5 L 7 9 z" fill="white" stroke="#1e293b" stroke-width="1.4"/>
+    </marker>
+    <marker id="diamond-solid" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="12" markerHeight="9" orient="auto">
+      <path d="M 0 5 L 7 1 L 14 5 L 7 9 z" fill="#1e293b" stroke="#1e293b" stroke-width="1.2"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1180" height="820" fill="#ffffff"/>
+  <rect x="1" y="1" width="1178" height="818" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="0" y="0" width="1180" height="42" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/><text x="590.0" y="27" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="middle" fill="#0f172a">Class Diagram Terperinci Sistem Informasi TB. AntiMahal Bangunan (Prisma ORM &amp; RDD)</text>
+  <line x1="440" y1="127.0" x2="700" y2="148.0" stroke="#334155" stroke-width="1.3"/>
+<text x="448" y="120.0" font-family="Helvetica, Arial, sans-serif" font-size="9" font-weight="bold" fill="#334155">1</text>
+<text x="680" y="160.0" font-family="Helvetica, Arial, sans-serif" font-size="9" font-weight="bold" fill="#334155">0..*</text>
+<line x1="670" y1="127.0" x2="700" y2="148.0" stroke="#334155" stroke-width="1.3"/>
+<text x="678" y="120.0" font-family="Helvetica, Arial, sans-serif" font-size="9" font-weight="bold" fill="#334155">1</text>
+<text x="680" y="160.0" font-family="Helvetica, Arial, sans-serif" font-size="9" font-weight="bold" fill="#334155">0..*</text>
+<line x1="920" y1="148.0" x2="950" y2="141.0" stroke="#334155" stroke-width="1.3" marker-start="url(#diamond-solid)"/>
+<text x="928" y="141.0" font-family="Helvetica, Arial, sans-serif" font-size="9" font-weight="bold" fill="#334155">1</text>
+<text x="930" y="153.0" font-family="Helvetica, Arial, sans-serif" font-size="9" font-weight="bold" fill="#334155">2</text>
+<line x1="220" y1="380.0" x2="250" y2="422.0" stroke="#334155" stroke-width="1.3"/>
+<text x="228" y="373.0" font-family="Helvetica, Arial, sans-serif" font-size="9" font-weight="bold" fill="#334155">1</text>
+<text x="230" y="434.0" font-family="Helvetica, Arial, sans-serif" font-size="9" font-weight="bold" fill="#334155">0..*</text>
+<line x1="470" y1="422.0" x2="500" y2="408.0" stroke="#334155" stroke-width="1.3" marker-start="url(#diamond-solid)"/>
+<text x="478" y="415.0" font-family="Helvetica, Arial, sans-serif" font-size="9" font-weight="bold" fill="#334155">1</text>
+<text x="480" y="420.0" font-family="Helvetica, Arial, sans-serif" font-size="9" font-weight="bold" fill="#334155">1..*</text>
+<line x1="810.0" y1="231" x2="605.0" y2="325" stroke="#334155" stroke-width="1.3"/>
+<text x="800.0" y="224" font-family="Helvetica, Arial, sans-serif" font-size="9" font-weight="bold" fill="#334155">1</text>
+<text x="613.0" y="337" font-family="Helvetica, Arial, sans-serif" font-size="9" font-weight="bold" fill="#334155">0..*</text>
+<line x1="810.0" y1="231" x2="847.5" y2="325" stroke="#334155" stroke-width="1.3"/>
+<text x="818.0" y="224" font-family="Helvetica, Arial, sans-serif" font-size="9" font-weight="bold" fill="#334155">1</text>
+<text x="827.5" y="337" font-family="Helvetica, Arial, sans-serif" font-size="9" font-weight="bold" fill="#334155">0..*</text>
+<line x1="210" y1="657.0" x2="240" y2="671.0" stroke="#334155" stroke-width="1.3"/>
+<text x="218" y="650.0" font-family="Helvetica, Arial, sans-serif" font-size="9" font-weight="bold" fill="#334155">1</text>
+<text x="220" y="683.0" font-family="Helvetica, Arial, sans-serif" font-size="9" font-weight="bold" fill="#334155">0..*</text>
+<line x1="450" y1="671.0" x2="480" y2="671.0" stroke="#334155" stroke-width="1.3" marker-start="url(#diamond-solid)"/>
+<text x="458" y="664.0" font-family="Helvetica, Arial, sans-serif" font-size="9" font-weight="bold" fill="#334155">1</text>
+<text x="460" y="683.0" font-family="Helvetica, Arial, sans-serif" font-size="9" font-weight="bold" fill="#334155">1..*</text>
+<line x1="680" y1="671.0" x2="710" y2="664.0" stroke="#334155" stroke-width="1.3"/>
+<line x1="925" y1="664.0" x2="955" y2="678.0" stroke="#334155" stroke-width="1.3"/>
+<text x="933" y="657.0" font-family="Helvetica, Arial, sans-serif" font-size="9" font-weight="bold" fill="#334155">0..1</text>
+<text x="935" y="690.0" font-family="Helvetica, Arial, sans-serif" font-size="9" font-weight="bold" fill="#334155">0..*</text>
+<line x1="130.0" y1="231" x2="360.0" y2="325" stroke="#334155" stroke-width="1.3"/>
+<text x="138.0" y="224" font-family="Helvetica, Arial, sans-serif" font-size="9" font-weight="bold" fill="#334155">1</text>
+<text x="340.0" y="337" font-family="Helvetica, Arial, sans-serif" font-size="9" font-weight="bold" fill="#334155">0..*</text>
+<rect x="25" y="65" width="210" height="166" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="25" y="65" width="210" height="24" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+<text x="130.0" y="81" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#0f172a">User</text>
+<line x1="25" y1="181" x2="235" y2="181" stroke="#0f172a" stroke-width="1.2"/>
+<text x="31" y="102" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+id: Int</text>
+<text x="31" y="116" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+loginId: String</text>
+<text x="31" y="130" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+namaLogin: String</text>
+<text x="31" y="144" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+passwordHash: String</text>
+<text x="31" y="158" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+aksesLevel: AksesLevel</text>
+<text x="31" y="172" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+status: Boolean</text>
+<text x="31" y="194" font-family="Courier New, monospace" font-size="9.2" fill="#0369a1">+authenticateUser(id, pw)</text>
+<text x="31" y="208" font-family="Courier New, monospace" font-size="9.2" fill="#0369a1">+hasPermission(perm)</text>
+<text x="31" y="222" font-family="Courier New, monospace" font-size="9.2" fill="#0369a1">+generateAccessToken()</text>
+<rect x="265" y="65" width="175" height="124" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="265" y="65" width="175" height="24" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+<text x="352.5" y="81" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#0f172a">Kategori</text>
+<line x1="265" y1="153" x2="440" y2="153" stroke="#0f172a" stroke-width="1.2"/>
+<text x="271" y="102" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+id: Int</text>
+<text x="271" y="116" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+kode: String</text>
+<text x="271" y="130" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+nama: String</text>
+<text x="271" y="144" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+status: Boolean</text>
+<text x="271" y="166" font-family="Courier New, monospace" font-size="9.2" fill="#0369a1">+create()</text>
+<text x="271" y="180" font-family="Courier New, monospace" font-size="9.2" fill="#0369a1">+update()</text>
+<rect x="470" y="65" width="200" height="124" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="470" y="65" width="200" height="24" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+<text x="570.0" y="81" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#0f172a">Satuan</text>
+<line x1="470" y1="167" x2="670" y2="167" stroke="#0f172a" stroke-width="1.2"/>
+<text x="476" y="102" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+id: Int</text>
+<text x="476" y="116" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+kode: String</text>
+<text x="476" y="130" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+nama: String</text>
+<text x="476" y="144" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+konversi: Decimal(10,4)</text>
+<text x="476" y="158" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+status: Boolean</text>
+<text x="476" y="180" font-family="Courier New, monospace" font-size="9.2" fill="#0369a1">+calculateBaseQuantity(q)</text>
+<rect x="700" y="65" width="220" height="166" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="700" y="65" width="220" height="24" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+<text x="810.0" y="81" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#0f172a">Barang</text>
+<line x1="700" y1="209" x2="920" y2="209" stroke="#0f172a" stroke-width="1.2"/>
+<text x="706" y="102" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+id: Int</text>
+<text x="706" y="116" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+kode: String</text>
+<text x="706" y="130" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+nama: String</text>
+<text x="706" y="144" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+kategoriId: Int</text>
+<text x="706" y="158" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+satuanId: Int</text>
+<text x="706" y="172" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+hargaBeli: Decimal(15,2)</text>
+<text x="706" y="186" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+het: Decimal(15,2)</text>
+<text x="706" y="200" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+minStok: Decimal(10,2)</text>
+<text x="706" y="222" font-family="Courier New, monospace" font-size="9.2" fill="#0369a1">+evaluateMinStockAlert(s)</text>
+<rect x="950" y="65" width="205" height="152" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="950" y="65" width="205" height="24" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+<text x="1052.5" y="81" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#0f172a">StokBarang</text>
+<line x1="950" y1="167" x2="1155" y2="167" stroke="#0f172a" stroke-width="1.2"/>
+<text x="956" y="102" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+id: Int</text>
+<text x="956" y="116" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+barangId: Int</text>
+<text x="956" y="130" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+lokasi: LokasiStok</text>
+<text x="956" y="144" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+stok: Decimal(10,2)</text>
+<text x="956" y="158" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+updatedAt: DateTime</text>
+<text x="956" y="180" font-family="Courier New, monospace" font-size="9.2" fill="#0369a1">+validateTokoStock(req)</text>
+<text x="956" y="194" font-family="Courier New, monospace" font-size="9.2" fill="#0369a1">+decrement(qtyDasar)</text>
+<text x="956" y="208" font-family="Courier New, monospace" font-size="9.2" fill="#0369a1">+increment(qtyDasar)</text>
+<rect x="25" y="325" width="195" height="110" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="25" y="325" width="195" height="24" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+<text x="122.5" y="341" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#0f172a">Customer</text>
+<line x1="25" y1="413" x2="220" y2="413" stroke="#0f172a" stroke-width="1.2"/>
+<text x="31" y="362" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+id: Int</text>
+<text x="31" y="376" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+kode: String</text>
+<text x="31" y="390" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+nama: String</text>
+<text x="31" y="404" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+jenisHarga: JenisHarga</text>
+<text x="31" y="426" font-family="Courier New, monospace" font-size="9.2" fill="#0369a1">+findOrCreateUmum()</text>
+<rect x="250" y="325" width="220" height="194" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="250" y="325" width="220" height="24" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+<text x="360.0" y="341" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#0f172a">FakturJual</text>
+<line x1="250" y1="469" x2="470" y2="469" stroke="#0f172a" stroke-width="1.2"/>
+<text x="256" y="362" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+id: Int</text>
+<text x="256" y="376" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+nomor: String</text>
+<text x="256" y="390" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+tanggal: DateTime</text>
+<text x="256" y="404" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+customerId: Int</text>
+<text x="256" y="418" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+subtotal: Decimal(15,2)</text>
+<text x="256" y="432" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+diskon: Decimal(15,2)</text>
+<text x="256" y="446" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+total: Decimal(15,2)</text>
+<text x="256" y="460" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+tipeBayar: TipeBayarFJ</text>
+<text x="256" y="482" font-family="Courier New, monospace" font-size="9.2" fill="#0369a1">+validateCheckoutTotals()</text>
+<text x="256" y="496" font-family="Courier New, monospace" font-size="9.2" fill="#0369a1">+validateCashPayment()</text>
+<text x="256" y="510" font-family="Courier New, monospace" font-size="9.2" fill="#0369a1">+createAtomicCheckout()</text>
+<rect x="500" y="325" width="210" height="166" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="500" y="325" width="210" height="24" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+<text x="605.0" y="341" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#0f172a">FakturJualDetail</text>
+<line x1="500" y1="469" x2="710" y2="469" stroke="#0f172a" stroke-width="1.2"/>
+<text x="506" y="362" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+id: Int</text>
+<text x="506" y="376" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+fjId: Int</text>
+<text x="506" y="390" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+barangId: Int</text>
+<text x="506" y="404" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+satuanId: Int</text>
+<text x="506" y="418" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+qty: Decimal(10,2)</text>
+<text x="506" y="432" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+harga: Decimal(15,2)</text>
+<text x="506" y="446" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+total: Decimal(15,2)</text>
+<text x="506" y="460" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+keterangan: String?</text>
+<text x="506" y="482" font-family="Courier New, monospace" font-size="9.2" fill="#0369a1">+recordSnapshot()</text>
+<rect x="740" y="325" width="215" height="180" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="740" y="325" width="215" height="24" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+<text x="847.5" y="341" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#0f172a">MutasiAntarBarang</text>
+<line x1="740" y1="469" x2="955" y2="469" stroke="#0f172a" stroke-width="1.2"/>
+<text x="746" y="362" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+id: Int</text>
+<text x="746" y="376" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+nomor: String</text>
+<text x="746" y="390" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+tanggal: DateTime</text>
+<text x="746" y="404" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+brgAsalId: Int</text>
+<text x="746" y="418" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+brgTujuanId: Int</text>
+<text x="746" y="432" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+qtyKeluar: Decimal(10,2)</text>
+<text x="746" y="446" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+qtyMasuk: Decimal(10,2)</text>
+<text x="746" y="460" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+gudang: String</text>
+<text x="746" y="482" font-family="Courier New, monospace" font-size="9.2" fill="#0369a1">+validateStockTransfer()</text>
+<text x="746" y="496" font-family="Courier New, monospace" font-size="9.2" fill="#0369a1">+executeAtomicTransfer()</text>
+<rect x="980" y="325" width="175" height="124" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="980" y="325" width="175" height="24" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+<text x="1067.5" y="341" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#0f172a">NomorDokumen</text>
+<line x1="980" y1="413" x2="1155" y2="413" stroke="#0f172a" stroke-width="1.2"/>
+<text x="986" y="362" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+id: Int</text>
+<text x="986" y="376" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+tipe: VarChar(10)</text>
+<text x="986" y="390" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+bulan: Char(4)</text>
+<text x="986" y="404" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+lastNumber: Int</text>
+<text x="986" y="426" font-family="Courier New, monospace" font-size="9.2" fill="#0369a1">+generateNomor(t, d)</text>
+<text x="986" y="440" font-family="Courier New, monospace" font-size="9.2" fill="#0369a1">+formatDocumentNumber()</text>
+<rect x="25" y="595" width="185" height="124" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="25" y="595" width="185" height="24" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+<text x="117.5" y="611" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#0f172a">Supplier</text>
+<line x1="25" y1="697" x2="210" y2="697" stroke="#0f172a" stroke-width="1.2"/>
+<text x="31" y="632" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+id: Int</text>
+<text x="31" y="646" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+kode: String</text>
+<text x="31" y="660" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+nama: String</text>
+<text x="31" y="674" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+top: Int</text>
+<text x="31" y="688" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+status: Boolean</text>
+<text x="31" y="710" font-family="Courier New, monospace" font-size="9.2" fill="#0369a1">+listActive()</text>
+<rect x="240" y="595" width="210" height="152" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="240" y="595" width="210" height="24" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+<text x="345.0" y="611" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#0f172a">PurchaseOrder</text>
+<line x1="240" y1="711" x2="450" y2="711" stroke="#0f172a" stroke-width="1.2"/>
+<text x="246" y="632" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+id: Int</text>
+<text x="246" y="646" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+nomor: String</text>
+<text x="246" y="660" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+tanggal: DateTime</text>
+<text x="246" y="674" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+supplierId: Int</text>
+<text x="246" y="688" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+total: Decimal(15,2)</text>
+<text x="246" y="702" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+status: StatusPO</text>
+<text x="246" y="724" font-family="Courier New, monospace" font-size="9.2" fill="#0369a1">+createPO()</text>
+<text x="246" y="738" font-family="Courier New, monospace" font-size="9.2" fill="#0369a1">+resolvePOStatus()</text>
+<rect x="480" y="595" width="200" height="152" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="480" y="595" width="200" height="24" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+<text x="580.0" y="611" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#0f172a">PurchaseOrderDetail</text>
+<line x1="480" y1="725" x2="680" y2="725" stroke="#0f172a" stroke-width="1.2"/>
+<text x="486" y="632" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+id: Int</text>
+<text x="486" y="646" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+poId: Int</text>
+<text x="486" y="660" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+barangId: Int</text>
+<text x="486" y="674" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+satuanId: Int</text>
+<text x="486" y="688" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+qty: Decimal(10,2)</text>
+<text x="486" y="702" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+qtyDiterima: Decimal(10,2)</text>
+<text x="486" y="716" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+harga: Decimal(15,2)</text>
+<text x="486" y="738" font-family="Courier New, monospace" font-size="9.2" fill="#0369a1">+incrementReceived(qty)</text>
+<rect x="710" y="595" width="215" height="138" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="710" y="595" width="215" height="24" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+<text x="817.5" y="611" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#0f172a">PenerimaanBarang</text>
+<line x1="710" y1="697" x2="925" y2="697" stroke="#0f172a" stroke-width="1.2"/>
+<text x="716" y="632" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+id: Int</text>
+<text x="716" y="646" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+nomor: String</text>
+<text x="716" y="660" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+tanggal: DateTime</text>
+<text x="716" y="674" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+poId: Int?</text>
+<text x="716" y="688" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+supplierId: Int</text>
+<text x="716" y="710" font-family="Courier New, monospace" font-size="9.2" fill="#0369a1">+calcGrnIncrement(q, k)</text>
+<text x="716" y="724" font-family="Courier New, monospace" font-size="9.2" fill="#0369a1">+recordGRNAtomic()</text>
+<rect x="955" y="595" width="200" height="166" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="955" y="595" width="200" height="24" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+<text x="1055.0" y="611" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#0f172a">FakturBeli</text>
+<line x1="955" y1="725" x2="1155" y2="725" stroke="#0f172a" stroke-width="1.2"/>
+<text x="961" y="632" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+id: Int</text>
+<text x="961" y="646" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+nomor: String</text>
+<text x="961" y="660" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+tanggal: DateTime</text>
+<text x="961" y="674" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+grnId: Int?</text>
+<text x="961" y="688" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+supplierId: Int</text>
+<text x="961" y="702" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+total: Decimal(15,2)</text>
+<text x="961" y="716" font-family="Courier New, monospace" font-size="9.2" fill="#1e293b">+statusBayar: StatusBayar</text>
+<text x="961" y="738" font-family="Courier New, monospace" font-size="9.2" fill="#0369a1">+validateFakturBeliMatch()</text>
+<text x="961" y="752" font-family="Courier New, monospace" font-size="9.2" fill="#0369a1">+createInvoice()</text>
+</svg>

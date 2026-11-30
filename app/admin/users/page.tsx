@@ -6,14 +6,12 @@ import {
   Search,
   Plus,
   Edit,
-  Trash2,
-  UserCircle,
   Shield,
   Loader2,
   Check,
   X,
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -44,6 +42,12 @@ const roleBadgeClass: Record<string, string> = {
   Kasir: "bg-green-100 text-green-700 border-green-200",
   Gudang: "bg-yellow-100 text-yellow-700 border-yellow-200",
 };
+
+function maskLoginId(loginId: string): string {
+  if (loginId.length <= 2) return "**";
+  if (loginId.length <= 4) return `${loginId.slice(0, 1)}**${loginId.slice(-1)}`;
+  return `${loginId.slice(0, 2)}***${loginId.slice(-2)}`;
+}
 
 export default function UsersPage() {
   const [users, setUsers] = useState<User[]>([]);
@@ -233,7 +237,9 @@ export default function UsersPage() {
                   <tbody className="divide-y">
                     {filteredUsers.map((user) => (
                       <tr key={user.id} className="hover:bg-slate-50 transition-colors">
-                        <td className="px-4 py-3 font-mono text-xs">{user.loginId}</td>
+                        <td className="px-4 py-3 font-mono text-xs" title="Disamarkan demi keamanan">
+                          {maskLoginId(user.loginId)}
+                        </td>
                         <td className="px-4 py-3 font-medium">{user.namaLogin}</td>
                         <td className="px-4 py-3">
                           <Badge variant="outline" className={`text-xs ${roleBadgeClass[user.aksesLevel] || ""}`}>
@@ -287,9 +293,14 @@ export default function UsersPage() {
               <Input
                 value={form.loginId}
                 onChange={(e) => setForm({ ...form, loginId: e.target.value })}
-                placeholder="contoh: kasir01"
+                placeholder="contoh: kasir01a"
                 disabled={!!editUser}
               />
+              {!editUser && (
+                <p className="text-xs text-slate-500 mt-1">
+                  Minimal 6 karakter, diawali huruf, dan wajib mengandung angka.
+                </p>
+              )}
             </div>
 
             <div>
@@ -309,7 +320,7 @@ export default function UsersPage() {
                 type="password"
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
-                placeholder={editUser ? "••••••••" : "Minimal 6 karakter"}
+                placeholder={editUser ? "••••••••" : "Minimal 8 karakter + huruf besar + angka"}
               />
             </div>
 

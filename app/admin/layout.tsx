@@ -1,5 +1,5 @@
-import { cookies } from "next/headers";
-import { forbidden, redirect } from "next/navigation";
+import { cookies, headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { verifyAccessToken } from "@/lib/auth";
 
 export default async function AdminRouteLayout({
@@ -7,20 +7,22 @@ export default async function AdminRouteLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const requestHeaders = await headers();
+  const requestedPath = requestHeaders.get("x-current-path") || "/admin";
   const cookieStore = await cookies();
   const accessToken = cookieStore.get("access_token")?.value;
   if (!accessToken) {
-    redirect("/login?redirect=/admin");
+    redirect(`/login?redirect=${encodeURIComponent(requestedPath)}`);
   }
 
   const user = verifyAccessToken(accessToken);
   if (!user) {
-    redirect("/login?redirect=/admin");
+    redirect(`/login?redirect=${encodeURIComponent(requestedPath)}`);
   }
 
   // Kasir is never allowed into /admin pages.
   if (user.aksesLevel === "Kasir") {
-    forbidden();
+    redirect("/forbidden");
   }
 
   return <>{children}</>;

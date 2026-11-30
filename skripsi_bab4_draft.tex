@@ -1,0 +1,756 @@
+% =========================================================================
+% BAB IV: HASIL DAN PEMBAHASAN
+% Sistem Informasi Kasir, Stok Multi-Satuan, dan Pengadaan dari Pemasok
+% TB. AntiMahal Bangunan
+% =========================================================================
+
+\chapter{HASIL DAN PEMBAHASAN}
+
+Bab ini menyajikan seluruh hasil perancangan, implementasi, peninjauan kode, dan pengujian sistem informasi kasir, stok multi-satuan, dan pengadaan pemasok TB. AntiMahal Bangunan. Urutan pembahasan mengikuti persis alur metodologi ICONIX Process pada Bab III, mulai dari tahap \textit{requirements} hingga tahap implementasi dan pengujian.
+
+% -------------------------------------------------------------------------
+\section{Tahap Requirements}
+\label{sec:bab4_requirements}
+
+\subsection{Hasil Identifikasi Kebutuhan Fungsional}
+\label{sec:bab4_req_id}
+Wawancara bersama pemilik TB. AntiMahal Bangunan dan observasi operasional toko dilaksanakan pada Agustus 2026 di Semarang (rincian tanya jawab wawancara dicantumkan pada Lampiran 2). Berdasarkan rangkuman wawancara, pemilik toko menginginkan sebuah aplikasi web terpadu untuk menggantikan pencatatan terpisah dengan kemampuan berikut: membatasi akses staf ke dalam empat peran (\textit{Manager}, \textit{Admin}, \textit{Kasir}, dan \textit{Petugas Gudang}), mengelola katalog barang beserta konversi satuan kemasan besar ke satuan eceran (seperti semen sak ke kilogram dan paku dus 100 ons ke ons), memisahkan pencatatan saldo etalase \texttt{Toko} dari cadangan \texttt{Gudang}, memproses transaksi kasir yang langsung memotong stok \texttt{Toko} dan menolak penjualan bila stok etalase kurang, mencatat mutasi pemindahan barang antara \texttt{Gudang} dan \texttt{Toko}, serta mencocokkan surat jalan penerimaan barang (GRN) terhadap pesanan pembelian (PO) dan faktur tagihan pemasok.
+
+Keinginan pemilik toko untuk sistem baru dirumuskan ke dalam delapan \textit{user story} berdasarkan empat peran pengguna pada Tabel \ref{tab:user_story}.
+
+\begin{table}[htbp]
+\centering
+\caption{Daftar \textit{User Story} Sistem Informasi TB. AntiMahal Bangunan}
+\label{tab:user_story}
+\small
+\begin{tabularx}{\textwidth}{|c|p{2.3cm}|X|}
+\hline
+\rowcolor{headergray}
+\textbf{Kode} & \textbf{Peran} & \textbf{Pernyataan \textit{User Story}} \\
+\hline
+US-01 & Manager & Sebagai Manager, saya ingin mengatur akun pengguna, hak akses empat peran (\textit{Manager}, \textit{Admin}, \textit{Kasir}, \textit{Petugas Gudang}), pengaturan toko, serta laporan tutup buku, agar setiap staf hanya mengakses modul sesuai tanggung jawabnya. \\
+\hline
+US-02 & Admin & Sebagai Admin, saya ingin mengelola master barang, kategori, pemasok, batas stok minimum, dan variasi satuan beserta faktor konversi ($K > 0$), agar seluruh persediaan tercatat seragam dalam satuan dasar terkecil. \\
+\hline
+US-03 & Kasir & Sebagai Kasir, saya ingin memproses penjualan pada layar kasir dengan pemilihan satuan jual terkonversi otomatis dan pencetakan nota bernomor urut bulanan, agar transaksi berlangsung cepat dan nilai faktur historis tetap utuh saat harga berubah. \\
+\hline
+US-04 & Kasir & Sebagai Kasir, saya ingin sistem memotong saldo etalase \texttt{Toko} secara atomik dan menolak pembayaran bila stok \texttt{Toko} tidak mencukupi, agar saldo etalase tidak pernah minus maupun berselisih. \\
+\hline
+US-05 & Admin & Sebagai Admin, saya ingin menerbitkan pesanan pembelian (PO) kepada pemasok secara terdata, agar daftar barang dan harga pesan menjadi acuan resmi saat pengiriman tiba. \\
+\hline
+US-06 & Petugas Gudang & Sebagai Petugas Gudang, saya ingin mencatat penerimaan barang (GRN) berdasarkan referensi PO dengan konversi satuan beli otomatis ke saldo \texttt{Gudang}, agar stok cadangan bertambah akurat sesuai barang fisik yang diterima. \\
+\hline
+US-07 & Admin & Sebagai Admin, saya ingin mencocokkan faktur tagihan pemasok terhadap dokumen GRN sebelum dicatat sebagai hutang dagang, agar tidak terjadi salah bayar akibat selisih kuantitas atau nominal. \\
+\hline
+US-08 & Petugas Gudang & Sebagai Petugas Gudang, saya ingin memantau peringatan batas stok minimum dan mencatat mutasi pemindahan stok dari \texttt{Gudang} ke \texttt{Toko} (dan sebaliknya), agar pengisian ulang etalase terdokumentasi dengan jelas. \\
+\hline
+\end{tabularx}
+\end{table}
+
+Dari delapan \textit{user story} pada Tabel \ref{tab:user_story} dan rincian wawancara pada Lampiran 2, disusun delapan Spesifikasi Kebutuhan Perangkat Lunak (\textit{Software Requirements Specification}/SRS) yang terpadu langsung dengan delapan aturan bisnis operasional toko (BR-01 hingga BR-08) untuk menjawab Rumusan Masalah 1 (Tabel \ref{tab:srs_fungsional}).
+
+\begin{table}[htbp]
+\centering
+\caption{Spesifikasi Kebutuhan Fungsional (SRS) dan Pemetaan Aturan Bisnis TB. AntiMahal Bangunan}
+\label{tab:srs_fungsional}
+\small
+\begin{tabularx}{\textwidth}{|c|p{1.6cm}|p{2.1cm}|X|}
+\hline
+\rowcolor{headergray}
+\textbf{No} & \textbf{Kode SRS} & \textbf{Aturan Bisnis} & \textbf{Spesifikasi Kebutuhan Fungsional dan Kebijakan Toko} \\
+\hline
+1 & SRS-01 & BR-02 (Satuan) & Sistem menyediakan pengelolaan master barang, kategori, pemasok, batas stok minimum, dan variasi satuan dengan penyimpanan saldo pada satuan dasar terkecil (\textit{base unit}) serta faktor konversi tetap ($K > 0$). \\
+\hline
+2 & SRS-02 & BR-01 (RBAC) & Sistem membatasi akses halaman dan API di sisi peladen bagi empat peran: \textit{Kasir} (POS, piutang, lihat stok), \textit{Petugas Gudang} (GRN, mutasi, opname, laporan inventori), \textit{Admin} (master data, pembelian, transaksi), dan \textit{Manager} (akses penuh termasuk manajemen pengguna, pengaturan toko, dan tutup buku). \\
+\hline
+3 & SRS-03 & BR-06 (Snapshot), BR-07 (Dokumen) & Sistem memfasilitasi transaksi penjualan kasir, pemilihan satuan jual, validasi pembayaran tunai/non-tunai, perekaman snapshot \texttt{harga}, \texttt{qty}, \texttt{satuanId}, \texttt{total}, dan catatan konversi pada rincian faktur, serta penomoran bulanan otomatis (\texttt{KODE/MMYY/XXXXX}). \\
+\hline
+4 & SRS-04 & BR-02 (Satuan) & Sistem menghitung konversi kuantitas penjualan dan penerimaan barang ke satuan dasar terkecil ($\Delta\text{Stok} = \text{qty} \times K$) secara otomatis. \\
+\hline
+5 & SRS-05 & BR-03 (Lokasi), BR-04 (Validasi) & Sistem memisahkan saldo fisik lokasi \texttt{Toko} dan \texttt{Gudang}, memeriksa ketersediaan stok \texttt{Toko} sebelum checkout, serta menolak transaksi bila keranjang kosong, uang tunai kurang, atau stok \texttt{Toko} tidak mencukupi (meskipun stok \texttt{Gudang} tersedia). \\
+\hline
+6 & SRS-06 & BR-05 (Atomik) & Sistem mengeksekusi pencatatan faktur penjualan, rincian transaksi, dan pemotongan stok \texttt{Toko} dalam satu transaksi atomik basis data (\textit{all-or-nothing}). \\
+\hline
+7 & SRS-07 & BR-08 (Faktur) & Sistem mendukung penerbitan PO, pencatatan GRN yang menambah saldo lokasi \texttt{Gudang} sesuai rasio konversi satuan beli sekaligus memperbarui status PO, serta pencocokan nominal faktur beli pemasok terhadap total GRN. \\
+\hline
+8 & SRS-08 & BR-03 (Lokasi), BR-05 (Atomik) & Sistem menyediakan pencatatan mutasi stok antarlokasi (\texttt{Gudang} ke \texttt{Toko} atau sebaliknya) yang mengurangi saldo asal dan menambah saldo tujuan dalam satu transaksi atomik bernomor \texttt{MAB/MMYY/XXXXX}. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Hasil Pemodelan Domain Awal}
+\label{sec:bab4_domain_awal}
+Ekstraksi kata benda (\textit{noun extraction}) dari SRS pada Tabel \ref{tab:srs_fungsional} mengidentifikasi delapan konsep objek bisnis inti pada TB. AntiMahal Bangunan: \texttt{User}, \texttt{Kategori}, \texttt{Satuan}, \texttt{Barang}, \texttt{Supplier}, \texttt{FakturJual}, \texttt{PurchaseOrder}, dan \texttt{PenerimaanBarang}. Sesuai tahapan pemodelan domain awal pada Bab II, diagram hanya menampilkan nama kelas dan asosiasi dasarnya tanpa atribut, tipe data, maupun metode; entitas tambahan seperti pemisahan lokasi stok dan rincian baris transaksi akan diungkap pada tahap analisis ketahanan. Model Domain Awal disajikan pada Gambar \ref{fig:initial_domain}.
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.92\textwidth]{fig_4_6_initial_domain.png}{Model Domain Awal TB. AntiMahal Bangunan}
+\caption{Model Domain Awal (\textit{Initial Domain Model}) TB. AntiMahal Bangunan}
+\label{fig:initial_domain}
+\end{figure}
+
+\subsection{Hasil Perancangan Purwarupa Antarmuka (GUI Storyboard)}
+\label{sec:bab4_gui_storyboard}
+Enam purwarupa layar utama dirancang sebelum pemodelan \textit{use case} sebagai rujukan langsung objek batas (\textit{boundary}). Setiap layar diuraikan bersama sketsa antarmukanya sebagai berikut:
+
+\paragraph{1. Layar Autentikasi (\texttt{LayarLogin})}
+Halaman \texttt{/login} menyediakan kolom masukan \texttt{loginId} dan kata sandi untuk seluruh pengguna. Setelah kredensial diverifikasi, sistem menerbitkan sesi JWT dan mengarahkan peran \textit{Kasir} ke \texttt{/cashier}, sedangkan \textit{Manager}, \textit{Admin}, dan \textit{Petugas Gudang} diarahkan ke \texttt{/admin} (Gambar \ref{fig:gui_1_login}).
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.72\textwidth]{fig_4_gui_1_login.png}{GUI Storyboard LayarLogin}
+\caption{GUI Storyboard: \texttt{LayarLogin} (\texttt{/login})}
+\label{fig:gui_1_login}
+\end{figure}
+
+\paragraph{2. Layar Penjualan Kasir (\texttt{LayarPOSKasir})}
+Halaman \texttt{/cashier} menampilkan kolom pencarian nama/kode/barcode barang, kartu katalog dengan saldo aktual lokasi \texttt{Toko}, pilihan variasi satuan jual yang langsung mengonversi kuantitas ke satuan dasar, indikator batas stok minimum, serta panel keranjang belanja dengan tombol bayar (Gambar \ref{fig:gui_2_pos}).
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.9\textwidth]{fig_4_gui_2_pos.png}{GUI Storyboard LayarPOSKasir}
+\caption{GUI Storyboard: \texttt{LayarPOSKasir} (\texttt{/cashier})}
+\label{fig:gui_2_pos}
+\end{figure}
+
+\paragraph{3. Dialog Pembayaran dan Struk Faktur (\texttt{DialogKonfirmasiBayar} dan \texttt{StrukFakturView})}
+Saat tombol bayar ditekan, sistem membuka \texttt{DialogKonfirmasiBayar} untuk memilih metode pembayaran (\textit{Tunai}, \textit{Debit}, \textit{Piutang}, atau \textit{BayarDitempat}), mengisi nominal tunai, dan menghitung kembalian. Apabila nominal tunai kurang dari total tagihan, tombol konfirmasi dikunci. Setelah transaksi berhasil, sistem menampilkan \texttt{StrukFakturView} bernomor \texttt{FJ/MMYY/XXXXX} siap cetak (Gambar \ref{fig:gui_3_bayar_struk}).
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.9\textwidth]{fig_4_gui_3_bayar_struk.png}{GUI Storyboard DialogKonfirmasiBayar dan StrukFakturView}
+\caption{GUI Storyboard: \texttt{DialogKonfirmasiBayar} dan \texttt{StrukFakturView}}
+\label{fig:gui_3_bayar_struk}
+\end{figure}
+
+\paragraph{4. Formulir Master Barang dan Satuan (\texttt{FormMasterBarang} dan \texttt{FormMasterSatuan})}
+Halaman \texttt{/admin/inventory} dan \texttt{/admin/master/satuan} digunakan oleh \textit{Manager} dan \textit{Admin} untuk mendaftarkan nama barang, kategori, variasi satuan beserta rasio konversi ($K > 0$), harga beli, harga jual (HET), batas stok minimum, dan saldo awal lokasi \texttt{Toko} (Gambar \ref{fig:gui_4_master}).
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.9\textwidth]{fig_4_gui_4_master.png}{GUI Storyboard FormMasterBarang dan FormMasterSatuan}
+\caption{GUI Storyboard: \texttt{FormMasterBarang} dan \texttt{FormMasterSatuan}}
+\label{fig:gui_4_master}
+\end{figure}
+
+\paragraph{5. Formulir Pengadaan Pemasok (\texttt{FormPurchaseOrder}, \texttt{FormPenerimaanBarang}, dan \texttt{FormFakturBeli})}
+Rangkaian halaman di bawah \texttt{/admin/pembelian/*} menangani siklus pengadaan: \textit{Manager} atau \textit{Admin} menerbitkan PO, \textit{Petugas Gudang} memilih referensi PO pada GRN untuk memverifikasi muatan fisik serta menambah saldo \texttt{Gudang} sesuai rasio konversi satuan beli, lalu \textit{Manager} atau \textit{Admin} mencocokkan nominal tagihan faktur pemasok terhadap total GRN (Gambar \ref{fig:gui_5_pengadaan}).
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.9\textwidth]{fig_4_gui_5_pengadaan.png}{GUI Storyboard FormPO, FormPenerimaanBarang, dan FormFakturBeli}
+\caption{GUI Storyboard: \texttt{FormPurchaseOrder}, \texttt{FormPenerimaanBarang}, dan \texttt{FormFakturBeli}}
+\label{fig:gui_5_pengadaan}
+\end{figure}
+
+\paragraph{6. Formulir Mutasi Stok Antarlokasi (\texttt{FormMutasiStok})}
+Halaman \texttt{/admin/gudang/mutasi} dipakai oleh \textit{Petugas Gudang}, \textit{Admin}, dan \textit{Manager} untuk memindahkan saldo barang antara \texttt{Gudang} dan \texttt{Toko}. Layar menampilkan saldo aktual kedua lokasi, pilihan arah transfer, input kuantitas, dan riwayat dokumen bernomor \texttt{MAB/MMYY/XXXXX} (Gambar \ref{fig:gui_6_mutasi}).
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.9\textwidth]{fig_4_gui_6_mutasi.png}{GUI Storyboard FormMutasiStok}
+\caption{GUI Storyboard: \texttt{FormMutasiStok} (\texttt{/admin/gudang/mutasi})}
+\label{fig:gui_6_mutasi}
+\end{figure}
+
+\subsection{Hasil Pemodelan Use Case}
+\label{sec:bab4_use_case}
+Pemetaan empat aktor operasional (\textit{Manager}, \textit{Admin}, \textit{Kasir}, dan \textit{Petugas Gudang}) terhadap tujuh \textit{use case} sistem dirangkum pada Tabel \ref{tab:aktor_usecase} dan divisualisasikan pada \textit{Use Case Diagram} (Gambar \ref{fig:use_case_diagram}). Peringatan batas stok minimum (\texttt{minStok}) dimodelkan sebagai perilaku evaluasi di dalam UC-02 dan UC-03, bukan sebagai \textit{use case} mandiri.
+
+\begin{table}[htbp]
+\centering
+\caption{Matriks Pemetaan Aktor dan Use Case Sistem TB. AntiMahal Bangunan}
+\label{tab:aktor_usecase}
+\small
+\begin{tabularx}{\textwidth}{|c|p{2.7cm}|p{3.9cm}|X|}
+\hline
+\rowcolor{headergray}
+\textbf{No} & \textbf{Aktor} & \textbf{Kode \& Nama Use Case} & \textbf{Ringkasan Interaksi Operasional} \\
+\hline
+1 & Manager, Admin, Kasir, Petugas Gudang & UC-01: Autentikasi Pengguna dan Otorisasi RBAC & Masuk menggunakan kredensial \texttt{User}, menerbitkan sesi JWT berbasis peran, dan memblokir rute terlarang. \\
+\hline
+2 & Manager, Admin & UC-02: Pengelolaan Master Data dan Konversi Satuan & Mengelola \texttt{Barang}, \texttt{Kategori}, rasio konversi \texttt{Satuan}, \texttt{Supplier}, dan saldo awal \texttt{StokBarang}. \\
+\hline
+3 & Manager, Admin, Kasir & UC-03: Transaksi Penjualan Kasir (POS) & Memilih \texttt{Barang} dan \texttt{Satuan}, memvalidasi stok \texttt{Toko}, memotong stok atomik, dan menerbitkan \texttt{FakturJual}. \\
+\hline
+4 & Manager, Admin & UC-04: Penerbitan Pesanan Pembelian (PO) & Menerbitkan dokumen \texttt{PurchaseOrder} dan \texttt{PurchaseOrderDetail} kepada \texttt{Supplier}. \\
+\hline
+5 & Manager, Admin, Petugas Gudang & UC-05: Penerimaan Barang Pemasok (GRN) & Memverifikasi muatan fisik ke \texttt{PenerimaanBarang}, menambah \texttt{StokBarang} lokasi \texttt{Gudang}, dan memperbarui status \texttt{PurchaseOrder}. \\
+\hline
+6 & Manager, Admin & UC-06: Pencocokan dan Pencatatan Faktur Beli & Memverifikasi kesesuaian nominal tagihan \texttt{Supplier} terhadap \texttt{PenerimaanBarang} dan mencatat \texttt{FakturBeli}. \\
+\hline
+7 & Manager, Admin, Petugas Gudang & UC-07: Mutasi Stok Antarlokasi & Memindahkan saldo \texttt{StokBarang} antar lokasi \texttt{Gudang} dan \texttt{Toko} serta mencatat \texttt{MutasiAntarBarang}. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.9\textwidth]{fig_4_8_use_case_diagram.png}{Use Case Diagram Sistem TB. AntiMahal Bangunan}
+\caption{Use Case Diagram Sistem Informasi TB. AntiMahal Bangunan (UC-01 s.d. UC-07)}
+\label{fig:use_case_diagram}
+\end{figure}
+
+Berdasarkan \textit{Use Case Diagram} pada Gambar \ref{fig:use_case_diagram}, setiap fungsi dijabarkan ke dalam naskah skenario (\textit{use case story}) yang terdiri atas \textit{Basic Course} dan \textit{Alternate Courses} dengan merujuk langsung nama layar \textit{boundary} dan nama kelas domain:
+
+\paragraph{UC-01: Autentikasi Pengguna dan Otorisasi RBAC}
+\begin{itemize}
+    \item \textbf{Alur Normal (\textit{Basic Course}):} Pengguna memasukkan \texttt{loginId} dan kata sandi pada \texttt{LayarLogin} lalu menekan tombol masuk. Sistem memeriksa batas percobaan gagal untuk \texttt{loginId}, mengambil rekaman \texttt{User}, memastikan \texttt{status} aktif, dan memverifikasi kecocokan \texttt{passwordHash}. Sistem menerbitkan \textit{access token} JWT pada \textit{HTTP-Only Cookie}, menyimpan \texttt{RefreshToken}, mencatat \texttt{AuditLog} dengan aksi \texttt{LOGIN}, lalu mengarahkan pengguna ke \texttt{HalamanDashboardPeran} sesuai \texttt{aksesLevel}. Pada setiap permintaan halaman atau API berikutnya, sistem memeriksa peran pengguna terhadap matriks izin.
+    \item \textbf{Alur Alternatif (\textit{Alternate Courses}):}
+    (a) Jika kegagalan mencapai lima kali dalam 15 menit, sistem memblokir permintaan, mencatat \texttt{AuditLog}, dan menampilkan pesan batas percobaan pada \texttt{LayarLogin}.
+    (b) Jika \texttt{User} tidak ditemukan, akun nonaktif, atau kata sandi salah, sistem menambah penghitung gagal dan menampilkan pesan kesalahan pada \texttt{LayarLogin}.
+    (c) Jika pengguna mengakses rute di luar kewenangan \texttt{aksesLevel} (misalnya \textit{Kasir} membuka \texttt{/admin/*}), sistem menolak akses dan menampilkan \texttt{HalamanForbidden403}.
+\end{itemize}
+
+\paragraph{UC-02: Pengelolaan Master Data Barang dan Konversi Satuan}
+\begin{itemize}
+    \item \textbf{Alur Normal (\textit{Basic Course}):} \textit{Admin} atau \textit{Manager} membuka \texttt{FormMasterSatuan} atau \texttt{FormMasterBarang}, mengisi nama, \texttt{Kategori}, \texttt{Satuan} beserta nilai \texttt{konversi}, \texttt{hargaBeli}, harga jual (\texttt{het}), \texttt{minStok}, dan stok awal, lalu menekan tombol simpan. Sistem memverifikasi izin \texttt{MANAGE\_MASTER}, memastikan nilai \texttt{konversi} $> 0$ dan \texttt{hargaBeli} $> 0$, memeriksa keunikan nama/kode pada \texttt{Satuan} dan \texttt{Barang}, menyimpan data beserta saldo awal \texttt{StokBarang} dalam transaksi basis data, mencatat \texttt{AuditLog}, dan menyegarkan daftar katalog pada \texttt{FormMasterBarang}.
+    \item \textbf{Alur Alternatif (\textit{Alternate Courses}):}
+    (a) Jika nilai \texttt{konversi} $\le 0$ atau \texttt{hargaBeli} $\le 0$, sistem menolak penyimpanan dan menampilkan pesan validasi pada \texttt{FormMasterBarang} atau \texttt{FormMasterSatuan}.
+    (b) Jika nama \texttt{Satuan} aktif sudah terdaftar atau \texttt{Satuan} yang hendak dinonaktifkan masih dipakai oleh \texttt{Barang}, sistem membatalkan operasi dan menampilkan peringatan pada \texttt{FormMasterSatuan}.
+\end{itemize}
+
+\paragraph{UC-03: Transaksi Penjualan Kasir (POS)}
+\begin{itemize}
+    \item \textbf{Alur Normal (\textit{Basic Course}):} \textit{Kasir} mencari \texttt{Barang} pada \texttt{LayarPOSKasir}, memilih \texttt{Satuan} jual, dan memasukkan kuantitas. Sistem menghitung kuantitas satuan dasar ($\Delta\text{Stok} = \text{qty} \times \text{konversi}$), menampilkan subtotal keranjang, dan membuka \texttt{DialogKonfirmasiBayar} saat tombol bayar ditekan. \textit{Kasir} memilih metode pembayaran (\texttt{Tunai} atau non-tunai), memasukkan nominal bayar, dan menekan konfirmasi. Sistem memverifikasi kecukupan pembayaran, menerbitkan nomor dokumen \texttt{FJ/MMYY/XXXXX} melalui \texttt{NomorDokumen}, memastikan \texttt{Customer} baku (\texttt{UMUM}), lalu menjalankan transaksi atomik yang memverifikasi kecukupan \texttt{StokBarang} lokasi \texttt{Toko}, membuat \texttt{FakturJual} dan \texttt{FakturJualDetail} (merekam snapshot \texttt{harga}, \texttt{qty}, \texttt{satuanId}, \texttt{total}, dan catatan konversi), serta mengurangi \texttt{StokBarang} lokasi \texttt{Toko}. Sistem mengevaluasi apakah sisa stok \texttt{Toko} mencapai atau di bawah \texttt{minStok} \texttt{Barang}, lalu menampilkan bukti transaksi pada \texttt{StrukFakturView}.
+    \item \textbf{Alur Alternatif (\textit{Alternate Courses}):}
+    (a) Jika keranjang kosong, total tidak cocok, atau uang \texttt{Tunai} kurang dari total tagihan, sistem menolak transaksi dan menampilkan pesan peringatan pada \texttt{DialogKonfirmasiBayar}.
+    (b) Jika \texttt{StokBarang} lokasi \texttt{Toko} lebih kecil daripada kuantitas dasar yang diminta (meskipun stok lokasi \texttt{Gudang} tersedia), sistem membatalkan seluruh transaksi (\textit{rollback}) dan menampilkan peringatan pada \texttt{LayarPOSKasir} beserta saran pemindahan stok melalui mutasi.
+\end{itemize}
+
+\paragraph{UC-04: Penerbitan Pesanan Pembelian (PO)}
+\begin{itemize}
+    \item \textbf{Alur Normal (\textit{Basic Course}):} \textit{Admin} atau \textit{Manager} membuka \texttt{FormPurchaseOrder}, memilih \texttt{Supplier}, menambahkan satu atau lebih baris \texttt{Barang} beserta kuantitas dan harga beli, lalu menekan tombol simpan. Sistem memverifikasi izin \texttt{MANAGE\_PO} serta keterbukaan periode akuntansi, memvalidasi keberadaan seluruh \texttt{Barang} aktif dan kuantitas $> 0$, menerbitkan nomor \texttt{PO/MMYY/XXXXX} melalui \texttt{NomorDokumen}, menghitung total pesanan, menyimpan \texttt{PurchaseOrder} berstatus \texttt{Baru} beserta \texttt{PurchaseOrderDetail} dalam transaksi atomik, lalu menampilkan nomor PO pada \texttt{FormPurchaseOrder}.
+    \item \textbf{Alur Alternatif (\textit{Alternate Courses}):}
+    (a) Jika \texttt{Supplier} belum dipilih, daftar item kosong, kuantitas $\le 0$, atau harga beli negatif, sistem menolak pembuatan PO dan menampilkan pesan galat pada \texttt{FormPurchaseOrder}.
+    (b) Jika periode buku bulan berjalan sudah berstatus \texttt{Closed}, sistem menolak penyimpanan dokumen baru.
+\end{itemize}
+
+\paragraph{UC-05: Penerimaan Barang Pemasok (GRN)}
+\begin{itemize}
+    \item \textbf{Alur Normal (\textit{Basic Course}):} \textit{Petugas Gudang} membuka \texttt{FormPenerimaanBarang}, memilih referensi \texttt{PurchaseOrder} (atau \texttt{Supplier} langsung), memverifikasi rincian fisik muatan serta nomor surat jalan pada kolom keterangan, lalu menekan simpan. Sistem memverifikasi izin \texttt{MANAGE\_PENERIMAAN}, menerbitkan nomor \texttt{GRN/MMYY/XXXXX} melalui \texttt{NomorDokumen}, dan membaca nilai \texttt{konversi} pada \texttt{Satuan} setiap \texttt{Barang}. Di dalam transaksi atomik, sistem menyimpan \texttt{PenerimaanBarang} dan \texttt{PenerimaanBarangDetail}, menambah \texttt{StokBarang} lokasi \texttt{Gudang} sebesar $\text{qty} \times \text{konversi}$, menambah \texttt{qtyDiterima} pada \texttt{PurchaseOrderDetail}, serta memperbarui status \texttt{PurchaseOrder} menjadi \texttt{TerimaSebagian} atau \texttt{TerimaSemua}.
+    \item \textbf{Alur Alternatif (\textit{Alternate Courses}):}
+    (a) Jika daftar item kosong, kuantitas $\le 0$, atau referensi \texttt{PurchaseOrder} tidak ditemukan, sistem membatalkan pencatatan dan menampilkan pesan kesalahan pada \texttt{FormPenerimaanBarang}.
+\end{itemize}
+
+\paragraph{UC-06: Pencocokan dan Pencatatan Faktur Beli}
+\begin{itemize}
+    \item \textbf{Alur Normal (\textit{Basic Course}):} \textit{Admin} atau \textit{Manager} membuka \texttt{FormFakturBeli}, memilih dokumen \texttt{PenerimaanBarang} (GRN) yang telah terverifikasi beserta nominal tagihan dari \texttt{Supplier}, lalu menekan tombol simpan. Sistem mengambil seluruh \texttt{PenerimaanBarangDetail} terkait, menjumlahkan nilai penerimaan, mencocokkan total GRN terhadap nominal faktur pemasok, menerbitkan nomor \texttt{FB/MMYY/XXXXX} melalui \texttt{NomorDokumen}, lalu menyimpan \texttt{FakturBeli} dengan \texttt{statusBayar} bernilai \texttt{Belum}.
+    \item \textbf{Alur Alternatif (\textit{Alternate Courses}):}
+    (a) Jika \texttt{PenerimaanBarang} tidak ditemukan atau selisih antara nominal faktur tagihan pemasok dan total GRN melebihi Rp0,05, sistem menolak pencatatan dan menampilkan peringatan selisih nominal pada \texttt{FormFakturBeli}.
+\end{itemize}
+
+\paragraph{UC-07: Mutasi Stok Antarlokasi}
+\begin{itemize}
+    \item \textbf{Alur Normal (\textit{Basic Course}):} \textit{Petugas Gudang} membuka \texttt{FormMutasiStok}, memilih \texttt{Barang}, menetapkan arah pemindahan (\texttt{Gudang} ke \texttt{Toko} atau \texttt{Toko} ke \texttt{Gudang}), memasukkan kuantitas serta keterangan, lalu menekan tombol transfer. Sistem memverifikasi izin \texttt{MANAGE\_MUTASI}, memastikan lokasi asal berbeda dengan lokasi tujuan, menerbitkan nomor \texttt{MAB/MMYY/XXXXX} melalui \texttt{NomorDokumen}, lalu menjalankan transaksi atomik yang memverifikasi kecukupan \texttt{StokBarang} lokasi asal, mengurangi saldo lokasi asal, menambah saldo lokasi tujuan, menyimpan rekaman \texttt{MutasiAntarBarang}, dan mencatat \texttt{AuditLog}.
+    \item \textbf{Alur Alternatif (\textit{Alternate Courses}):}
+    (a) Jika lokasi asal sama dengan lokasi tujuan, kuantitas $\le 0$, atau \texttt{StokBarang} lokasi asal lebih kecil dari kuantitas transfer, sistem melakukan \textit{rollback} transaksi dan menampilkan peringatan pada \texttt{FormMutasiStok}.
+\end{itemize}
+
+% -------------------------------------------------------------------------
+\section{Milestone 1: Requirements Review}
+\label{sec:bab4_milestone1}
+
+Peninjauan Milestone 1 bersama pemilik TB. AntiMahal Bangunan memeriksa keselarasan SRS-01 hingga SRS-08 beserta delapan aturan bisnisnya (BR-01 hingga BR-08), Model Domain Awal (Gambar \ref{fig:initial_domain}), enam purwarupa layar (Gambar \ref{fig:gui_1_login} hingga Gambar \ref{fig:gui_6_mutasi}), serta \textit{Use Case Diagram} dan tujuh \textit{use case story}. Dari penelaahan tersebut disepakati tiga ketetapan operasional sebelum masuk ke tahap analisis:
+\begin{enumerate}
+    \item Kewenangan manajemen akun pengguna (\texttt{MANAGE\_USERS}), pengaturan konfigurasi toko, laporan keuangan, dan tutup buku dikunci khusus bagi peran \textit{Manager}, sedangkan \textit{Admin} menangani master data dan transaksi operasional (BR-01).
+    \item Transaksi kasir pada UC-03 hanya boleh memotong saldo lokasi \texttt{Toko} (BR-03 dan BR-04); apabila etalase kurang, kasir menerima penolakan agar pemindahan barang dari \texttt{Gudang} wajib tercatat melalui UC-07.
+    \item Pengadaan pemasok (BR-08) menerapkan validasi faktor konversi satuan beli $> 0$ pada GRN (UC-05) serta pemeriksaan kecocokan nominal faktur pemasok terhadap total GRN pada UC-06.
+\end{enumerate}
+
+% -------------------------------------------------------------------------
+\section{Tahap Analysis dan Preliminary Design}
+\label{sec:bab4_analysis_prelim}
+
+\subsection{Hasil Analisis Ketahanan (Robustness Analysis)}
+\label{sec:bab4_robustness}
+Pembedahan tujuh skenario \textit{use case} menghasilkan pemetaan objek batas (tingkat layar/dialog), objek pengendali (kata kerja logika), dan objek entitas (kelas domain) sebagaimana dirangkum pada Tabel \ref{tab:pemetaan_robustness}.
+
+\begin{table}[htbp]
+\centering
+\caption{Pemetaan Objek Analisis Ketahanan untuk UC-01 hingga UC-07}
+\label{tab:pemetaan_robustness}
+\small
+\begin{tabularx}{\textwidth}{|p{2.6cm}|p{3.0cm}|p{3.5cm}|X|}
+\hline
+\rowcolor{headergray}
+\textbf{Use Case} & \textbf{Boundary Object} & \textbf{Control Object} & \textbf{Entity Object} \\
+\hline
+UC-01: Autentikasi \& RBAC &
+\texttt{LayarLogin}, \texttt{HalamanDashboardPeran}, \texttt{HalamanForbidden403} &
+\texttt{CekBatasPercobaanLogin}, \texttt{VerifikasiKredensialDanStatus}, \texttt{TerbitkanTokenJWT}, \texttt{CatatLogAudit}, \texttt{VerifikasiPeranRute} &
+\texttt{User}, \texttt{RefreshToken}, \texttt{AuditLog} \\
+\hline
+UC-02: Master Data \& Satuan &
+\texttt{FormMasterBarang}, \texttt{FormMasterSatuan} &
+\texttt{ValidasiInputMaster}, \texttt{CekDuplikasiNamaKode}, \texttt{SimpanMasterDanStokAwal}, \texttt{CatatLogAudit} &
+\texttt{Barang}, \texttt{Kategori}, \texttt{Satuan}, \texttt{StokBarang}, \texttt{Supplier}, \texttt{AuditLog} \\
+\hline
+UC-03: Penjualan Kasir (POS) &
+\texttt{LayarPOSKasir}, \texttt{DialogKonfirmasiBayar}, \texttt{StrukFakturView} &
+\texttt{VerifikasiSesiDanPeran}, \texttt{HitungKonversiSatuan}, \texttt{ValidasiTotalDanPembayaran}, \texttt{CekKetersediaanStokToko}, \texttt{EksekusiCheckoutAtomik}, \texttt{EvaluasiBatasStokMinimum} &
+\texttt{Barang}, \texttt{Satuan}, \texttt{StokBarang}, \texttt{Customer}, \texttt{NomorDokumen}, \texttt{FakturJual}, \texttt{FakturJualDetail} \\
+\hline
+UC-04: Penerbitan PO &
+\texttt{FormPurchaseOrder} &
+\texttt{VerifikasiSesiDanPeriode}, \texttt{ValidasiItemPO}, \texttt{TerbitkanNomorPO}, \texttt{SimpanPurchaseOrder} &
+\texttt{Supplier}, \texttt{Barang}, \texttt{NomorDokumen}, \texttt{PurchaseOrder}, \texttt{PurchaseOrderDetail} \\
+\hline
+UC-05: Penerimaan Barang (GRN) &
+\texttt{FormPenerimaanBarang} &
+\texttt{VerifikasiSesiDanPeriode}, \texttt{ValidasiItemDanReferensiPO}, \texttt{HitungKonversiSatuanBeli}, \texttt{CatatGRNDanTambahStokGudang}, \texttt{PerbaruiStatusPO} &
+\texttt{Supplier}, \texttt{PurchaseOrder}, \texttt{PurchaseOrderDetail}, \texttt{Barang}, \texttt{Satuan}, \texttt{NomorDokumen}, \texttt{PenerimaanBarang}, \texttt{PenerimaanBarangDetail}, \texttt{StokBarang} \\
+\hline
+UC-06: Pencocokan Faktur Beli &
+\texttt{FormFakturBeli} &
+\texttt{VerifikasiSesiDanPeriode}, \texttt{AmbilRincianGRN}, \texttt{CocokkanTotalGRNDanFaktur}, \texttt{SimpanFakturBeli} &
+\texttt{Supplier}, \texttt{PenerimaanBarang}, \texttt{PenerimaanBarangDetail}, \texttt{NomorDokumen}, \texttt{FakturBeli} \\
+\hline
+UC-07: Mutasi Stok Antarlokasi &
+\texttt{FormMutasiStok} &
+\texttt{VerifikasiSesiDanPeriode}, \texttt{ValidasiArahDanStokSumber}, \texttt{EksekusiTransferAtomik}, \texttt{CatatLogAudit} &
+\texttt{Barang}, \texttt{StokBarang}, \texttt{NomorDokumen}, \texttt{MutasiAntarBarang}, \texttt{AuditLog} \\
+\hline
+\end{tabularx}
+\end{table}
+
+Visualisasi \textit{Robustness Diagram} untuk seluruh tujuh \textit{use case} disajikan pada Gambar \ref{fig:rob_uc01} hingga Gambar \ref{fig:rob_uc07}, dengan panah hitam solid untuk alur normal dan panah merah putus-putus untuk alur alternatif sesuai konvensi Bab II.
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.95\textwidth]{fig_4_9_rob_uc01.png}{Robustness Diagram UC-01}
+\caption{Robustness Diagram: UC-01 Autentikasi Pengguna dan Otorisasi RBAC}
+\label{fig:rob_uc01}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.95\textwidth]{fig_4_10_rob_uc02.png}{Robustness Diagram UC-02}
+\caption{Robustness Diagram: UC-02 Pengelolaan Master Data Barang dan Konversi Satuan}
+\label{fig:rob_uc02}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.95\textwidth]{fig_4_11_rob_uc03.png}{Robustness Diagram UC-03}
+\caption{Robustness Diagram: UC-03 Transaksi Penjualan Kasir (POS)}
+\label{fig:rob_uc03}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.95\textwidth]{fig_4_12_rob_uc04.png}{Robustness Diagram UC-04}
+\caption{Robustness Diagram: UC-04 Penerbitan Pesanan Pembelian (PO)}
+\label{fig:rob_uc04}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.95\textwidth]{fig_4_13_rob_uc05.png}{Robustness Diagram UC-05}
+\caption{Robustness Diagram: UC-05 Penerimaan Barang Pemasok (GRN)}
+\label{fig:rob_uc05}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.95\textwidth]{fig_4_14_rob_uc06.png}{Robustness Diagram UC-06}
+\caption{Robustness Diagram: UC-06 Pencocokan dan Pencatatan Faktur Beli}
+\label{fig:rob_uc06}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.95\textwidth]{fig_4_15_rob_uc07.png}{Robustness Diagram UC-07}
+\caption{Robustness Diagram: UC-07 Mutasi Stok Antarlokasi Gudang dan Toko}
+\label{fig:rob_uc07}
+\end{figure}
+
+\subsection{Hasil Pemutakhiran Model Domain (Updated Domain Model)}
+\label{sec:bab4_domain_update}
+Berangkat dari delapan konsep awal pada Gambar \ref{fig:initial_domain}, pembedahan tujuh diagram ketahanan menyingkap delapan entitas domain baru beserta atribut intinya tanpa metode:
+\begin{enumerate}
+    \item \textbf{\texttt{StokBarang}:} Memisahkan saldo fisik tiap \texttt{Barang} berdasarkan enumerasi \texttt{lokasi} (\texttt{Toko} dan \texttt{Gudang}) dengan kunci unik gabungan \texttt{(barangId, lokasi)} untuk menegakkan BR-03.
+    \item \textbf{\texttt{FakturJualDetail}, \texttt{PurchaseOrderDetail}, dan \texttt{PenerimaanBarangDetail}:} Memecah hubungan banyak-ke-banyak antara dokumen transaksi dan \texttt{Barang}. Khusus \texttt{FakturJualDetail} merekam \texttt{harga}, \texttt{qty}, \texttt{satuanId}, \texttt{total}, dan catatan konversi pada \texttt{keterangan} agar riwayat nota tidak berubah ketika harga master diubah (BR-06).
+    \item \textbf{\texttt{FakturBeli}:} Menampung dokumen tagihan pemasok yang terhubung ke \texttt{PenerimaanBarang} (\texttt{grnId}) untuk pencocokan nominal dan pelacakan \texttt{statusBayar} (BR-08).
+    \item \textbf{\texttt{MutasiAntarBarang}:} Mencatat perpindahan stok antara \texttt{Gudang} dan \texttt{Toko} beserta kuantitas keluar, kuantitas masuk, dan petugas pelaksana (UC-07).
+    \item \textbf{\texttt{NomorDokumen} dan \texttt{Customer}:} \texttt{NomorDokumen} menyimpan pencacah atomik per pasangan \texttt{(tipe, bulan)} untuk menjamin format \texttt{KODE/MMYY/XXXXX} (BR-07), sedangkan \texttt{Customer} menyediakan akun pelanggan bawaan (\texttt{UMUM}) bagi pembeli langsung di meja kasir.
+\end{enumerate}
+
+Model Domain Terbarukan hasil pemutakhiran disajikan pada Gambar \ref{fig:updated_domain}.
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.98\textwidth]{fig_4_16_updated_domain.png}{Updated Domain Model TB. AntiMahal Bangunan}
+\caption{Model Domain Terbarukan (\textit{Updated Domain Model}) TB. AntiMahal Bangunan}
+\label{fig:updated_domain}
+\end{figure}
+
+% -------------------------------------------------------------------------
+\section{Milestone 2: Preliminary Design Review (PDR)}
+\label{sec:bab4_milestone2}
+
+Peninjauan desain awal (PDR) memeriksa keterlacakan antara SRS-01 hingga SRS-08, objek batas, objek pengendali, dan entitas pada Model Domain Terbarukan (Tabel \ref{tab:pdr_evaluasi}). Selama pemeriksaan sintaksis PDR ditemukan dua ketidaksesuaian awal terhadap aturan diagram ketahanan pada Bab II yang langsung dikoreksi sebelum berlanjut ke perancangan rinci:
+\begin{enumerate}
+    \item Objek batas pada SRS-04 yang semula dimodelkan pada level komponen kontrol UI (\textit{dropdown} satuan) dinaikkan ke tingkat layar penuh \texttt{LayarPOSKasir} agar objek batas konsisten berada pada level layar.
+    \item Penamaan pengendali autentikasi yang semula merujuk kelas infrastruktur (\textit{middleware}) diubah menjadi fungsi logika domain \texttt{VerifikasiSesiDanPeran}, sehingga pemisahan antara analisis perilaku dan implementasi tetap terjaga.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Matriks Keterlacakan dan Evaluasi Preliminary Design Review (PDR)}
+\label{tab:pdr_evaluasi}
+\small
+\begin{tabularx}{\textwidth}{|c|p{2.0cm}|p{2.7cm}|p{3.0cm}|X|c|}
+\hline
+\rowcolor{headergray}
+\textbf{No} & \textbf{SRS \& UC} & \textbf{Boundary Object} & \textbf{Control Object} & \textbf{Entity Object} & \textbf{Hasil} \\
+\hline
+1 & SRS-01 (UC-02) & \texttt{FormMasterBarang}, \texttt{FormMasterSatuan} & \texttt{ValidasiInputMaster}, \texttt{SimpanMasterDanStokAwal} & \texttt{Barang}, \texttt{Kategori}, \texttt{Satuan}, \texttt{StokBarang} & Lulus \\
+\hline
+2 & SRS-02 (UC-01) & \texttt{LayarLogin}, \texttt{HalamanForbidden403} & \texttt{VerifikasiKredensialDanStatus}, \texttt{VerifikasiPeranRute} & \texttt{User}, \texttt{RefreshToken}, \texttt{AuditLog} & Lulus \\
+\hline
+3 & SRS-03 (UC-03) & \texttt{LayarPOSKasir}, \texttt{StrukFakturView} & \texttt{VerifikasiSesiDanPeran}, \texttt{ValidasiTotalDanPembayaran} & \texttt{FakturJual}, \texttt{Customer}, \texttt{NomorDokumen} & Lulus \\
+\hline
+4 & SRS-04 (UC-03) & \texttt{LayarPOSKasir} & \texttt{HitungKonversiSatuan} & \texttt{Satuan}, \texttt{Barang} & Lulus \\
+\hline
+5 & SRS-05 (UC-03) & \texttt{LayarPOSKasir} & \texttt{CekKetersediaanStokToko}, \texttt{EvaluasiBatasStokMinimum} & \texttt{StokBarang}, \texttt{Barang} & Lulus \\
+\hline
+6 & SRS-06 (UC-03) & \texttt{DialogKonfirmasiBayar} & \texttt{EksekusiCheckoutAtomik} & \texttt{FakturJual}, \texttt{FakturJualDetail}, \texttt{StokBarang} & Lulus \\
+\hline
+7 & SRS-07 (UC-04, 05, 06) & \texttt{FormPurchaseOrder}, \texttt{FormPenerimaanBarang}, \texttt{FormFakturBeli} & \texttt{SimpanPurchaseOrder}, \texttt{CatatGRNDanTambahStokGudang}, \texttt{CocokkanTotalGRNDanFaktur} & \texttt{PurchaseOrder}, \texttt{PenerimaanBarang}, \texttt{FakturBeli}, \texttt{StokBarang} & Lulus \\
+\hline
+8 & SRS-08 (UC-07) & \texttt{FormMutasiStok} & \texttt{ValidasiArahDanStokSumber}, \texttt{EksekusiTransferAtomik} & \texttt{StokBarang}, \texttt{MutasiAntarBarang}, \texttt{NomorDokumen} & Lulus \\
+\hline
+\end{tabularx}
+\end{table}
+
+% -------------------------------------------------------------------------
+\section{Tahap Detailed Design}
+\label{sec:bab4_detailed_design}
+
+\subsection{Hasil Perancangan Sequence Diagram}
+\label{sec:bab4_sequence}
+Setiap \textit{use case} dimodelkan dalam \textbf{satu} \textit{Sequence Diagram} terpadu yang memuat alur normal dan seluruh alur alternatifnya menggunakan fragmen \texttt{alt}. Objek batas dan entitas menjadi garis hidup (\textit{lifeline}), sedangkan objek pengendali dialokasikan menjadi metode teruji pada modul pengendali domain (\texttt{lib/domain-controllers.ts}) dan rute API peladen.
+
+Pada UC-03 (Gambar \ref{fig:seq_uc03}), eksekusi berjalan dari \texttt{validateCheckoutTotals()} dan \texttt{validateCashPayment()}, penerbitan nomor melalui \texttt{generateNomor("FJ", now)}, pembacaan dan validasi stok \texttt{Toko} melalui \texttt{validateStoreStockAvailability()} di dalam blok \texttt{prisma.\$transaction}, penulisan \texttt{FakturJual} serta \texttt{FakturJualDetail}, pemotongan \texttt{StokBarang}, hingga evaluasi batas minimum via \texttt{evaluateMinStockAlert()}. Apabila stok \texttt{Toko} kurang, cabang \texttt{alt} melempar galat yang langsung memicu \textit{rollback} transaksi basis data dan mengembalikan HTTP 400 ke \texttt{DialogKonfirmasiBayar}. Ketujuh diagram sekuensial terpadu disajikan pada Gambar \ref{fig:seq_uc01} hingga Gambar \ref{fig:seq_uc07}.
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.95\textwidth]{fig_4_17_seq_uc01.png}{Sequence Diagram UC-01}
+\caption{Sequence Diagram: UC-01 Autentikasi Pengguna dan Otorisasi RBAC}
+\label{fig:seq_uc01}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.95\textwidth]{fig_4_18_seq_uc02.png}{Sequence Diagram UC-02}
+\caption{Sequence Diagram: UC-02 Pengelolaan Master Data Barang dan Konversi Satuan}
+\label{fig:seq_uc02}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.98\textwidth]{fig_4_19_seq_uc03.png}{Sequence Diagram UC-03 Terpadu}
+\caption{Sequence Diagram: UC-03 Transaksi Penjualan Kasir POS (Alur Normal dan Alternatif Terpadu)}
+\label{fig:seq_uc03}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.95\textwidth]{fig_4_20_seq_uc04.png}{Sequence Diagram UC-04}
+\caption{Sequence Diagram: UC-04 Penerbitan Pesanan Pembelian (PO)}
+\label{fig:seq_uc04}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.98\textwidth]{fig_4_21_seq_uc05.png}{Sequence Diagram UC-05}
+\caption{Sequence Diagram: UC-05 Penerimaan Barang Pemasok (GRN)}
+\label{fig:seq_uc05}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.95\textwidth]{fig_4_22_seq_uc06.png}{Sequence Diagram UC-06}
+\caption{Sequence Diagram: UC-06 Pencocokan dan Pencatatan Faktur Beli}
+\label{fig:seq_uc06}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.95\textwidth]{fig_4_23_seq_uc07.png}{Sequence Diagram UC-07}
+\caption{Sequence Diagram: UC-07 Mutasi Stok Antarlokasi Gudang dan Toko}
+\label{fig:seq_uc07}
+\end{figure}
+
+\subsection{Hasil Perancangan Class Diagram dan Skema Basis Data}
+\label{sec:bab4_class_diagram}
+Seluruh atribut dari Model Domain Terbarukan dan metode hasil alokasi tanggung jawab dari tujuh diagram sekuensial dihimpun ke dalam \textit{Class Diagram} terperinci (Gambar \ref{fig:class_diagram}). Struktur kelas tersebut dipetakan langsung ke berkas skema \texttt{prisma/schema.prisma} pada PostgreSQL dengan ketetapan integritas relasional berikut:
+\begin{enumerate}
+    \item Tipe numerik presisi tetap \texttt{Decimal(15,2)} dipakai untuk seluruh kolom nilai uang (\texttt{hargaBeli}, \texttt{het}, \texttt{subtotal}, \texttt{total}), \texttt{Decimal(10,4)} untuk rasio \texttt{konversi} pada tabel \texttt{satuan}, dan \texttt{Decimal(10,2)} untuk saldo \texttt{stok} serta kuantitas transaksi agar bebas dari galat pembulatan \textit{floating-point}.
+    \item Batasan unik komposit \texttt{@@unique([barangId, lokasi])} pada tabel \texttt{stok\_barang} menjamin setiap barang maksimal memiliki satu baris saldo \texttt{Toko} dan satu baris saldo \texttt{Gudang}.
+    \item Batasan unik komposit \texttt{@@unique([tipe, bulan])} pada tabel \texttt{nomor\_dokumen} menjamin pencacah nomor faktur tidak pernah ganda pada bulan yang sama.
+    \item Penghapusan berantai (\texttt{onDelete: Cascade}) diterapkan pada tabel rincian (\texttt{faktur\_jual\_detail}, \texttt{purchase\_order\_detail}, \texttt{penerimaan\_barang\_detail}) terhadap dokumen induknya.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.98\textwidth]{fig_4_24_class_diagram.png}{Class Diagram Terperinci TB. AntiMahal Bangunan}
+\caption{Class Diagram Terperinci Sistem Informasi TB. AntiMahal Bangunan}
+\label{fig:class_diagram}
+\end{figure}
+
+% -------------------------------------------------------------------------
+\section{Milestone 3: Critical Design Review (CDR)}
+\label{sec:bab4_milestone3}
+
+Penelaahan desain kritis (CDR) dilakukan di tingkat teknis terhadap tujuh \textit{Sequence Diagram}, \textit{Class Diagram}, dan definisi skema Prisma sebelum penulisan kode sumber. Pemeriksaan kontinuitas pesan dan konkurensi menghasilkan dua perbaikan desain teknis:
+\begin{enumerate}
+    \item Pembacaan dan pemeriksaan saldo \texttt{StokBarang} lokasi \texttt{Toko} pada UC-03 dan lokasi sumber pada UC-07 dipindahkan masuk ke dalam blok \texttt{prisma.\$transaction} guna mencegah kondisi balapan (\textit{race condition}) apabila dua permintaan berjalan bersamaan.
+    \item Karena tabel \texttt{faktur\_jual\_detail} menyimpan kolom \texttt{harga}, \texttt{qty}, \texttt{satuanId}, \texttt{total}, dan \texttt{keterangan}, metadata faktor konversi transaksi direkam pada kolom \texttt{keterangan} (\texttt{satuan=<nama>;konversi=<nilai>}) sehingga snapshot historis BR-06 terpenuhi tanpa menambah kolom migrasi baru yang memutus kompatibilitas basis data.
+\end{enumerate}
+
+% -------------------------------------------------------------------------
+\section{Tahap Implementation dan Testing}
+\label{sec:bab4_impl_testing}
+
+\subsection{Lingkungan Implementasi}
+\label{sec:bab4_lingkungan_impl}
+Sistem dibangun sesuai daftar paket pada \texttt{package.json} proyek dengan spesifikasi berikut:
+\begin{enumerate}
+    \item \textbf{Bahasa dan Runtime:} TypeScript 5 pada Node.js v20.20.0 LTS.
+    \item \textbf{Kerangka Kerja Web:} Next.js 16.0.10 (App Router dengan konvensi berkas \texttt{proxy.ts}) dan React 19.2.1.
+    \item \textbf{Basis Data dan ORM:} PostgreSQL yang diakses melalui Prisma ORM 7.1.0 (\texttt{@prisma/client} dan \texttt{@prisma/adapter-pg}).
+    \item \textbf{Autentikasi dan Antarmuka:} JSON Web Token (\texttt{jsonwebtoken} 9.0.3), \texttt{bcryptjs} 2.4.3, Tailwind CSS 4.1.18, Radix UI, dan Zustand 5.0.9.
+\end{enumerate}
+
+\subsection{Implementasi Source Code}
+\label{sec:bab4_source_code}
+Logika pengendali aturan bisnis dipisahkan ke dalam modul murni \texttt{lib/domain-controllers.ts} agar dapat dipanggil ulang oleh rute API sekaligus diuji langsung pada tahap pengujian unit. Potongan implementasi transaksi atomik penjualan kasir pada \texttt{app/api/pos/checkout/route.ts} disajikan pada Source Code \ref{lst:pos_checkout}, sedangkan implementasi mutasi stok antarlokasi pada \texttt{app/api/gudang/mutasi/route.ts} disajikan pada Source Code \ref{lst:mutasi_stok}.
+
+\begin{lstlisting}[language=Java, caption={Implementasi Transaksi Atomik Checkout Kasir (\texttt{app/api/pos/checkout/route.ts})}, label={lst:pos_checkout}]
+const result = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+  const productsInTx = await tx.barang.findMany({
+    where: { id: { in: productIds }, status: true },
+    include: { stokBarang: { select: { lokasi: true, stok: true } } },
+  });
+  if (productsInTx.length !== productIds.length) {
+    throw new Error("Beberapa produk tidak ditemukan saat checkout");
+  }
+
+  const stockMap = new Map<number, StockSnapshot>(
+    productsInTx.map((p) => [
+      p.id,
+      {
+        barangId: p.id,
+        nama: p.nama,
+        tokoStock: toNumber(p.stokBarang.find((s) => s.lokasi === "Toko")?.stok ?? 0),
+        gudangStock: toNumber(p.stokBarang.find((s) => s.lokasi === "Gudang")?.stok ?? 0),
+        minStok: toNumber(p.minStok),
+      },
+    ])
+  );
+
+  // BR-03 & BR-04: Validasi ketat stok etalase lokasi Toko
+  const deductions = validateStoreStockAvailability(sanitizedItems, stockMap);
+
+  const faktur = await tx.fakturJual.create({
+    data: {
+      nomor, tanggal: now, customerId: customer.id,
+      subtotal: calculatedSubtotal, diskon: parsedDiscount, total: finalTotal,
+      titipan: paymentType === "Tunai" ? parsedCash : finalTotal,
+      tipeBayar: paymentType, kasBankId: kasBank?.id, statusBayar: "Lunas",
+      userId: user.id,
+    },
+  });
+
+  const deductionMap = new Map(deductions.map((d) => [d.barangId, d]));
+  for (const product of productsInTx) {
+    const item = itemsById.get(product.id);
+    const deduction = deductionMap.get(product.id);
+    if (!item || !deduction) continue;
+
+    await tx.fakturJualDetail.create({
+      data: {
+        fjId: faktur.id, barangId: product.id, satuanId: product.satuanId,
+        qty: item.quantity, harga: item.priceAtTime, diskonPersen: 0,
+        total: roundMoney(item.quantity * item.priceAtTime),
+        keterangan: `satuan=${item.unitName || "-"};konversi=${item.conversionFactor}`,
+      },
+    });
+
+    await tx.stokBarang.update({
+      where: { barangId_lokasi: { barangId: product.id, lokasi: "Toko" } },
+      data: { stok: { decrement: deduction.requiredBaseQty } },
+    });
+  }
+  return faktur;
+});
+\end{lstlisting}
+
+\begin{lstlisting}[language=Java, caption={Implementasi Transaksi Atomik Mutasi Stok Antarlokasi (\texttt{app/api/gudang/mutasi/route.ts})}, label={lst:mutasi_stok}]
+const created = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+  const barang = await tx.barang.findUnique({
+    where: { id: barangId },
+    include: {
+      satuan: { select: { konversi: true } },
+      stokBarang: { select: { lokasi: true, stok: true } },
+    },
+  });
+  if (!barang || !barang.status) {
+    throw new Error("Barang tidak ditemukan atau tidak aktif");
+  }
+
+  const sourceStock = toNumber(
+    barang.stokBarang.find((s) => s.lokasi === lokasiAsal)?.stok ?? 0
+  );
+  const { qtyDasar } = validateStockTransfer({
+    lokasiAsal, lokasiTujuan, qty, conversionFactor: 1,
+    availableSourceStock: sourceStock, barangNama: barang.nama,
+  });
+
+  await tx.stokBarang.update({
+    where: { barangId_lokasi: { barangId: barang.id, lokasi: lokasiAsal } },
+    data: { stok: { decrement: qtyDasar } },
+  });
+  await tx.stokBarang.upsert({
+    where: { barangId_lokasi: { barangId: barang.id, lokasi: lokasiTujuan } },
+    update: { stok: { increment: qtyDasar } },
+    create: { barangId: barang.id, lokasi: lokasiTujuan, stok: qtyDasar },
+  });
+
+  return tx.mutasiAntarBarang.create({
+    data: {
+      nomor, tanggal: now, brgAsalId: barang.id, brgTujuanId: barang.id,
+      qtyKeluar: qtyDasar, qtyMasuk: qtyDasar,
+      gudang: `${lokasiAsal}->${lokasiTujuan}`, keterangan, userId: user.id,
+    },
+  });
+});
+\end{lstlisting}
+
+\subsection{Implementasi Antarmuka Pengguna}
+\label{sec:bab4_antarmuka}
+Antarmuka kasir (\texttt{/cashier}) menampilkan katalog barang beserta saldo aktual lokasi \texttt{Toko}, lencana peringatan batas stok minimum, panel keranjang belanja, dan tombol pembayaran faktur (Gambar \ref{fig:ui_pos_kasir}). Untuk kebutuhan gudang dan pengadaan, halaman penerimaan barang (\texttt{/admin/pembelian/grn}) memuat rincian pesanan dari referensi PO secara otomatis dan memperbarui saldo \texttt{Gudang}, sementara halaman mutasi stok antarlokasi (\texttt{/admin/gudang/mutasi}) memfasilitasi transfer antara \texttt{Gudang} dan \texttt{Toko} beserta tabel riwayat bernomor \texttt{MAB/MMYY/XXXXX} (Gambar \ref{fig:ui_mutasi_grn}).
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.95\textwidth]{fig_4_25_ui_pos_kasir.png}{Implementasi Antarmuka Kasir Penjualan POS}
+\caption{Tampilan Implementasi Antarmuka Kasir Penjualan POS (\texttt{/cashier})}
+\label{fig:ui_pos_kasir}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.95\textwidth]{fig_4_26_ui_mutasi_grn.png}{Implementasi Antarmuka GRN dan Mutasi Stok Antarlokasi}
+\caption{Tampilan Implementasi Antarmuka Penerimaan Barang (\texttt{/admin/pembelian/grn}) dan Mutasi Stok Antarlokasi (\texttt{/admin/gudang/mutasi})}
+\label{fig:ui_mutasi_grn}
+\end{figure}
+
+\subsection{Code Review dan Pemutakhiran Model}
+\label{sec:bab4_code_review}
+Sesuai tahapan \textit{Code Review \& Model Update} pada Bab II, kode sumber diaudit silang terhadap \textit{Sequence Diagram}, \textit{Class Diagram}, dan klausul BR-01 hingga BR-08. Peninjauan kode mencatat empat perbaikan utama yang terdokumentasi pada catatan audit proyek (\texttt{BUG\_REPORT.md} dan \texttt{AUDIT\_CLOSURE\_MATRIX.md}):
+\begin{enumerate}
+    \item \textbf{Penegakan Otorisasi Sisi Peladen dan Migrasi \texttt{proxy.ts}:} Ditambahkan penjaga rute sisi peladen pada \texttt{app/admin/layout.tsx} (menolak \textit{Kasir}), \texttt{app/cashier/layout.tsx} (menolak \textit{Petugas Gudang}), \texttt{app/admin/users/layout.tsx} (khusus \textit{Manager}), halaman \texttt{app/forbidden.tsx} (403), perlindungan \textit{rate-limit} login, validasi origin \textit{Cross-Site Request Forgery} (CSRF), serta migrasi \texttt{middleware.ts} menjadi \texttt{proxy.ts} sesuai Next.js 16.
+    \item \textbf{Penyelarasan Isolasi Stok \texttt{Toko} pada Checkout POS:} Versi awal \texttt{app/api/pos/checkout/route.ts} mengambil selisih stok dari \texttt{Gudang} (\textit{overflow}) saat stok \texttt{Toko} kurang. Peninjauan kode menemukan bahwa perilaku ini melanggar BR-03 dan BR-04, sehingga kode diperbaiki agar menolak transaksi saat stok \texttt{Toko} kurang dan mengarahkan petugas menggunakan modul mutasi stok.
+    \item \textbf{Implementasi Modul Mutasi Stok Antarlokasi (UC-07):} Rute \texttt{/admin/gudang/mutasi} sebelumnya masih berupa halaman rintisan (\textit{stub}) tanpa titik akhir API. Pada tahap ini dibangun \texttt{app/api/gudang/mutasi/route.ts} dan \texttt{app/admin/gudang/mutasi/page.tsx} yang terhubung langsung ke tabel \texttt{mutasi\_antar\_barang} dan \texttt{stok\_barang}.
+    \item \textbf{Konversi Satuan Beli GRN dan Pencocokan Faktur Beli:} \texttt{app/api/pembelian/grn/route.ts} diperbarui agar mengalikan kuantitas terima dengan \texttt{satuan.konversi} sebelum menambah saldo \texttt{Gudang}, sementara \texttt{app/api/pembelian/faktur-beli/route.ts} dilengkapi fungsi \texttt{validateFakturBeliMatch()} untuk menolak selisih tagihan terhadap GRN (BR-08).
+\end{enumerate}
+
+\subsection{Hasil Pengujian Unit (Design-Driven Unit Testing)}
+\label{sec:bab4_unit_testing}
+Pengujian unit otomatis diturunkan langsung dari objek pengendali pada ketujuh \textit{Robustness Diagram} dan dieksekusi menggunakan \texttt{node:test} melalui perintah \texttt{npm run test:unit} (\texttt{tsx --test tests/unit/*.test.ts}). Ringkasan hasil eksekusi pada seluruh 16 skenario uji unit disajikan pada Tabel \ref{tab:hasil_unit_test}.
+
+\begin{table}[htbp]
+\centering
+\caption{Hasil Pengujian Unit Otomatis Pengendali Domain (Design-Driven Testing)}
+\label{tab:hasil_unit_test}
+\small
+\begin{tabularx}{\textwidth}{|c|p{2.3cm}|p{3.4cm}|X|c|}
+\hline
+\rowcolor{headergray}
+\textbf{No} & \textbf{Cakupan UC \& BR} & \textbf{Berkas Pengujian Unit} & \textbf{Pengendali yang Diuji} & \textbf{Hasil} \\
+\hline
+1 & UC-01 (BR-01) & \texttt{rbac-permissions.test.ts} & \texttt{hasPermission}, \texttt{hasAnyPermission}, \texttt{hasAllPermissions}, \texttt{getNavItemsForRole} untuk 4 peran & 5/5 Lulus \\
+\hline
+2 & UC-02, UC-03 (BR-02, 03, 04, 07) & \texttt{pos-checkout-controllers.test.ts} & \texttt{calculateBaseQuantity}, \texttt{validateCheckoutTotals}, \texttt{validateStoreStockAvailability}, \texttt{validateCashPayment}, \texttt{evaluateMinStockAlert}, \texttt{formatDocumentNumber} & 7/7 Lulus \\
+\hline
+3 & UC-04, 05, 06, 07 (BR-02, 03, 08) & \texttt{procurement-and-mutation-controllers.test.ts} & \texttt{calculateGrnWarehouseIncrement}, \texttt{resolvePurchaseOrderStatus}, \texttt{validateFakturBeliMatch}, \texttt{validateStockTransfer} & 4/4 Lulus \\
+\hline
+\multicolumn{4}{|r|}{\textbf{Total Pengujian Unit Pengendali (Durasi Eksekusi: 138 ms; \texttt{tsc --noEmit}: 0 Galat)}} & \textbf{16/16 Lulus} \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Hasil Pengujian Black-Box dan Evaluasi Pemenuhan Aturan Bisnis}
+\label{sec:bab4_evaluasi_pengujian}
+Pengujian fungsional \textit{black-box} dilaksanakan pada lingkungan terkontrol menggunakan peramban Google Chrome, peladen Next.js 16.0.10, dan basis data PostgreSQL dengan Prisma ORM 7.1.0. Penyusunan skenario uji menerapkan teknik \textit{Equivalence Partitioning} (EP) dan \textit{Boundary Value Analysis} (BVA) terhadap delapan skenario fungsional inti (Tabel \ref{tab:hasil_uji_blackbox}).
+
+\begin{table}[htbp]
+\centering
+\caption{Ringkasan Hasil Pengujian Black-Box Sistem TB. AntiMahal Bangunan}
+\label{tab:hasil_uji_blackbox}
+\small
+\begin{tabularx}{\textwidth}{|c|p{2.5cm}|X|X|c|}
+\hline
+\rowcolor{headergray}
+\textbf{No} & \textbf{Kasus Uji} & \textbf{Data Masukan Uji} & \textbf{Hasil yang Diharapkan} & \textbf{Status} \\
+\hline
+1 & TC-AUTH-01 & Akses URL admin (\texttt{/admin/*}) menggunakan akun peran \textit{Kasir}. & Sistem memblokir akses dan menampilkan halaman penolakan 403 (\texttt{HalamanForbidden403}). & Lulus \\
+\hline
+2 & TC-POS-01 & Penjualan 2 sak Semen Gresik saat stok \texttt{Toko} tersedia 50 sak. & Transaksi berhasil, faktur terbit, dan stok \texttt{Toko} berkurang menjadi 48 sak. & Lulus \\
+\hline
+3 & TC-POS-02 (BVA) & Penjualan 5 kaleng cat saat stok \texttt{Toko} 4 kaleng dan stok \texttt{Gudang} 100 kaleng. & Sistem membatalkan transaksi, menjaga stok tetap, dan menampilkan pesan saran mutasi stok. & Lulus \\
+\hline
+4 & TC-POS-03 & Penjualan 2 dus paku (konversi 1 dus = 100 ons satuan dasar). & Saldo dasar paku pada lokasi \texttt{Toko} berkurang tepat 200 ons dalam satu transaksi atomik. & Lulus \\
+\hline
+5 & TC-GUDANG-01 & Pencatatan GRN 5 dus paku (konversi 100 ons) berdasarkan referensi PO. & Saldo \texttt{Gudang} bertambah 500 ons dan status PO berubah sesuai kuantitas diterima. & Lulus \\
+\hline
+6 & TC-FAKTUR-01 & Input faktur beli Rp6.500.000 atas GRN senilai Rp6.200.000. & Sistem menolak pencatatan dengan pesan selisih nominal terhadap total GRN. & Lulus \\
+\hline
+7 & TC-MUTASI-01 & Pemindahan 15 sak semen dari \texttt{Gudang} ke \texttt{Toko} pada \texttt{/admin/gudang/mutasi}. & Saldo \texttt{Gudang} berkurang 15 sak, saldo \texttt{Toko} bertambah 15 sak, dan nomor \texttt{MAB} terbit. & Lulus \\
+\hline
+8 & TC-DOC-01 & Penyelesaian transaksi penjualan pertama dan kedua pada Oktober 2026. & Nomor dokumen terbit berurutan: \texttt{FJ/1026/00001} dan \texttt{FJ/1026/00002}. & Lulus \\
+\hline
+\end{tabularx}
+\end{table}
+
+Untuk menjawab Rumusan Masalah 3 (RQ3), seluruh 18 kasus uji \textit{black-box} dipetakan terhadap delapan klausul aturan bisnis (BR-01 hingga BR-08) sebagaimana dirangkum pada Tabel \ref{tab:matriks_pemenuhan_aturan_bisnis}, sedangkan rincian lengkap setiap skenario uji tercantum pada Lampiran 3 (Tabel \ref{tab:lampiran_blackbox_full}).
+
+\begin{table}[htbp]
+\centering
+\caption{Matriks Evaluasi Pemenuhan Aturan Bisnis Sistem TB. AntiMahal Bangunan}
+\label{tab:matriks_pemenuhan_aturan_bisnis}
+\small
+\begin{tabularx}{\textwidth}{|c|p{2.3cm}|X|c|c|c|}
+\hline
+\rowcolor{headergray}
+\textbf{No} & \textbf{Kode Aturan} & \textbf{Cakupan Verifikasi Aturan Bisnis} & \textbf{Uji} & \textbf{Lulus} & \textbf{Capaian} \\
+\hline
+1 & BR-01 (RBAC) & Pembatasan rute halaman dan API bagi 4 peran pengguna. & 3 & 3 & 100\% \\
+\hline
+2 & BR-02 (Satuan) & Konversi otomatis satuan transaksi ke satuan dasar ($K > 0$). & 3 & 3 & 100\% \\
+\hline
+3 & BR-03 (Lokasi) & Pemisahan saldo \texttt{Toko} dan \texttt{Gudang} serta transfer via mutasi stok. & 2 & 2 & 100\% \\
+\hline
+4 & BR-04 (Validasi) & Penolakan checkout saat keranjang kosong, tunai kurang, atau stok \texttt{Toko} kurang. & 2 & 2 & 100\% \\
+\hline
+5 & BR-05 (Atomik) & Konsistensi pencatatan faktur dan pemotongan stok melalui \texttt{prisma.\$transaction}. & 2 & 2 & 100\% \\
+\hline
+6 & BR-06 (Snapshot) & Perekaman snapshot harga, satuan, dan catatan konversi pada \texttt{FakturJualDetail}. & 2 & 2 & 100\% \\
+\hline
+7 & BR-07 (Dokumen) & Penomoran dokumen bulanan berurutan (\texttt{KODE/MMYY/XXXXX}). & 2 & 2 & 100\% \\
+\hline
+8 & BR-08 (Faktur) & Pertambahan stok \texttt{Gudang} terkonversi pada GRN dan pencocokan nominal faktur beli. & 2 & 2 & 100\% \\
+\hline
+\multicolumn{3}{|r|}{\textbf{Total Evaluasi Pengujian Aturan Bisnis}} & \textbf{18} & \textbf{18} & \textbf{100\%} \\
+\hline
+\end{tabularx}
+\end{table}
+
+Berdasarkan Tabel \ref{tab:matriks_pemenuhan_aturan_bisnis}, persentase pemenuhan aturan bisnis dihitung menggunakan Persamaan \ref{eq:persentase_pemenuhan}:
+\begin{equation}
+P_{\text{pemenuhan}} = \frac{N_{\text{lulus}}}{N_{\text{total}}} \times 100\% = \frac{18}{18} \times 100\% = 100\%
+\end{equation}
+
+Hasil 16/16 pengujian unit pengendali dan 18/18 (100\%) pengujian \textit{black-box} menunjukkan bahwa implementasi sistem memenuhi seluruh aturan bisnis BR-01 hingga BR-08 yang disepakati pemilik TB. AntiMahal Bangunan.

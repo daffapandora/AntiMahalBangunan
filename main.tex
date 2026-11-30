@@ -1,0 +1,1867 @@
+\documentclass[12pt,a4paper]{report}
+
+% =========================================================================
+% PENGATURAN PAKET & FORMAT DOKUMEN SESUAI PANDUAN SKRIPSI INFORMATIKA UNDIP
+% =========================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[indonesian]{babel}
+\usepackage{geometry}
+\geometry{
+    a4paper,
+    top=3cm,
+    left=4cm,
+    bottom=3cm,
+    right=3cm
+}
+\usepackage{setspace}
+\onehalfspacing % Spasi 1.5 sesuai panduan template skripsi
+
+\usepackage{mathptmx} % Font Times New Roman setara
+\usepackage{graphicx}
+\usepackage[fleqn]{amsmath}
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{xltabular}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\definecolor{headergray}{gray}{0.85} % Shading abu-abu formal
+\usepackage{listings}
+\usepackage{courier}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage[labelsep=period]{caption}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,arrows.meta,positioning,fit,backgrounds}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=black
+}
+
+% Helper makro untuk menampilkan gambar jika berkas ada, atau kotak placeholder rapi jika belum diunggah
+\newcommand{\insertdiagram}[3][0.85\textwidth]{%
+  \IfFileExists{#2}{%
+    \includegraphics[width=#1]{#2}%
+  }{%
+    \IfFileExists{images/#2}{%
+      \includegraphics[width=#1]{images/#2}%
+    }{%
+      \fbox{\parbox[c][5.5cm][c]{#1}{\centering \textbf{#3}\\[0.3cm] \small \textit{(Silakan unggah berkas gambar diagram ke Overleaf)}}}%
+    }%
+  }%
+}
+
+% =========================================================================
+% STANDAR PENOMORAN (NUMBERING) SESUAI PANDUAN SKRIPSI
+% =========================================================================
+% Kedalaman penomoran dan TOC hingga level 4 (Sub Sub Sub Bab: 3.1.1.1)
+\setcounter{secnumdepth}{4}
+\setcounter{tocdepth}{4}
+
+% Bab menggunakan angka Romawi (BAB I, BAB II, BAB III)
+\renewcommand{\thechapter}{\Roman{chapter}}
+
+% Sub-bab, Gambar, Tabel, Persamaan tetap menggunakan angka Arab
+\renewcommand{\thesection}{\arabic{chapter}.\arabic{section}}
+\renewcommand{\thesubsection}{\arabic{chapter}.\arabic{section}.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\arabic{chapter}.\arabic{section}.\arabic{subsection}.\arabic{subsubsection}}
+\renewcommand{\thetable}{\arabic{chapter}.\arabic{table}}
+\renewcommand{\thefigure}{\arabic{chapter}.\arabic{figure}}
+\renewcommand{\theequation}{\arabic{chapter}.\arabic{equation}}
+
+% Format Judul Bab & Sub-bab
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\centering}{\MakeUppercase{\chaptertitlename\ \thechapter}}{0.5em}{\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{-20pt}{24pt}
+
+\titleformat{\section}
+  {\normalfont\bfseries}{\thesection}{1em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+
+\titleformat{\subsection}
+  {\normalfont\bfseries}{\thesubsection}{1em}{}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+\titleformat{\subsubsection}
+  {\normalfont\bfseries}{\thesubsubsection}{1em}{}
+\titlespacing*{\subsubsection}{0pt}{8pt}{4pt}
+
+% Format Daftar Isi (TOC)
+\renewcommand{\cftchapfont}{\bfseries}
+\renewcommand{\cftchappagefont}{\bfseries}
+\renewcommand{\cftchappresnum}{BAB }
+\renewcommand{\cftchapaftersnum}{}
+\settowidth{\cftchapnumwidth}{\textbf{BAB III\hspace{0.8em}}}
+\cftsetindents{chapter}{0pt}{\cftchapnumwidth}
+\cftsetindents{section}{1.5em}{2.2em}
+\cftsetindents{subsection}{3.7em}{3.0em}
+\cftsetindents{subsubsection}{6.7em}{3.8em}
+\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
+
+% Format Daftar Tabel & Daftar Gambar
+\renewcommand{\cfttabpresnum}{Tabel }
+\renewcommand{\cfttabaftersnum}{.}
+\settowidth{\cfttabnumwidth}{\textbf{Tabel 3.10.\ }}
+\renewcommand{\cftfigpresnum}{Gambar }
+\renewcommand{\cftfigaftersnum}{.}
+\settowidth{\cftfignumwidth}{\textbf{Gambar 3.10.\ }}
+
+% Format Source Code sesuai panduan (Courier New 10pt, float mandiri Source Code 4.x)
+\renewcommand{\lstlistingname}{Source Code}
+\AtBeginDocument{\renewcommand{\thelstlisting}{\arabic{chapter}.\arabic{lstlisting}}}
+\lstset{
+    basicstyle=\fontsize{9}{11}\fontfamily{pcr}\selectfont,
+    breaklines=true,
+    showstringspaces=false,
+    frame=single,
+    backgroundcolor=\color{gray!5},
+    captionpos=t,
+    aboveskip=10pt,
+    belowskip=10pt,
+    columns=flexible
+}
+
+\begin{document}
+
+% =========================================================================
+% BAGIAN AWAL (COVER, PERNYATAAN, PENGESAHAN, PENGANTAR, ABSTRAK, DAFTAR)
+% =========================================================================
+
+\begin{titlepage}
+\centering
+{\large\bfseries ICONIX PROCESS PADA SISTEM KASIR, STOK MULTI-SATUAN, DAN PENGADAAN DARI PEMASOK TB. ANTIMAHAL BANGUNAN UNTUK PENCATATAN SESUAI ATURAN BISNIS TOKO\par}
+\vspace{2.0cm}
+{\bfseries SKRIPSI\par}
+\vspace{0.8cm}
+{\normalsize Disusun Sebagai Salah Satu Syarat\\untuk Memperoleh Gelar Sarjana Komputer\\pada Program Studi Informatika\par}
+\vspace{2.2cm}
+{\normalsize\bfseries Disusun oleh:\par}
+\vspace{0.2cm}
+{\normalsize\bfseries Daffa Pandora Elfarisin\par}
+{\normalsize\bfseries 24060123140185\par}
+\vfill
+{\normalsize\bfseries DEPARTEMEN INFORMATIKA\\FAKULTAS SAINS DAN MATEMATIKA\\UNIVERSITAS DIPONEGORO\\2026\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+\setcounter{page}{2}
+
+% --- HALAMAN PERNYATAAN KEASLIAN ---
+\chapter*{HALAMAN PERNYATAAN KEASLIAN SKRIPSI}
+\addcontentsline{toc}{chapter}{HALAMAN PERNYATAAN KEASLIAN SKRIPSI}
+\noindent Saya yang bertanda tangan di bawah ini:
+\vspace{0.5cm}
+\begin{tabbing}
+Nama \hspace{2.5cm} \= : Daffa Pandora Elfarisin \\
+NIM \> : 24060123140185 \\
+Judul Skripsi \> : ICONIX Process pada Sistem Kasir, Stok Multi-Satuan, dan\\
+\> \phantom{:} Pengadaan dari Pemasok TB. AntiMahal Bangunan untuk\\
+\> \phantom{:} Pencatatan sesuai Aturan Bisnis Toko
+\end{tabbing}
+\vspace{0.5cm}
+\noindent Menyatakan bahwa skripsi ini merupakan hasil karya sendiri dan belum pernah diajukan untuk memperoleh gelar kesarjanaan di perguruan tinggi mana pun. Sepanjang pengetahuan saya, tidak terdapat karya atau pendapat yang pernah ditulis atau diterbitkan pihak lain, kecuali kutipan tertulis yang disebutkan secara tegas dalam naskah dan dicantumkan pada daftar pustaka.
+\vspace{1.5cm}
+
+\begin{flushright}
+Semarang, 06 Oktober 2026\\[1.8cm]
+\textbf{Daffa Pandora Elfarisin}\\
+NIM. 24060123140185
+\end{flushright}
+
+\newpage
+
+% --- HALAMAN PENGESAHAN ---
+\chapter*{HALAMAN PENGESAHAN}
+\addcontentsline{toc}{chapter}{HALAMAN PENGESAHAN}
+\noindent\begin{tabbing}
+Judul Skripsi \hspace{1cm} \= : ICONIX Process pada Sistem Kasir, Stok Multi-Satuan, dan\\
+\> \phantom{:} Pengadaan dari Pemasok TB. AntiMahal Bangunan untuk\\
+\> \phantom{:} Pencatatan sesuai Aturan Bisnis Toko \\
+Nama \> : Daffa Pandora Elfarisin \\
+NIM \> : 24060123140185
+\end{tabbing}
+\vspace{0.3cm}
+\noindent Telah diujikan pada sidang tugas akhir dan dinyatakan lulus pada tanggal: \dotfill
+\vspace{0.8cm}
+
+\noindent\begin{tabular*}{\textwidth}{@{}l@{\extracolsep{\fill}}l@{}}
+Pembimbing 1, & Pembimbing 2, \\[2.2cm]
+\textbf{Dinar, M.K.N, S.T., M.InfoTech.(Comp)., Ph.D.} & \textbf{Priyo Sidik Sasongko, S.Si., M.Kom.} \\
+NIP. 19760110 200912 2 002 & NIP. 19700705 199702 1 001 \\
+\end{tabular*}
+
+\vspace{1.2cm}
+\noindent\begin{tabular*}{\textwidth}{@{}l@{\extracolsep{\fill}}l@{}}
+Mengetahui, & \\
+Ketua Departemen Informatika, & Ketua Panitia Penguji Tugas Akhir, \\[2.2cm]
+\textbf{Dr. Aris Sugiharto, S.Si., M.Kom.} & \textbf{\dotfill} \\
+NIP. 19710811 199702 1 004 & NIP. \dotfill \\
+\end{tabular*}
+
+\newpage
+
+% --- KATA PENGANTAR ---
+\chapter*{KATA PENGANTAR}
+\addcontentsline{toc}{chapter}{KATA PENGANTAR}
+Puji dan syukur ke hadirat Tuhan Yang Maha Esa atas kelancaran penyusunan naskah skripsi berjudul \textbf{"ICONIX Process pada Sistem Kasir, Stok Multi-Satuan, dan Pengadaan dari Pemasok TB. AntiMahal Bangunan untuk Pencatatan sesuai Aturan Bisnis Toko"}. Penulisan dokumen ini melengkapi syarat kelulusan program Sarjana Komputer pada Departemen Informatika, Fakultas Sains dan Matematika, Universitas Diponegoro.
+
+Rasa terima kasih dan penghargaan yang tulus ditujukan kepada pihak-pihak yang telah memberikan bimbingan, masukan berharga, serta dukungan penuh selama pelaksanaan penelitian:
+\begin{enumerate}
+    \item Bapak Dr. Aris Sugiharto, S.Si., M.Kom., selaku Ketua Departemen Informatika Fakultas Sains dan Matematika Universitas Diponegoro.
+    \item Bapak Dinar, M.K.N, S.T., M.InfoTech.(Comp)., Ph.D., selaku Dosen Pembimbing I yang senantiasa meluangkan waktu memberikan arahan metodologis secara cermat dan mendalam.
+    \item Bapak Priyo Sidik Sasongko, S.Si., M.Kom., selaku Dosen Pembimbing II yang memberikan masukan konseptual berharga terkait analisis arsitektur rekayasa perangkat lunak.
+    \item Pemilik dan seluruh staf operasional TB. AntiMahal Bangunan yang telah memberikan izin observasi lapangan, data operasional, serta waktu wawancara selama penelitian berlangsung.
+    \item Keluarga tercinta atas doa, perhatian, dan dorongan semangat yang tidak pernah terputus.
+    \item Rekan-rekan mahasiswa di Departemen Informatika Universitas Diponegoro atas kerja sama dan diskusi ilmiah yang konstruktif.
+\end{enumerate}
+
+Karya ilmiah ini diharapkan memberikan kontribusi nyata bagi penerapan rekayasa perangkat lunak praktis dan transformasi operasional toko retail material bangunan.
+
+\vspace{0.8cm}
+\begin{flushright}
+Semarang, 06 Oktober 2026\\[1.5cm]
+\textbf{Daffa Pandora Elfarisin}
+\end{flushright}
+
+\newpage
+
+% --- HALAMAN PERNYATAAN PERSETUJUAN PUBLIKASI ---
+\chapter*{HALAMAN PERNYATAAN PERSETUJUAN PUBLIKASI SKRIPSI UNTUK KEPENTINGAN AKADEMIS}
+\addcontentsline{toc}{chapter}{HALAMAN PERNYATAAN PERSETUJUAN PUBLIKASI SKRIPSI}
+\noindent Sebagai civitas akademika Universitas Diponegoro, saya yang bertanda tangan di bawah ini:
+\vspace{0.5cm}
+\begin{tabbing}
+Nama \hspace{2.5cm} \= : Daffa Pandora Elfarisin \\
+NIM \> : 24060123140185 \\
+Program Studi \> : Informatika \\
+Departemen \> : Informatika \\
+Fakultas \> : Sains dan Matematika \\
+Jenis Karya \> : Skripsi
+\end{tabbing}
+\vspace{0.3cm}
+\noindent demi pengembangan ilmu pengetahuan, menyetujui untuk memberikan \textbf{Hak Bebas Royalti Noneksklusif (\textit{Non-exclusive Royalty Free Right})} kepada Universitas Diponegoro atas karya ilmiah yang berjudul:
+\begin{center}
+\textbf{ICONIX Process pada Sistem Kasir, Stok Multi-Satuan, dan Pengadaan dari Pemasok TB. AntiMahal Bangunan untuk Pencatatan sesuai Aturan Bisnis Toko}
+\end{center}
+beserta perangkat yang ada jika diperlukan. Melalui hak bebas royalti ini, Universitas Diponegoro berhak menyimpan, mengalihmediakan, mengelola dalam basis data, merawat, dan mempublikasikan karya ini tanpa meminta izin tertulis dari saya, selama tetap mencantumkan nama saya sebagai penulis dan pemilik hak cipta.
+
+Pernyataan ini dibuat dengan sebenar-benarnya tanpa paksaan pihak mana pun.
+\vspace{1.2cm}
+
+\begin{flushright}
+Semarang, 06 Oktober 2026\\[1.8cm]
+\textbf{Daffa Pandora Elfarisin}\\
+NIM. 24060123140185
+\end{flushright}
+
+\newpage
+
+% --- ABSTRAK ---
+\chapter*{ABSTRAK}
+\addcontentsline{toc}{chapter}{ABSTRAK}
+\noindent Operasional ritel material bangunan mengelola perputaran komoditas fisik dengan kemasan bertingkat serta pasokan berkala dari distributor. Observasi pada Agustus 2026 di TB. AntiMahal Bangunan, Semarang, menunjukkan bahwa pencatatan penjualan kasir, kartu stok gudang, dan verifikasi faktur pengadaan masih dikerjakan terpisah menggunakan nota kertas tulis tangan. Praktik ini menimbulkan jeda pembaruan persediaan, kesalahan hitung konversi satuan di meja kasir, dan keterlambatan pencocokan faktur pembelian yang memicu \textit{Inventory Record Inaccuracy} (IRI). Penelitian ini merancang dan membangun sistem informasi berbasis web yang mengintegrasikan transaksi kasir (\textit{Point of Sale}/POS), pembaruan stok multi-satuan, mutasi stok antarlokasi, dan pengadaan pemasok menggunakan metodologi ICONIX Process. ICONIX Process menghubungkan kebutuhan pengguna dengan rancangan berorientasi objek melalui empat fase dan tiga gerbang tinjauan (\textit{Requirements Review}, \textit{Preliminary Design Review}, dan \textit{Critical Design Review}), dengan analisis ketahanan (\textit{robustness analysis}) sebagai penghubung antara tujuh skenario \textit{use case} dan diagram kelas. Sistem diimplementasikan menggunakan Next.js 16 (App Router dengan \texttt{proxy.ts}), React 19, TypeScript 5, Prisma ORM 7, dan PostgreSQL dengan mekanisme transaksi atomik (\texttt{prisma.\$transaction}). Penelitian ini memvalidasi delapan aturan bisnis definitif (BR-01 hingga BR-08) bersama pemilik toko. Verifikasi melalui 16 kasus uji unit pengendali (\textit{design-driven unit testing}) dan 18 kasus uji \textit{black-box} (\textit{Equivalence Partitioning} dan \textit{Boundary Value Analysis}) menghasilkan tingkat kelulusan 100\%, membuktikan kepatuhan sistem terhadap konversi satuan dasar, isolasi lokasi stok \texttt{Toko} dan \texttt{Gudang}, serta pencocokan faktur pemasok.
+
+\vspace{0.5cm}
+\noindent\textbf{Kata kunci:} Aturan Bisnis; ICONIX Process; Kasir; Multi-Satuan; Pengadaan Pemasok; Transaksi Atomik.
+
+\newpage
+
+\chapter*{ABSTRACT}
+\addcontentsline{toc}{chapter}{ABSTRACT}
+\noindent Building materials retail operations manage physical inventory across multi-tier packaging units alongside periodic distributor restocking. Field observations conducted in August 2026 at TB. AntiMahal Bangunan in Semarang showed that cashier sales, warehouse stock cards, and supplier invoice checks were recorded separately on handwritten paper receipts. This manual workflow caused inventory update delays, conversion calculation errors at the counter, and slow supplier invoice reconciliation, contributing to Inventory Record Inaccuracy (IRI). This study designs and implements a web-based information system integrating Point of Sale (POS), multi-unit inventory tracking, inter-location stock transfers, and supplier procurement using the ICONIX Process methodology. Across four phases protected by three quality review milestones (Requirements Review, Preliminary Design Review, and Critical Design Review), robustness analysis bridges seven use case scenarios to detailed sequence diagrams, class diagrams, and relational schemas. The system is built with Next.js 16 (App Router with \texttt{proxy.ts}), React 19, TypeScript 5, Prisma ORM 7, and PostgreSQL, enforcing database-level atomic transactions (\texttt{prisma.\$transaction}). Eight definitive business rules (BR-01 to BR-08) were validated with the store owner. Verification through 16 design-driven controller unit tests and 18 black-box test cases (Equivalence Partitioning and Boundary Value Analysis) achieved a 100\% pass rate, confirming strict base-unit conversion, physical segregation of \texttt{Toko} and \texttt{Gudang} stock, and supplier invoice matching.
+
+\vspace{0.5cm}
+\noindent\textbf{Keywords:} Atomic Transactions; Business Rules; ICONIX Process; Multi-Unit Inventory; Point of Sale; Supplier Procurement.
+
+\newpage
+\tableofcontents
+\newpage
+\listoftables
+\addcontentsline{toc}{chapter}{DAFTAR TABEL}
+\newpage
+\listoffigures
+\addcontentsline{toc}{chapter}{DAFTAR GAMBAR}
+\newpage
+
+% =========================================================================
+% ISI UTAMA LAPORAN (BAB I s/d BAB III)
+% =========================================================================
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% -------------------------------------------------------------------------
+% BAB I: PENDAHULUAN
+% -------------------------------------------------------------------------
+
+
+\chapter{PENDAHULUAN}Bab pendahuluan ini menguraikan latar belakang masalah, rumusan masalah, tujuan penelitian, manfaat penelitian, ruang lingkup, serta sistematika penulisan naskah skripsi.
+
+\section{Latar Belakang}
+
+Pertumbuhan sektor konstruksi nasional dan pesatnya pembangunan infrastruktur serta hunian di Indonesia menempatkan usaha ritel bahan bangunan (toko material) sebagai pilar distribusi logistik yang vital dalam rantai pasok material konstruksi ke masyarakat dan kontraktor lokal. Berbeda dengan ritel swalayan barang konsumen harian (\textit{fast-moving consumer goods}), operasional toko bahan bangunan mengelola perputaran volume komoditas fisik berbobot besar, klasifikasi variasi barang yang luas, serta intensitas transaksi harian yang tinggi. Di tengah dinamika usaha mikro, kecil, dan menengah (UMKM) yang kompetitif, pemanfaatan teknologi informasi dan pencatatan digital menjadi kebutuhan mendesak untuk menjaga transparansi perputaran modal, menekan potensi kebocoran pendapatan, serta meningkatkan kecepatan pelayanan kepada pelanggan.
+
+Karakteristik operasional ritel bahan bangunan memiliki kompleksitas struktural yang bertumpu pada tiga aspek utama. Pertama, pengelolaan persediaan komoditas dengan variasi kemasan berjenjang (\textit{multi-unit of measure}). Material bangunan seperti semen, paku, kawat bendrat, cat dinding, dan pipa baja umumnya dipasok oleh pabrikan atau distributor dalam kemasan grosir volume besar (misalnya zak 40 kg atau 50 kg, peti/dus 25 kg, rol, atau koli) dan dipasarkan kembali kepada konsumen akhir dalam pecahan satuan eceran yang lebih kecil (kilogram, ons, meter, atau batang). Kedua, pemisahan saldo lokasi fisik persediaan secara tegas antara area pajangan penjualan di etalase toko (\textit{storefront}) yang langsung diakses kasir dan area penyimpanan cadangan di gudang (\textit{warehouse}). Ketiga, keterhubungan siklus pengadaan barang masuk dari pemasok yang memerlukan verifikasi fisik muatan berdasarkan surat jalan (\textit{delivery order}) dan dokumen pesanan pembelian (\textit{purchase order}) sebelum faktur tagihan (\textit{invoice}) pelunasan disetujui. Karakteristik ini menuntut pencatatan transaksi yang mampu menjaga ekuivalensi kuantitas fisik secara konsisten pada setiap titik mutasi barang.
+
+Ketidaksesuaian antara catatan saldo persediaan pada sistem dan kuantitas fisik riil di lapangan merupakan persoalan sistemik yang terdokumentasi dalam literatur manajemen rantai pasok sebagai fenomena \textit{Inventory Record Inaccuracy} (IRI). DeHoratius dan Raman (2008) membuktikan secara empiris bahwa ketidakakuratan catatan persediaan menjangkiti hingga 65\% dari catatan barang pada sektor ritel, yang dipicu oleh akumulasi kekeliruan pencatatan transaksi manual, keterlambatan pembaruan data, serta kesalahan identifikasi kemasan satuan barang pada berbagai titik mutasi. Dalam rekayasa sistem informasi persediaan dan perencanaan sumber daya perusahaan (\textit{Enterprise Resource Planning}/ERP), penanganan komoditas dengan kemasan bertingkat mengharuskan penerapan arsitektur basis data berbasis satuan dasar terkecil (\textit{Base Unit of Measure}/BUoM) yang mengonversikan seluruh mutasi menggunakan faktor pengali matematis tetap (Monk \& Wagner, 2012). Ketiadaan aturan bisnis konversi yang terotomatisasi pada tingkat transaksi menyebabkan akumulasi galat pembulatan dan kesalahan penentuan kuantitas yang secara langsung merusak akurasi saldo persediaan barang.
+
+Sejumlah penelitian terdahulu telah berupaya mengembangkan sistem informasi kasir dan manajemen persediaan berbasis web untuk toko material bangunan dengan pengujian fungsional berbasis web (Kusuma, 2025). Pada ranah rekayasa perangkat lunak untuk usaha kecil dan menengah (UKM), metodologi ICONIX Process juga telah diterapkan guna merancang sistem persediaan dan kasir terintegrasi (Kamilia dkk., 2023; Pratama, 2023; Rosidi, 2024). Meskipun demikian, sebagian besar penelitian tersebut membatasi ruang lingkup pada pengelolaan barang bersatuan tunggal statis atau sebatas mengevaluasi fitur transaksi secara global. Kamilia dkk. (2023), misalnya, memodelkan inventori bahan baku pada UMKM kuliner, sedangkan Kusuma (2025) berfokus pada penjualan toko bangunan; keduanya tidak menguji kalkulasi konversi satuan bertingkat maupun pencocokan faktur pemasok terhadap mutasi stok fisik gudang. Akibatnya, aturan bisnis definitif yang valid menurut pemilik toko untuk menangani konversi satuan bertingkat dan pencocokan faktur pemasok pada ritel bahan bangunan belum terdokumentasi secara jelas. Selain itu, belum teruji sejauh mana sistem informasi yang dirancang menggunakan metodologi berorientasi objek yang ringkas mampu memenuhi aturan bisnis tersebut secara konsisten.
+
+Kompleksitas operasional dan potensi ketidakakuratan catatan persediaan tersebut terkonfirmasi pada TB. AntiMahal Bangunan, sebuah toko ritel bahan bangunan yang beroperasi di Semarang. Pengamatan langsung dan penelusuran alur kerja pada Agustus 2026 menunjukkan bahwa pencatatan transaksi penjualan kasir, mutasi persediaan barang, dan penerimaan pasokan distributor masih dikerjakan terpisah menggunakan nota kertas tulis tangan. Petugas kasir melayani transaksi penjualan dengan kalkulasi mental dan kalkulator meja untuk menentukan harga jual pecahan satuan, sementara nota kertas baru disalin ke kartu stok gantung di gudang pada penghujung hari operasional. Praktik pencatatan retrospektif ini menimbulkan jeda pembaruan data persediaan, ketidakpastian saldo barang siap jual di etalase toko, serta kerawanan salah hitung kuantitas konversi satuan yang berulang antara satuan sak dan kilogram pada semen atau dus dan ons pada paku. Di sisi pasokan, penerimaan kiriman material dari distributor sering kali hanya diverifikasi melalui lembar fisik surat jalan tanpa pencocokan seketika terhadap riwayat pesanan pembelian, yang menyulitkan penelusuran saat terjadi selisih antara muatan fisik yang tiba dan tagihan pembayaran pada faktur pembelian.
+
+Penetapan aturan bisnis yang tepat menjadi landasan mutlak sebelum implementasi perangkat lunak dilakukan, karena kekeliruan logika konversi satuan atau kelalaian pencatatan faktur pembelian distributor secara langsung mengakibatkan distorsi saldo persediaan fisik dan kerugian finansial toko. Untuk memetakan kebutuhan operasional tersebut ke dalam arsitektur perangkat lunak yang tangguh tanpa menimbulkan beban dokumentasi yang berlebihan bagi skala UKM, diperlukan metodologi rekayasa perangkat lunak yang seimbang. Metodologi ICONIX Process (Rosenberg \& Stephens, 2007) menawarkan pendekatan praktis dengan menerapkan aturan 80-20, yaitu memanfaatkan sekitar 20\% diagram UML esensial untuk menyelesaikan 80\% kebutuhan perancangan sistem berorientasi objek. Inti dari ICONIX Process terletak pada tahapan analisis ketahanan (\textit{robustness analysis}) yang membedah naskah skenario \textit{use case} menjadi objek batas (\textit{boundary}), objek pengendali (\textit{control}), dan objek entitas (\textit{entity}). Analisis ketahanan ini bertindak sebagai jembatan penelusuran yang menghubungkan narasi interaksi pengguna dengan perancangan kelas dan skema basis data, sehingga celah logika bisnis, validasi pembatasan stok, dan perhitungan konversi dapat diverifikasi sebelum penulisan kode program dimulai.
+
+Berdasarkan permasalahan dan kesenjangan tersebut, penelitian ini merancang dan membangun sistem informasi berbasis web yang mengintegrasikan transaksi kasir (\textit{Point of Sale}), pembaruan stok multi-satuan secara waktu-nyata, dan pencatatan faktur pengadaan dari pemasok pada TB. AntiMahal Bangunan. Perancangan sistem menerapkan metodologi ICONIX Process untuk menjamin keterlacakan dari analisis kebutuhan hingga konstruksi kode program dengan mekanisme transaksi atomik basis data. Aturan bisnis yang diterapkan divalidasi langsung bersama pemilik toko, dan tingkat pemenuhan aturan bisnis oleh sistem diukur secara empiris melalui pengujian \textit{black-box} berbasis skenario \textit{use case}.
+
+\section{Rumusan Masalah}
+
+Berdasarkan latar belakang masalah yang telah diuraikan, rumusan masalah dalam penelitian ini dirumuskan sebagai berikut:
+\begin{enumerate}
+    \item Aturan bisnis apa yang valid menurut pemilik TB. AntiMahal Bangunan untuk mengonversi satuan bertingkat (\textit{multi-unit of measure}) dan mencocokkan faktur pemasok dengan stok fisik?
+    \item Bagaimana merancang dan mengimplementasikan aturan bisnis tersebut ke dalam sistem informasi kasir, stok multi-satuan, dan pengadaan dari pemasok berbasis web menggunakan ICONIX Process?
+    \item Sejauh mana sistem informasi yang dibangun menggunakan ICONIX Process memenuhi aturan bisnis tersebut berdasarkan hasil pengujian \textit{black-box} dengan skenario uji berbasis \textit{use case}?
+\end{enumerate}
+
+\section{Tujuan Penelitian}
+
+Tujuan yang hendak dicapai melalui pelaksanaan penelitian ini adalah sebagai berikut:
+\begin{enumerate}
+    \item Mengidentifikasi dan memvalidasi aturan bisnis konversi satuan bertingkat (\textit{multi-unit of measure}) dan pencocokan faktur pemasok bersama pemilik TB. AntiMahal Bangunan.
+    \item Merancang dan mengimplementasikan aturan bisnis tersebut ke dalam sistem informasi kasir, stok multi-satuan, dan pengadaan dari pemasok berbasis web menggunakan ICONIX Process.
+    \item Mengukur tingkat pemenuhan aturan bisnis tersebut oleh sistem informasi yang dibangun menggunakan ICONIX Process berdasarkan hasil pengujian \textit{black-box} dengan skenario uji berbasis \textit{use case}.
+\end{enumerate}
+
+\section{Manfaat Penelitian}
+
+Penelitian ini diharapkan memberikan kontribusi nyata bagi pihak-pihak terkait sebagai berikut:
+\begin{enumerate}
+    \item Pemilik dan pengelola TB. AntiMahal Bangunan memperoleh sistem pencatatan operasional yang terintegrasi serta dokumentasi aturan bisnis tervalidasi sebagai acuan pengambilan keputusan untuk mencegah selisih stok dan mempercepat rekonsiliasi faktur pemasok.
+    \item Pengembang perangkat lunak pada domain ritel dengan komoditas multi-satuan dapat memanfaatkan kumpulan aturan bisnis, rancangan diagram ketahanan (\textit{robustness diagram}), dan matriks skenario uji konversi bertingkat sebagai rujukan rekayasa perangkat lunak pada kasus serupa.
+\end{enumerate}
+
+\section{Ruang Lingkup}
+
+Ruang lingkup dan batasan dalam pelaksanaan penelitian ini ditetapkan sebagai berikut:
+\begin{enumerate}
+    \item Objek penelitian dibatasi pada operasional internal TB. AntiMahal Bangunan yang berlokasi di Semarang.
+    \item Sumber data penelitian bertumpu pada observasi operasional kasir dan gudang, wawancara penetapan aturan bisnis bersama pemilik toko, serta dokumen nota transaksi fisik TB. AntiMahal Bangunan.
+    \item Aspek fungsional yang dikaji difokuskan pada alur bisnis inti, yaitu autentikasi pengguna berbasis peran (\textit{Role-Based Access Control}), pengelolaan master data barang dan variasi konversi satuan bertingkat, transaksi penjualan kasir (\textit{Point of Sale}), pemindahan stok antarlokasi toko dan gudang, serta pencatatan tanda terima barang dan faktur pengadaan dari pemasok; penelitian tidak mencakup perhitungan akuntansi valuasi persediaan (seperti FIFO, LIFO, atau rata-rata bergerak), pelacakan nomor \textit{batch} kedaluwarsa, penyediaan portal eksternal bagi pemasok, maupun pengujian aspek kegunaan (\textit{usability testing}).
+    \item Kesimpulan dan temuan aturan bisnis yang dihasilkan berlaku secara spesifik pada karakteristik operasional TB. AntiMahal Bangunan dan tidak dimaksudkan untuk digeneralisasi pada seluruh model ritel bahan bangunan.
+\end{enumerate}
+
+\section{Sistematika Penulisan}
+
+Naskah skripsi ini disusun dalam lima bab dengan sistematika penulisan sebagai berikut:
+\begin{enumerate}
+    \item \textbf{BAB I PENDAHULUAN:} Menguraikan latar belakang permasalahan dengan pendekatan piramida terbalik, rumusan masalah, tujuan penelitian, manfaat penelitian, ruang lingkup batasan kajian, serta sistematika penulisan naskah skripsi.
+    \item \textbf{BAB II TINJAUAN PUSTAKA:} Memuat telaah studi literatur dan penelitian terdahulu yang relevan, sintesis celah penelitian, serta landasan teori pendukung rekayasa perangkat lunak menggunakan ICONIX Process, UML, arsitektur web, dan pengujian \textit{black-box}.
+    \item \textbf{BAB III METODOLOGI PENELITIAN:} Menguraikan langkah-langkah kerja metodologi ICONIX Process yang diterapkan, meliputi tahapan analisis kebutuhan, perancangan awal, perancangan rinci, implementasi, serta skenario pengujian \textit{black-box} dan formula pengukuran pemenuhan aturan bisnis.
+    \item \textbf{BAB IV HASIL DAN PEMBAHASAN:} Menyajikan artefak pemodelan sistem, purwarupa antarmuka visual, implementasi kode sumber perangkat lunak, hasil pengujian fungsional \textit{black-box}, dan evaluasi kuantitatif pemenuhan aturan bisnis toko.
+    \item \textbf{BAB V PENUTUP:} Menyajikan simpulan terhadap rumusan masalah yang diajukan serta saran-saran untuk pengembangan sistem pada masa mendatang.
+\end{enumerate}
+
+% -------------------------------------------------------------------------
+% BAB II: TINJAUAN PUSTAKA
+% -------------------------------------------------------------------------
+\chapter{TINJAUAN PUSTAKA}
+
+Bab tinjauan pustaka menyajikan telaah studi literatur terhadap penelitian terdahulu yang relevan dan dasar-dasar teori yang digunakan dalam pengembangan sistem kasir, stok multi-satuan, dan pengadaan dari pemasok pada TB. AntiMahal Bangunan, antara lain studi literatur, sistem informasi ritel bahan bangunan, sistem kasir (\textit{Point of Sale}), pengelolaan persediaan multi-satuan dan pengadaan pemasok, metodologi ICONIX Process, \textit{Unified Modeling Language} (UML), pengertian aplikasi web, arsitektur aplikasi web modern (Next.js), TypeScript, Prisma ORM dan transaksi atomik basis data, autentikasi JWT dan \textit{Role-Based Access Control} (RBAC), serta pengujian perangkat lunak menggunakan \textit{Black-Box Testing}.
+
+\section{Studi Literatur}
+
+Telaah pustaka dalam penelitian ini disusun menggunakan pendekatan \textit{narrative review} terstruktur guna memetakan perkembangan metodologi rekayasa perangkat lunak pada domain transaksi kasir dan pengelolaan persediaan barang. Sejalan dengan tahapan telaah pustaka akademis (Ramdhani dkk., 2014; Okoli \& Schabram, 2010), identifikasi dan klasifikasi dilakukan terhadap karya-karya terdahulu yang relevan untuk menganalisis kesamaan, perbedaan, serta menemukan ruang kosong penelitian (\textit{research gap}) yang menjadi pijakan penelitian ini. Telaah difokuskan pada empat penelitian empiris terkait:
+
+Penelitian pertama oleh Kamilia dkk. (2023) merancang sistem informasi inventori persediaan dan pelaporan transaksi berbasis web menggunakan metodologi ICONIX Process. Studi kasus diterapkan pada UMKM sektor makanan dan minuman (Tjangkir Kopi) yang sebelumnya mengandalkan pencatatan manual berbasis lembar kerja Microsoft Excel. Hasil penelitian membuktikan bahwa pemodelan menggunakan diagram ketahanan (\textit{robustness diagram}) efektif membedah kebutuhan fungsional menjadi objek batas, pengendali, dan entitas data, sehingga mempermudah perancangan kelas basis data. Relevansi penelitian tersebut terletak pada adopsi alur pemodelan ICONIX Process yang sistematis. Namun, cakupan inventori yang diteliti terbatas pada bahan baku kuliner bersatuan tunggal, tanpa menangani dinamika konversi satuan bertingkat maupun pemotongan stok kasir secara seketika.
+
+Penelitian kedua oleh Rosidi (2024) menerapkan kerangka kerja ICONIX Process untuk mengembangkan sistem informasi kasir dan manajemen persediaan pada usaha dagang ritel kecil. Penelitian tersebut mengkaji keterpaduan antarmuka kasir penjualan meja depan (\textit{Point of Sale}) dengan pembaruan data saldo persediaan barang. Temuan penelitian menunjukkan bahwa penelusuran skenario interaksi pengguna menuju perancangan objek ketahanan mampu meminimalkan celah logika bisnis sebelum tahap konstruksi kode. Relevansi studi ini menjadi acuan perancangan modul kasir yang terintegrasi dengan saldo stok. Meskipun demikian, sistem yang dibangun mengasumsikan seluruh komoditas diperdagangkan dalam satuan tunggal tetap, serta belum memodelkan pemisahan fisik lokasi stok maupun verifikasi penerimaan faktur dari pemasok.
+
+Penelitian ketiga oleh Pratama (2023) merancang sistem pendataan persediaan barang operasional menggunakan ICONIX Process berbasis web pada unit usaha jasa fotokopi. Hasil penelitian menunjukkan bahwa penerapan aturan sintaksis analisis ketahanan mempercepat alokasi tanggung jawab metode pada \textit{sequence diagram} dan pembentukan atribut \textit{class diagram}. Relevansi penelitian Pratama terletak pada kepatuhan aturan sintaksis objek perantara logika bisnis. Keterbatasan sistem terletak pada tidak adanya modul transaksi penjualan kasir langsung kepada konsumen akhir serta ketiadaan pencatatan dokumen pesanan dan faktur pembelian dari pemasok.
+
+Penelitian keempat oleh Kusuma (2025) mengembangkan sistem informasi penjualan toko bahan bangunan berbasis web menggunakan metode purwarupa (\textit{prototyping}). Penelitian tersebut menitikberatkan pada percepatan pelayanan transaksi kasir melalui cetak nota digital dan pemantauan persediaan material di etalase toko. Relevansi penelitian ini terletak pada kesamaan karakteristik komoditas fisik toko bangunan yang berbobot besar dan beragam. Kendati demikian, metode purwarupa yang diterapkan tidak menyediakan mekanisme penelusuran arsitektur formal antara kebutuhan dengan kode program, serta sistem belum mengakomodasi perhitungan konversi satuan bertingkat maupun pengelolaan rekonsiliasi utang faktur pemasok.
+
+Untuk mengintegrasikan hasil analisis komparatif antarpenelitian secara sistematis, perbandingan dilakukan menggunakan teknik matriks sintesis (\textit{synthesis matrix}) yang merangkum fokus kasus, metode pemodelan, persamaan, dan kesenjangan penelitian sebagaimana disajikan pada Tabel \ref{tab:penelitian_terkait}.
+
+\begin{table}[htbp]
+\centering
+\caption{Matriks Sintesis Penelitian Terdahulu (Synthesis Matrix)}
+\label{tab:penelitian_terkait}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{|c|p{2.2cm}|p{2.3cm}|p{2.0cm}|X|X|}
+\hline
+\rowcolor{headergray}
+\textbf{No} & \textbf{Peneliti \& Tahun} & \textbf{Objek \& Domain Kasus} & \textbf{Metode Pemodelan} & \textbf{Persamaan} & \textbf{Perbedaan \& Kesenjangan} \\
+\hline
+1 & Kamilia dkk. (2023) & Inventori kafe kuliner (Tjangkir Kopi) & ICONIX Process (Web) & Penerapan \textit{robustness diagram} untuk memetakan alur use case & Komoditas berkarakteristik satuan tunggal, tidak memfasilitasi konversi bertingkat atau pemotongan kasir \\
+\hline
+2 & Rosidi (2024) & Kasir dan persediaan toko ritel & ICONIX Process (Web) & Integrasi antarmuka kasir meja depan dengan saldo stok & Mengasumsikan satuan tunggal tetap, tanpa pemisahan fisik lokasi toko-gudang dan pengadaan faktur \\
+\hline
+3 & Pratama (2023) & Stok operasional jasa fotokopi & ICONIX Process (Web) & Sintaksis ketahanan sebagai validasi sebelum \textit{sequence diagram} & Ketiadaan modul transaksi kasir langsung dan ketiadaan pencatatan dokumen pesanan faktur pemasok \\
+\hline
+4 & Kusuma (2025) & Penjualan toko bahan bangunan & Prototyping (Web) & Domain kesamaan material bangunan fisik dan cetak nota kasir & Metode purwarupa tanpa penelusuran arsitektur formal; belum menangani multi-satuan dan utang pemasok \\
+\hline
+\rowcolor{gray!15}
+5 & \textbf{Penelitian Ini} & \textbf{TB. AntiMahal Bangunan (Ritel Bahan Bangunan)} & \textbf{ICONIX Process (Web Modern Next.js)} & \textbf{Penerapan alur ICONIX Process dan penelusuran formal arsitektur} & \textbf{Fokus penegakan aturan bisnis: stok multi-satuan (BUoM), dua lokasi fisik, dan pencocokan faktur pemasok} \\
+\hline
+\end{tabularx}
+\end{table}
+
+Berdasarkan sintesis terhadap empat penelitian terdahulu pada Tabel \ref{tab:penelitian_terkait}, terlihat bahwa penelitian rekayasa perangkat lunak menggunakan ICONIX Process pada domain UMKM dagang sebagian besar masih membatasi ruang lingkup persediaan pada komoditas bersatuan tunggal. Keterbatasan tersebut meninggalkan celah pada penanganan komoditas ritel material konstruksi yang menuntut konversi satuan bertingkat (satuan beli pemasok ke satuan jual eceran kasir), pemisahan fisik lokasi stok etalase toko dan gudang cadangan, serta rekonsiliasi faktur pembelian dari pemasok. Oleh karena itu, penelitian ini mengisi celah tersebut dengan menerapkan ICONIX Process untuk membangun sistem informasi kasir, stok multi-satuan, dan pengadaan pemasok yang memastikan kepatuhan eksekusi terhadap aturan bisnis toko.
+
+\section{Sistem Informasi Ritel Bahan Bangunan}
+\label{sec:ritel_bangunan}
+
+Usaha ritel bahan bangunan memiliki karakteristik operasional yang berbeda dibandingkan dengan toko kelontong atau ritel barang konsumen harian (\textit{fast-moving consumer goods}). Komoditas material konstruksi mencakup rentang variasi fisik yang luas, mulai dari material curah (seperti pasir dan semen), material batangan (pipa PVC dan besi beton), material lembaran (triplek, seng, dan keramik), hingga perlengkapan sanitasi dan perkakas konstruksi. Sebagian besar komoditas fisik tersebut memiliki bobot yang besar dan perputaran yang dinamis.
+
+Sistem informasi ritel bahan bangunan berfungsi untuk mengintegrasikan aliran informasi persediaan dan keuangan pada operasional toko. Melalui pencatatan digital yang terstruktur, pergerakan barang dari penerimaan pasokan hingga penjualan dapat dipantau secara akurat. Pengelolaan informasi yang terpusat meminimalkan risiko ketidakcocokan saldo persediaan (\textit{inventory record inaccuracy}) dan mencegah ketergantungan pencatatan pada daya ingat personal kasir atau pengelola toko (DeHoratius \& Raman, 2008).
+
+\section{Sistem Kasir (Point of Sale)}
+\label{sec:sistem_kasir}
+
+Sistem kasir atau \textit{Point of Sale} (POS) merupakan titik sentral transaksi penjualan langsung antara kasir toko dan konsumen. Pada ritel bahan bangunan, sistem kasir bertugas melayani pencarian katalog barang secara cepat, memilih satuan transaksi yang diminta konsumen (satuan eceran maupun kemasan grosir), menghitung kalkulasi total harga belanja beserta diskon faktur, mencatat metode pembayaran (tunai atau transfer), dan mencetak bukti pembayaran berupa nota transaksi digital.
+
+Selain fungsi pelayanan pembayaran, sistem kasir pada penelitian ini terhubung langsung dengan modul pengendalian persediaan barang. Setiap kali transaksi penjualan diselesaikan oleh kasir, sistem secara seketika memicu pemotongan saldo persediaan barang pada lokasi etalase toko (\textit{real-time inventory deduction}). Mekanisme ini memastikan bahwa saldo stok yang tercatat pada sistem selalu mencerminkan ketersediaan fisik barang di etalase, serta mencegah terjadinya transaksi penjualan barang yang kuantitasnya melebihi stok yang tersedia.
+
+\section{Pengelolaan Persediaan Multi-Satuan dan Pengadaan Pemasok}
+\label{sec:multi_satuan_pengadaan}
+
+Persediaan material konstruksi pada ritel bahan bangunan memiliki sifat perputaran yang dinamis dengan karakteristik variasi satuan kemasan bertingkat. Sistem persediaan bertugas mengendalikan aliran fisik barang dari titik pasokan masuk (\textit{inbound supply}), penyimpanan pada lokasi toko dan gudang, hingga titik penjualan kasir (\textit{outbound sales}). Pengendalian stok memerlukan penentuan batas persediaan minimum (\textit{safety stock}) guna memberikan sinyal pemesanan kembali (\textit{reorder}) sebelum terjadi kekosongan persediaan (\textit{stockout}).
+
+Ritel bahan bangunan umumnya membeli material dari distributor dalam kemasan satuan besar (misalnya zak semen, dus keramik, atau rol kabel) dan menjualnya kepada konsumen akhir dalam pecahan satuan yang lebih kecil (seperti kilogram semen, keping keramik, atau meter kabel). Agar pencatatan saldo persediaan tidak mengalami kerancuan kuantitas fisik, seluruh pergerakan persediaan dinormalisasi dan disimpan ke dalam satuan dasar terkecil barang (\textit{Base Unit of Measure} / BUoM).
+
+Perhitungan konversi kuantitas transaksi penjualan kasir ke dalam pengurangan saldo satuan dasar dirumuskan pada Persamaan \ref{eq:konversi_satuan_dasar}:
+\begin{equation}
+\label{eq:konversi_satuan_dasar}
+\Delta \text{Stok}_{\text{Dasar}} = Q_{\text{Jual}} \times K
+\end{equation}
+Keterangan:
+\begin{tabbing}
+\hspace*{0.5cm} \= $\Delta \text{Stok}_{\text{Dasar}}$ \hspace{1.5cm} \= : Jumlah pengurangan saldo persediaan dalam satuan dasar terkecil \\
+\> $Q_{\text{Jual}}$ \> : Kuantitas barang yang dimasukkan kasir pada transaksi penjualan \\
+\> $K$ \> : Faktor pengali konversi satuan transaksi terhadap satuan dasar
+\end{tabbing}
+
+Selain penanganan konversi satuan bertingkat, sistem persediaan membedakan pencatatan fisik barang berdasarkan dua lokasi penyimpanan: lokasi etalase Toko untuk barang siap jual kasir dan lokasi Gudang untuk cadangan pasokan transit. Dalam kerangka pengadaan dan pengendalian persediaan berbasis ERP (Monk \& Wagner, 2012), siklus penerimaan pasokan menerapkan mekanisme pencocokan dokumen (\textit{document matching}) guna memverifikasi kesesuaian kuantitas fisik pada surat jalan distributor terhadap dokumen pesanan pembelian (\textit{purchase order}) sebelum faktur tagihan (\textit{vendor invoice}) diakui sebagai kewajiban pembayaran toko. Konfirmasi penerimaan muatan secara otomatis menambah kuantitas saldo persediaan fisik di gudang sesuai rasio konversi satuan beli terhadap satuan dasar barang.
+
+\section{Metodologi ICONIX Process}
+\label{sec:teori_iconix_detail}
+
+ICONIX Process adalah metodologi rekayasa perangkat lunak berorientasi objek yang memadukan keunggulan dari \textit{Rational Unified Process} (RUP) dan \textit{Agile Software Development} (Rosenberg \& Stephens, 2007). Metodologi ini dirancang untuk mengatasi kelemahan proses RUP yang dinilai terlalu berat (\textit{heavyweight}) dengan dokumentasi berlebih, serta metode \textit{Extreme Programming} (XP) yang dinilai terlalu ringkas tanpa analisis arsitektur yang memadai. ICONIX Process menerapkan prinsip pareto 80-20, yaitu memanfaatkan sekitar 20 persen teknik diagram UML yang mencakup 80 persen kebutuhan esensial pemodelan sistem informasi.
+
+Metodologi ini membagi alur kerja pengembangan perangkat lunak menjadi dua alur yang berjalan beriringan:
+\begin{enumerate}
+    \item \textbf{Alur Kerja Dinamis (Dynamic Workflow):} Berfokus pada pemodelan perilaku sistem berbasis skenario penggunaan. Alur kerja ini menghasilkan artefak \textit{use case text}, \textit{use case diagram}, diagram ketahanan (\textit{robustness diagram}), dan \textit{sequence diagram}.
+    \item \textbf{Alur Kerja Statis (Static Workflow):} Berfokus pada identifikasi entitas data dan struktur objek bisnis dunia nyata. Alur kerja ini dimulai dari penyusunan kamus data dan diagram domain (\textit{domain model}), yang kemudian disempurnakan secara berulang (\textit{iterative}) menjadi diagram kelas detail (\textit{class diagram}) lengkap dengan atribut, tipe data, dan metode.
+\end{enumerate}
+
+ICONIX Process tersusun atas tujuh tahapan terstruktur yang terbagi dalam empat fase utama dan dipisahkan oleh tiga tonggak evaluasi formal (\textit{milestones}) (Rosenberg \& Stephens, 2007):
+\begin{enumerate}
+    \item \textbf{Tahap Requirements:} Mengidentifikasi kebutuhan fungsional sistem melalui elisitasi kebutuhan dengan pemangku kepentingan toko, menyusun model domain awal untuk menangkap konsep bisnis, serta mendeskripsikan skenario penggunaan dalam teks naratif \textit{use case}.
+    \item \textbf{Milestone 1: Requirements Review:} Melakukan peninjauan kritis antara pengembang dan pemilik sistem untuk memvalidasi bahwa seluruh skenario \textit{use case} telah mencerminkan kebutuhan operasional dan menggunakan istilah yang konsisten dengan kamus domain.
+    \item \textbf{Tahap Analysis and Preliminary Design:} Menganalisis teks \textit{use case} menggunakan teknik analisis ketahanan (\textit{robustness analysis}). Tahap ini memetakan interaksi pengguna ke dalam objek batas (\textit{boundary}), objek pengendali logika (\textit{control}), dan objek entitas data (\textit{entity}), sekaligus memperbarui model domain awal dengan entitas yang baru teridentifikasi.
+    \item \textbf{Milestone 2: Preliminary Design Review (PDR):} Meninjau kesesuaian diagram ketahanan terhadap teks \textit{use case} dan memastikan seluruh logika proses bisnis telah memiliki objek pengendali yang tepat sebelum melangkah ke perancangan teknis rinci.
+    \item \textbf{Tahap Detailed Design:} Mengembangkan \textit{sequence diagram} untuk mengalokasikan pesan dinamis dan tanggung jawab metode pada kelas-kelas objek, serta menyelesaikan pembentukan \textit{class diagram} statis yang siap diimplementasikan.
+    \item \textbf{Milestone 3: Critical Design Review (CDR):} Mengevaluasi secara mendalam rancangan detail \textit{sequence diagram} dan \textit{class diagram} guna memastikan integritas arsitektur sebelum tahap pengodean dimulai.
+    \item \textbf{Tahap Implementation and Testing:} Mentransformasikan diagram kelas dan diagram sekuensial menjadi kode program aplikasi web terintegrasi serta mengeksekusi pengujian fungsional sistem menggunakan metode \textit{black-box testing}.
+\end{enumerate}
+
+\section{Unified Modeling Language (UML)}
+\label{sec:teori_uml}
+
+\textit{Unified Modeling Language} (UML) adalah bahasa pemodelan visual grafis standar yang digunakan untuk menspesifikasikan, memvisualisasikan, membangun, dan mendokumentasikan artefak dari sistem perangkat lunak berorientasi objek (Dennis dkk., 2015; Booch dkk., 2007). UML menyediakan sekumpulan teknik notasi standar yang memungkinkan pengembang memodelkan struktur statis maupun perilaku dinamis sistem secara terpadu. Diagram UML yang dimanfaatkan dalam pemodelan sistem ini meliputi:
+
+\subsection{Use Case Diagram}
+\label{sec:teori_usecase}
+\textit{Use case diagram} menggambarkan fungsionalitas sistem dari perspektif pengguna luar (aktor) (Pressman, 2019). Diagram ini mendefinisikan batasan sistem (\textit{system boundary}) serta interaksi antara empat aktor operasional (Manager, Admin, Kasir, dan Petugas Gudang) dengan layanan yang disediakan sistem. Hubungan antar-use case dapat diperluas menggunakan relasi \textit{include} (keharusan pemanggilan proses lain) maupun \textit{extend} (penambahan perilaku bersyarat).
+
+\subsection{Robustness Diagram}
+\label{sec:teori_robustness}
+Diagram ketahanan (\textit{robustness diagram}) merupakan teknik pemodelan khas dalam metodologi ICONIX Process yang berperan menghubungkan kebutuhan analisis (\textit{use case}) dengan perancangan arsitektur sistem (Rosenberg \& Stephens, 2007). Analisis ketahanan membedah skenario teks naratif ke dalam tiga kategori objek analisis:
+\begin{enumerate}
+    \item \textbf{Boundary Object (Objek Batas):} Merepresentasikan elemen antarmuka pengguna yang berinteraksi langsung dengan aktor luar, seperti formulir masukan, layar kasir, dialog konfirmasi, dan tabel data.
+    \item \textbf{Control Object (Objek Pengendali):} Merepresentasikan logika bisnis sistem, pemrosesan aturan, validasi masukan data, kalkulasi harga dan stok, serta koordinasi alur kerja sebelum data disimpan.
+    \item \textbf{Entity Object (Objek Entitas):} Merepresentasikan entitas data bisnis dunia nyata yang menyimpan informasi secara persisten ke dalam basis data, seperti entitas Barang, Satuan, Nota Penjualan, dan Faktur Pemasok.
+\end{enumerate}
+
+Dalam penyusunannya, diagram ketahanan harus mematuhi empat aturan sintaksis koneksi dasar:
+\begin{enumerate}
+    \item Aktor hanya boleh berkomunikasi langsung dengan objek batas (\textit{boundary}).
+    \item Objek batas (\textit{boundary}) tidak boleh berkomunikasi langsung dengan objek batas lainnya.
+    \item Objek entitas (\textit{entity}) tidak boleh berkomunikasi langsung dengan objek entitas lainnya.
+    \item Objek batas (\textit{boundary}) dan objek entitas (\textit{entity}) tidak boleh terhubung langsung tanpa melalui perantara objek pengendali (\textit{control}).
+\end{enumerate}
+
+\subsection{Sequence Diagram}
+\label{sec:teori_sequence}
+\textit{Sequence diagram} menggambarkan interaksi dinamis antarobjek yang tersusun berdasarkan urutan waktu (Dennis dkk., 2015). Diagram ini mendokumentasikan pengiriman pesan (\textit{messages}), pemanggilan metode, dan pengembalian nilai (\textit{return value}) antarkomponen perangkat lunak saat mengeksekusi skenario fungsional tertentu. \textit{Sequence diagram} menjadi landasan teknis dalam mendefinisikan tanda tangan metode (\textit{method signature}) pada kelas program.
+
+\subsection{Class Diagram}
+\label{sec:teori_class}
+\textit{Class diagram} memodelkan struktur statis sistem dengan menampilkan kelas-kelas perangkat lunak, atribut data, tipe data, metode operasional, serta hubungan relasi antarkelas (Booch dkk., 2007). Relasi yang digambarkan mencakup asosiasi, agregasi, komposisi, dependensi, dan kardinalitas relasi (\textit{multiplicity}). Dalam penelitian ini, diagram kelas menjadi acuan langsung dalam merancang skema tabel basis data relasional dan model objek ORM.
+
+\section{Pengertian Aplikasi Web}
+\label{sec:teori_aplikasi_web}
+
+Aplikasi web adalah perangkat lunak yang diakses oleh pengguna melalui peramban web (\textit{web browser}) melalui jaringan internet maupun intranet (Solichin, 2016). Aplikasi web menerapkan model arsitektur klien-peladen (\textit{client-server architecture}), di mana antarmuka pengguna dijalankan pada sisi klien (\textit{browser}) dan pemrosesan logika bisnis serta pengelolaan basis data ditangani oleh peladen web (\textit{web server}).
+
+Keunggulan utama aplikasi web terletak pada sifat kemudahan aksesibilitas tanpa memerlukan proses instalasi manual pada setiap komputer klien (\textit{zero-client installation}). Pembaruan sistem dan perbaikan logika bisnis dapat dilakukan secara terpusat pada peladen, sehingga seluruh stasiun kerja kasir maupun perangkat manajemen toko selalu menggunakan versi perangkat lunak yang sama secara konsisten.
+
+\section{Arsitektur Aplikasi Web Modern (Next.js dan App Router)}
+\label{sec:teori_nextjs}
+
+Next.js adalah kerangka kerja (\textit{framework}) pengembangan aplikasi web berbasis React yang dikembangkan untuk membangun aplikasi web berkinerja tinggi dan berskala produksi (Desamsetti \& Dekkati, 2021). Pada versi modern, Next.js memperkenalkan arsitektur \textit{App Router} yang memanfaatkan sistem perutean berbasis hierarki berkas dan direktori (\textit{file-system based routing}).
+
+Arsitektur \textit{App Router} membagi komponen antarmuka ke dalam dua paradigma rendering:
+\begin{enumerate}
+    \item \textbf{React Server Components (RSC):} Komponen yang dirender secara eksklusif pada sisi peladen (\textit{server-side}). Paradigma ini mengurangi ukuran berkas JavaScript yang harus diunduh oleh peramban klien, mempercepat waktu muat awal halaman, serta mengamankan akses langsung ke basis data tanpa mengekspos kredensial ke lingkungan klien.
+    \item \textbf{Client Components:} Komponen yang dideklarasikan menggunakan direktif \texttt{"use client"} dan dieksekusi pada peramban pengguna. Komponen ini digunakan khusus untuk menangani interaktivitas langsung, seperti penanganan masukan formulir kasir, manipulasi status antarmuka lokal (\textit{state}), dan pendengaran peristiwa pengguna (\textit{event listeners}).
+\end{enumerate}
+
+Selain itu, Next.js menyediakan \textit{Route Handlers} yang memungkinkan pembuatan titik akhir antarmuka pemrograman aplikasi (\textit{API routes}) RESTful secara modular di dalam pohon perutean yang sama, memfasilitasi komunikasi data asynchronous antara antarmuka kasir dan peladen.
+
+\section{TypeScript}
+\label{sec:teori_typescript}
+
+TypeScript adalah bahasa pemrograman tingkat tinggi berorientasi objek yang dikembangkan sebagai superset dari JavaScript (Haverbeke, 2018). TypeScript menambahkan fitur pengetikan statis opsional (\textit{static typing}), antarmuka (\textit{interfaces}), dan tipe data lanjutan pada kode JavaScript murni.
+
+Dalam pengembangan sistem transaksi ritel, penggunaan TypeScript memberikan keuntungan berupa pengecekan tipe data pada waktu kompilasi (\textit{compile-time type checking}). Fitur ini mencegah terjadinya kesalahan eksekusi pada waktu nyata (\textit{runtime error}), seperti konversi tipe data yang salah pada kuantitas persediaan barang, galat kalkulasi nilai desimal uang, atau ketidaksesuaian struktur objek transfer data (DTO) antara klien dan peladen.
+
+\section{Prisma ORM dan Transaksi Atomik Basis Data}
+\label{sec:teori_prisma}
+
+Prisma adalah perangkat lunak pemetaan objek-relasional (\textit{Object-Relational Mapping} / ORM) generasi baru untuk ekosistem Node.js dan TypeScript. Prisma memfasilitasi komunikasi antara kode aplikasi dengan sistem manajemen basis data relasional (RDBMS) PostgreSQL melalui model skema deklaratif yang menghasilkan pustaka klien bertipe statis (\textit{type-safe database client}).
+
+Karakteristik penting dari transaksi kasir dan mutasi persediaan adalah kepatuhan terhadap prinsip ACID (\textit{Atomicity, Consistency, Isolation, Durability}) (Silberschatz dkk., 2020; Date, 2019). Untuk menjamin integritas data, penelitian ini mengimplementasikan fitur \textit{interactive transactions} (\texttt{prisma.\$transaction}). Melalui mekanisme ini, serangkaian operasi basis data yang saling bergantung—seperti pembuatan catatan penjualan kasir, pencatatan rincian item, dan pengurangan saldo persediaan lokasi toko—dieksekusi sebagai satu kesatuan unit atomik. Apabila salah satu langkah mengalami kegagalan, seluruh perubahan data secara otomatis dibatalkan sepenuhnya (\textit{rollback}) sehingga konsistensi data tetap terjaga.
+
+\section{Autentikasi JWT dan Role-Based Access Control (RBAC)}
+\label{sec:teori_keamanan}
+
+Keamanan sistem informasi transaksi dan data persediaan dikelola menggunakan mekanisme autentikasi \textit{JSON Web Token} (JWT) (Jones dkk., 2015). JWT menyimpan klaim identitas sesi pengguna secara terenkripsi dan terverifikasi tanda tangan digital. Token sesi disimpan pada \textit{HTTP-Only Cookie} yang tidak dapat diakses melalui skrip sisi klien, sehingga melindungi sistem dari ancaman pencurian sesi melalui serangan skrip lintas situs (\textit{Cross-Site Scripting} / XSS).
+
+Pembatasan hak akses terhadap modul fungsional dan titik akhir API diatur menggunakan prinsip \textit{Role-Based Access Control} (RBAC) (Ferraiolo dkk., 2001). Hak otorisasi pengguna dikelompokkan ke dalam empat peran operasional:
+\begin{enumerate}
+    \item \textbf{Manager:} Memiliki wewenang penuh atas seluruh modul, termasuk manajemen akun pengguna, pengaturan toko, laporan keuangan, dan tutup buku.
+    \item \textbf{Admin:} Mengelola master data barang, konversi satuan, pemasok, transaksi penjualan, pesanan pembelian, pencocokan faktur beli, mutasi stok, dan laporan inventori.
+    \item \textbf{Kasir:} Dibatasi pada antarmuka transaksi penjualan kasir, pelunasan piutang, pencarian katalog barang, dan melihat saldo stok.
+    \item \textbf{Petugas Gudang:} Berwenang mengelola penerimaan barang dari pemasok, mutasi stok antarlokasi, stok opname, dan laporan inventori tanpa akses modul finansial maupun kasir.
+\end{enumerate}
+
+\section{Pengujian Perangkat Lunak (Black-Box Testing)}
+\label{sec:teori_blackbox}
+
+Pengujian fungsionalitas sistem dilakukan menggunakan metode \textit{Black-Box Testing} (Nidhra, 2012; Pressman, 2019). Metode ini berfokus pada pengujian perilaku eksternal sistem berdasarkan spesifikasi kebutuhan fungsional tanpa memeriksa alur logika internal kode program. Pengujian memvalidasi bahwa setiap masukan data yang diberikan menghasilkan luaran dan perubahan status sistem yang sesuai dengan aturan bisnis yang ditetapkan.
+
+Penyusunan kasus uji \textit{black-box} dalam penelitian ini menerapkan dua teknik perancangan kasus uji utama:
+\begin{enumerate}
+    \item \textbf{Equivalence Partitioning (EP):} Teknik yang membagi domain masukan ke dalam kelas-kelas data ekuivalen. Masukan dikelompokkan menjadi partisi valid (masukan yang memenuhi kriteria aturan bisnis) dan partisi tidak valid (masukan yang melanggar aturan bisnis atau batas tipe data). Setiap partisi diuji menggunakan perwakilan data guna menjamin cakupan uji yang optimal tanpa pengujian berulang.
+    \item \textbf{Boundary Value Analysis (BVA):} Teknik perancangan kasus uji yang menguji nilai data pada batas-batas ekstrem domain masukan (nilai minimum, tepat di bawah minimum, tepat di atas minimum, nilai nominal, tepat di bawah maksimum, nilai maksimum, dan tepat di atas maksimum). Teknik ini diterapkan untuk menguji batasan aturan bisnis toko, seperti validasi kuantitas jual bernilai nol, input kuantitas negatif, transaksi dengan kuantitas yang melebihi ketersediaan stok fisik etalase, serta rasio konversi satuan bernilai nol.
+\end{enumerate}
+
+% -------------------------------------------------------------------------
+% BAB III: METODOLOGI PENELITIAN
+% -------------------------------------------------------------------------
+\chapter{METODOLOGI PENELITIAN}
+
+Bab metodologi penelitian ini menguraikan langkah-langkah kerja rekayasa perangkat lunak menggunakan kerangka kerja ICONIX Process pada TB. AntiMahal Bangunan untuk menyelesaikan rumusan masalah yang telah ditetapkan. Metodologi penelitian terdiri atas tujuh tahapan utama, yaitu tahap \textit{requirements}, \textit{milestone 1: requirements review}, tahap \textit{analysis and preliminary design}, \textit{milestone 2: preliminary design review}, tahap \textit{detailed design}, \textit{milestone 3: critical design review}, serta tahap \textit{implementation and testing}. Kerangka alur metodologi pengembangan sistem disajikan pada Gambar \ref{fig:tahapan_pengembangan}, sedangkan kesinambungan masukan, proses kerja, dan luaran dirangkum pada Tabel \ref{tab:kesinambungan_iconix}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    box/.style={draw, rectangle, minimum width=4.0cm, minimum height=0.65cm, align=center, font=\footnotesize},
+    phase/.style={draw, rectangle, inner sep=0.35cm, font=\scriptsize\bfseries, align=center},
+    arrow/.style={-{Latex[length=2mm]}, thick},
+    darrow/.style={-{Latex[length=2mm]}, dashed, thick}
+]
+
+% Phase 1: Requirements Analysis
+\node[box] (fr) {Functional Requirements\\Identification};
+\node[box, below=0.35cm of fr] (dm) {Domain Modeling};
+\node[box, below=0.35cm of dm] (gui) {GUI Storyboarding};
+\node[box, below=0.35cm of gui] (uc) {Use Case Modeling};
+\node[box, below=0.35cm of uc] (m1) {Milestone 1 :\\Requirement Review};
+\node[phase, fit=(fr)(m1), label=above:{\textbf{Requirements Analysis}}] (p1) {};
+
+% Phase 2: Analysis and Preliminary Design
+\node[box, right=2.4cm of fr] (ra) {Robustness Analysis};
+\node[box, below=0.4cm of ra] (dmu) {Domain Modeling Update};
+\node[box, below=1.2cm of dmu] (m2) {Milestone 2 : Preliminary\\Design Review (PDR)};
+\node[phase, fit=(ra)(m2), label=above:{\textbf{Analysis and Preliminary Design}}] (p2) {};
+
+% Phase 3: Detailed Design
+\node[box, below=1.1cm of m1] (seq) {Sequence Diagram};
+\node[box, below=0.35cm of seq] (cls) {Class Diagram};
+\node[box, below=0.35cm of cls] (m3) {Milestone 3 :\\Critical Design Review (CDR)};
+\node[phase, fit=(seq)(m3), label=above:{\textbf{Detailed Design}}] (p3) {};
+
+% Phase 4: Implementation and Testing
+\node[box, right=2.4cm of seq] (cod) {Coding};
+\node[box, below=0.6cm of cod] (tst) {Testing};
+\node[phase, fit=(cod)(tst), label=above:{\textbf{Implementation and Testing}}] (p4) {};
+
+% Intra-phase Arrows
+\draw[arrow] (fr) -- (dm);
+\draw[arrow] (dm) -- (gui);
+\draw[arrow] (gui) -- (uc);
+\draw[arrow] (uc) -- (m1);
+
+\draw[arrow] (ra) -- (dmu);
+\draw[arrow] (dmu) -- (m2);
+
+\draw[arrow] (seq) -- (cls);
+\draw[arrow] (cls) -- (m3);
+
+\draw[arrow] (cod) -- (tst);
+
+% Inter-phase Arrows & Feedback Loops
+\draw[arrow] (dm.east) -- (dmu.west);
+\draw[darrow] (uc.east) -- (ra.west);
+\draw[darrow] (ra.south west) to[out=210, in=30] (gui.north east);
+\draw[darrow] (ra.south west) to[out=230, in=10] (uc.east);
+
+\draw[arrow] (m2.south) to[out=270, in=90] (seq.north);
+\draw[arrow] (m3.east) -- (cod.west);
+
+\end{tikzpicture}
+\caption{Tahapan Pengembangan Sistem dengan ICONIX Process}
+\label{fig:tahapan_pengembangan}
+\end{figure}
+
+Keterkaitan kesinambungan masukan, proses kerja, dan luaran metodologi ICONIX Process dirangkum pada Tabel \ref{tab:kesinambungan_iconix}.
+
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|p{2.6cm}|p{3.0cm}|p{4.0cm}|p{3.0cm}|}
+\caption{Matriks Masukan, Proses, dan Luaran Metodologi ICONIX Process} \label{tab:kesinambungan_iconix} \\
+\hline
+\rowcolor{headergray}
+\textbf{Tahap Pengembangan} & \textbf{Masukan (Input)} & \textbf{Aktivitas Proses Kerja} & \textbf{Rencana Luaran (Output)} \\
+\hline
+\endfirsthead
+
+\multicolumn{4}{c}%
+{{\bfseries Lanjutan Tabel \thetable\ -- Matriks Masukan, Proses, dan Luaran Metodologi ICONIX Process}} \\
+\hline
+\rowcolor{headergray}
+\textbf{Tahap Pengembangan} & \textbf{Masukan (Input)} & \textbf{Aktivitas Proses Kerja} & \textbf{Rencana Luaran (Output)} \\
+\hline
+\endhead
+
+\hline \multicolumn{4}{|r|}{{Bersambung ke halaman berikutnya}} \\ \hline
+\endfoot
+
+\hline
+\endlastfoot
+
+1. Identifikasi Kebutuhan (\textit{FR Identification}) & Pedoman wawancara dan lembar observasi operasional toko. & Menggali proses bisnis kasir, mutasi stok, dan siklus pasokan distributor bersama pemilik toko. & Dokumen SRS yang memuat klasifikasi kebutuhan fungsional dan non-fungsional. \\
+\hline
+2. Pemodelan Domain (\textit{Domain Modeling}) & Dokumen SRS hasil elisitasi kebutuhan. & Mengekstraksi kata benda (\textit{noun extraction}) untuk membangun glosarium istilah bisnis toko. & Diagram model domain awal yang memetakan struktur objek konseptual dunia nyata. \\
+\hline
+3. Purwarupa Antarmuka (\textit{GUI Storyboarding}) & Dokumen SRS hasil elisitasi kebutuhan. & Merancang tata letak visual layar (\textit{mockups}), navigasi antarmuka, dan elemen aksi untuk beberapa fitur operasional. & Rangkaian purwarupa antarmuka visual yang menjadi rujukan objek batas (\textit{boundary}). \\
+\hline
+4. Pemodelan Use Case (\textit{Use Case Modeling}) & Dokumen SRS dan purwarupa antarmuka GUI. & Mengidentifikasi calon aktor sistem dan menyusun naskah skenario alur normal serta alternatif. & Diagram \textit{use case} sistem dan naskah skenario interaksi pengguna. \\
+\hline
+5. Telaah Kebutuhan (\textit{Milestone 1: Requirement Review}) & Dokumen SRS, diagram domain awal, purwarupa GUI, dan naskah use case. & Meninjau kelengkapan proses bisnis toko dan kejelasan konsep bersama pemilik toko. & Persetujuan kebutuhan, model domain awal, dan purwarupa antarmuka tervalidasi. \\
+\hline
+6. Analisis Ketahanan (\textit{Robustness Analysis}) & Skenario use case dan purwarupa antarmuka GUI. & Membedah narasi use case ke dalam objek \textit{boundary}, \textit{control}, dan \textit{entity}. & Diagram \textit{robustness} untuk setiap alur skenario use case. \\
+\hline
+7. Pembaruan Model Domain (\textit{Domain Model Updating}) & Diagram \textit{robustness} dan diagram domain model awal. & Menyempurnakan model domain awal dengan entitas dan atribut baru hasil analisis. & Diagram model domain terbarukan (\textit{Updated Domain Model}). \\
+\hline
+8. Telaah Desain Awal (\textit{Milestone 2: PDR}) & Diagram \textit{robustness}, skenario use case, dan model domain terbarukan. & Mengevaluasi keterhubungan antarmuka pengguna dengan objek data via uji penelusuran. & Persetujuan desain awal yang menghubungkan analisis ke desain rinci. \\
+\hline
+9. Perancangan Sekuensial (\textit{Sequence Diagram}) & Diagram \textit{robustness} dan naskah skenario use case. & Menjabarkan urutan pesan dan mengalokasikan tanggung jawab metode (\textit{behavior allocation}). & Diagram sekuensial yang memuat alur normal dan alur alternatif. \\
+\hline
+10. Perancangan Kelas (\textit{Class Diagram}) & Model domain terbarukan dan alokasi metode diagram sekuensial. & Menetapkan atribut, tipe data, operasi metode, dan relasi kardinalitas antarkelas. & Diagram kelas terperinci sebagai cetak biru skema basis data dan pengkodean. \\
+\hline
+11. Telaah Desain Kritis (\textit{Milestone 3: CDR}) & Diagram sekuensial, diagram kelas, dan rancangan skema basis data. & Memverifikasi kontinuitas pesan dan kelayakan teknis sebelum penulisan kode. & Persetujuan arsitektur teknis untuk memulai implementasi kode. \\
+\hline
+12. Implementasi (\textit{Coding}) & Diagram kelas, diagram sekuensial, dan skema basis data. & Membangun aplikasi web menggunakan Next.js, Prisma ORM, dan PostgreSQL. & Aplikasi sistem informasi kasir dan stok fungsional. \\
+\hline
+13. Pengujian (\textit{Testing}) & Aplikasi web fungsional, dokumen SRS, dan skenario use case. & Mengeksekusi pengujian fungsionalitas sistem menggunakan metode \textit{Black Box Testing}. & Laporan hasil evaluasi pengujian \textit{black box} sistem informasi. \\
+\hline
+\end{longtable}
+
+\section{Tahap Requirements}
+\label{sec:tahap_requirements}
+
+Tahap \textit{requirements} menggali dan merumuskan kebutuhan fungsional, aturan bisnis operasional, objek domain awal, purwarupa layar, serta skenario interaksi pengguna untuk sistem informasi TB. AntiMahal Bangunan sesuai tahapan ICONIX Process pada Bab II. Tahap ini terdiri atas empat aktivitas berurutan:
+
+\subsection{Identifikasi Kebutuhan Fungsional}
+\label{sec:req_id}
+Identifikasi kebutuhan fungsional bertujuan menyusun Spesifikasi Kebutuhan Perangkat Lunak (\textit{Software Requirements Specification}/SRS) beserta delapan klausul aturan bisnis operasional (BR-01 hingga BR-08) yang harus ditegakkan sistem. Penggalian kebutuhan pada TB. AntiMahal Bangunan dilakukan melalui dua cara:
+\begin{enumerate}
+    \item \textbf{Wawancara:} Dilakukan bersama pemilik TB. AntiMahal Bangunan pada Agustus 2026 untuk merumuskan fitur sistem baru yang diinginkan, pembagian hak akses empat peran, aturan konversi satuan bertingkat, pemisahan lokasi stok \texttt{Toko} dan \texttt{Gudang}, serta alur pencocokan dokumen pengadaan pemasok. Rincian tanya jawab wawancara didokumentasikan pada Lampiran 2.
+    \item \textbf{Observasi:} Dilakukan dengan mengamati transaksi di meja kasir dan bongkar muat di gudang TB. AntiMahal Bangunan untuk memverifikasi alur fisik barang dan titik rawan selisih stok.
+\end{enumerate}
+Rangkuman hasil wawancara dan observasi dituangkan menjadi daftar \textit{user story} per peran pengguna (US-01 hingga US-08) serta tabel SRS fungsional (SRS-01 hingga SRS-08) yang terpadu dengan delapan aturan bisnis toko (BR-01 hingga BR-08) untuk menjawab Rumusan Masalah 1.
+
+\subsection{Pemodelan Domain Awal}
+\label{sec:domain_model}
+Dari daftar kebutuhan SRS pada Subbab \ref{sec:req_id}, dilakukan ekstraksi kata benda (\textit{noun extraction}) untuk menemukan objek bisnis utama pada TB. AntiMahal Bangunan beserta hubungan dasarnya. Luaran tahapan ini adalah diagram Model Domain Awal (\textit{Initial Domain Model}) tanpa atribut maupun metode sebagai glosarium konsep bersama.
+
+\subsection{Purwarupa Antarmuka (GUI Storyboarding)}
+\label{sec:gui_storyboard}
+Berdasarkan SRS pada Subbab \ref{sec:req_id}, disusun purwarupa antarmuka layar (\textit{GUI storyboard}) untuk memvisualisasikan tampilan dan interaksi pengguna TB. AntiMahal Bangunan sebelum penulisan skenario \textit{use case}. Aktivitas yang dilakukan meliputi perancangan sketsa tiap layar utama (login, kasir POS, pembayaran dan struk, master barang dan satuan, pengadaan pemasok, serta mutasi stok), penetapan elemen aksi, dan identifikasi kondisi galat. Nama setiap layar menjadi rujukan langsung bagi objek batas (\textit{boundary}) pada tahap analisis ketahanan.
+
+\subsection{Pemodelan Use Case}
+\label{sec:use_case}
+Mengacu pada SRS (Subbab \ref{sec:req_id}) dan purwarupa layar (Subbab \ref{sec:gui_storyboard}), tahap ini memetakan empat aktor operasional TB. AntiMahal Bangunan—yaitu \textit{Manager}, \textit{Admin}, \textit{Kasir}, dan \textit{Petugas Gudang}—terhadap layanan sistem. Luaran tahap ini mencakup tabel pemetaan aktor dan fungsi, \textit{Use Case Diagram}, serta naskah skenario (\textit{use case story}) per fungsi yang memuat alur normal (\textit{basic course}) dan alur alternatif (\textit{alternate course}).
+
+\section{Milestone 1: Requirements Review}
+\label{sec:milestone1}
+
+Evaluasi Milestone 1 merupakan gerbang tinjauan pertama sesuai alur ICONIX Process pada Bab II. Pada tahap ini dilakukan penelaahan bersama pemilik TB. AntiMahal Bangunan terhadap SRS dan aturan bisnis (Subbab \ref{sec:req_id}), Model Domain Awal (Subbab \ref{sec:domain_model}), purwarupa antarmuka (Subbab \ref{sec:gui_storyboard}), serta \textit{Use Case Diagram} dan naskah skenario (Subbab \ref{sec:use_case}). Persetujuan pada Milestone 1 memastikan seluruh fitur dan kebijakan toko telah tepat sebelum masuk tahap analisis.
+
+\section{Tahap Analysis dan Preliminary Design}
+\label{sec:analysis_prelim}
+
+Tahap \textit{Analysis and Preliminary Design} menghubungkan kebutuhan fungsional dan skenario \textit{use case} dengan rancangan objek sistem TB. AntiMahal Bangunan melalui dua aktivitas:
+
+\subsection{Analisis Ketahanan (Robustness Analysis)}
+\label{sec:robustness}
+Setiap naskah skenario \textit{use case} dari Subbab \ref{sec:use_case} dibedah menjadi tiga kelompok objek sesuai aturan sintaksis diagram ketahanan pada Bab II: objek batas (\textit{boundary}) dari layar \textit{GUI storyboard}, objek pengendali (\textit{control}) untuk validasi aturan bisnis dan perhitungan konversi, serta objek entitas (\textit{entity}) dari Model Domain Awal. Luaran tahap ini adalah \textit{Robustness Diagram} untuk seluruh \textit{use case} TB. AntiMahal Bangunan.
+
+\subsection{Pemutakhiran Model Domain (Domain Modeling Update)}
+\label{sec:domain_update}
+Entitas dan atribut baru yang terungkap selama penyusunan \textit{Robustness Diagram} pada Subbab \ref{sec:robustness}—seperti pemisahan lokasi stok dan rincian baris transaksi—ditambahkan ke Model Domain Awal. Luaran tahap ini adalah diagram Model Domain Terbarukan (\textit{Updated Domain Model}) yang memuat atribut inti tiap entitas tanpa operasi metode.
+
+\section{Milestone 2: Preliminary Design Review (PDR)}
+\label{sec:milestone2}
+
+Evaluasi Milestone 2 menelaah keterlacakan antara SRS, \textit{Robustness Diagram} (Subbab \ref{sec:robustness}), skenario \textit{use case} (Subbab \ref{sec:use_case}), purwarupa layar (Subbab \ref{sec:gui_storyboard}), dan Model Domain Terbarukan (Subbab \ref{sec:domain_update}). Evaluasi ini memastikan seluruh objek batas berada pada level layar, seluruh logika memiliki pengendali, dan seluruh entitas data konsisten sebelum masuk tahap desain rinci.
+
+\section{Tahap Detailed Design}
+\label{sec:detailed_design}
+
+Tahap \textit{Detailed Design} menerjemahkan hasil analisis awal TB. AntiMahal Bangunan menjadi cetak biru teknis berorientasi objek melalui dua kegiatan:
+
+\subsection{Perancangan Sekuensial (Sequence Diagram)}
+\label{sec:sequence}
+Berdasarkan \textit{Robustness Diagram} (Subbab \ref{sec:robustness}) dan skenario \textit{use case} (Subbab \ref{sec:use_case}), disusun satu \textit{Sequence Diagram} terpadu per \textit{use case} untuk menjabarkan urutan pengiriman pesan pada transaksi TB. AntiMahal Bangunan, baik alur normal maupun alur alternatif. Setiap objek pengendali dialokasikan menjadi metode konkret pada kelas target (\textit{behavior allocation}).
+
+\subsection{Perancangan Diagram Kelas (Class Diagram)}
+\label{sec:class_diag}
+Berdasarkan Model Domain Terbarukan (Subbab \ref{sec:domain_update}) dan alokasi metode dari \textit{Sequence Diagram} (Subbab \ref{sec:sequence}), disusun \textit{Class Diagram} sistem TB. AntiMahal Bangunan yang merinci visibilitas atribut, tipe data, operasi metode, dan kardinalitas relasi antarobjek sebagai cetak biru skema basis data PostgreSQL dan pengodean.
+
+\section{Milestone 3: Critical Design Review (CDR)}
+\label{sec:milestone3}
+
+Evaluasi Milestone 3 memeriksa kelayakan teknis \textit{Sequence Diagram} (Subbab \ref{sec:sequence}), \textit{Class Diagram} (Subbab \ref{sec:class_diag}), dan rancangan skema basis data Prisma sebelum penulisan kode dimulai. Penelaahan memastikan kontinuitas pesan, ketepatan tipe data, dan kesiapan blok transaksi atomik.
+
+\section{Tahap Implementation dan Testing}
+\label{sec:impl_testing}
+
+Tahap implementasi dan pengujian menerjemahkan rancangan desain teknis ke dalam aplikasi web fungsional serta memverifikasi kepatuhan sistem terhadap aturan bisnis TB. AntiMahal Bangunan.
+
+\subsection{Implementasi Kode Program (Coding)}
+\label{sec:coding}
+Berdasarkan \textit{Class Diagram} (Subbab \ref{sec:class_diag}) dan \textit{Sequence Diagram} (Subbab \ref{sec:sequence}) yang disetujui pada Milestone 3, kode program aplikasi web TB. AntiMahal Bangunan dibangun dengan rancangan teknis berikut:
+\begin{enumerate}
+    \item \textbf{Bahasa dan Framework:} TypeScript 5 pada Next.js 16 (App Router dengan berkas \texttt{proxy.ts}) dan React 19 untuk memisahkan antarmuka klien (\textit{Client Components}) dan rute API peladen (\textit{Route Handlers}).
+    \item \textbf{ORM dan Basis Data:} Prisma ORM 7 terhubung ke PostgreSQL dengan skema deklaratif bertipe statis.
+    \item \textbf{Keamanan dan Hak Akses:} Autentikasi JWT pada \textit{HTTP-Only Cookie} serta pembatasan akses RBAC bagi \textit{Manager}, \textit{Admin}, \textit{Kasir}, dan \textit{Petugas Gudang}.
+    \item \textbf{Transaksi Atomik:} Eksekusi checkout kasir, penerimaan barang, dan mutasi stok di dalam \texttt{prisma.\$transaction} untuk menjaga integritas saldo stok.
+\end{enumerate}
+
+\subsection{Prosedur Code Review, Pengujian Unit, dan Pengujian Black-Box}
+\label{sec:testing}
+Sesuai tahapan verifikasi pada Bab II, pemeriksaan implementasi sistem TB. AntiMahal Bangunan mencakup tiga lapisan:
+\begin{enumerate}
+    \item \textbf{Code Review dan Pemutakhiran Model:} Kode sumber diperiksa silang terhadap \textit{Sequence Diagram}, \textit{Class Diagram}, dan aturan bisnis (BR-01 hingga BR-08) untuk menutup ketidaksesuaian antara desain dan implementasi.
+    \item \textbf{Pengujian Unit (\textit{Design-Driven Unit Testing}):} Skenario uji otomatis diturunkan dari objek pengendali pada \textit{Robustness Diagram} guna menguji fungsi hak akses RBAC, konversi satuan, validasi stok \texttt{Toko}, pembaruan status PO, pencocokan faktur beli, dan mutasi stok antarlokasi.
+    \item \textbf{Pengujian Black-Box:} Pengujian perilaku fungsional sistem berdasarkan SRS dan skenario \textit{use case} menggunakan teknik \textit{Equivalence Partitioning} (EP) untuk partisi masukan valid maupun tidak valid serta \textit{Boundary Value Analysis} (BVA) pada batas ekstrem seperti stok kurang dan rasio konversi nol.
+\end{enumerate}
+
+\subsection{Pengukuran Pemenuhan Aturan Bisnis}
+\label{sec:pengukuran_pemenuhan}
+Untuk menjawab Rumusan Masalah 3 (RQ3), setiap kasus uji \textit{black-box} dipetakan ke delapan aturan bisnis toko (BR-01 hingga BR-08). Hasil eksekusi dicatat dengan status Lulus (\textit{Pass}) bila keluaran sesuai harapan atau Gagal (\textit{Fail}) bila terjadi penyimpangan.
+
+Tingkat pemenuhan aturan bisnis dihitung menggunakan Persamaan \ref{eq:persentase_pemenuhan}:
+\begin{equation}
+\label{eq:persentase_pemenuhan}
+P_{\text{pemenuhan}} = \frac{N_{\text{lulus}}}{N_{\text{total}}} \times 100\%
+\end{equation}
+Keterangan:
+\begin{tabbing}
+\hspace*{0.5cm} \= $P_{\text{pemenuhan}}$ \hspace{1.5cm} \= : Persentase tingkat pemenuhan aturan bisnis toko (\%) \\
+\> $N_{\text{lulus}}$ \> : Jumlah kasus uji aturan bisnis yang memperoleh status lulus (\textit{Pass}) \\
+\> $N_{\text{total}}$ \> : Total keseluruhan kasus uji validasi aturan bisnis yang dieksekusi
+\end{tabbing}
+
+Kriteria keberhasilan tercapai apabila sistem memperoleh persentase pemenuhan $100\%$ pada seluruh kasus uji aturan bisnis kritis. Ringkasan hasil pengujian disajikan pada Bab IV dan spesifikasi lengkap kasus uji dicantumkan pada Lampiran 3.
+
+% =========================================================================
+% BAB IV: HASIL DAN PEMBAHASAN
+% Sistem Informasi Kasir, Stok Multi-Satuan, dan Pengadaan dari Pemasok
+% TB. AntiMahal Bangunan
+% =========================================================================
+
+% =========================================================================
+% BAB IV: HASIL DAN PEMBAHASAN
+% Sistem Informasi Kasir, Stok Multi-Satuan, dan Pengadaan dari Pemasok
+% TB. AntiMahal Bangunan
+% =========================================================================
+
+\chapter{HASIL DAN PEMBAHASAN}
+
+Bab ini menyajikan seluruh hasil perancangan, implementasi, peninjauan kode, dan pengujian sistem informasi kasir, stok multi-satuan, dan pengadaan pemasok TB. AntiMahal Bangunan. Urutan pembahasan mengikuti persis alur metodologi ICONIX Process pada Bab III, mulai dari tahap \textit{requirements} hingga tahap implementasi dan pengujian.
+
+% -------------------------------------------------------------------------
+\section{Tahap Requirements}
+\label{sec:bab4_requirements}
+
+\subsection{Hasil Identifikasi Kebutuhan Fungsional}
+\label{sec:bab4_req_id}
+Wawancara bersama pemilik TB. AntiMahal Bangunan dan observasi operasional toko dilaksanakan pada Agustus 2026 di Semarang (rincian tanya jawab wawancara dicantumkan pada Lampiran 2). Berdasarkan rangkuman wawancara, pemilik toko menginginkan sebuah aplikasi web terpadu untuk menggantikan pencatatan terpisah dengan kemampuan berikut: membatasi akses staf ke dalam empat peran (\textit{Manager}, \textit{Admin}, \textit{Kasir}, dan \textit{Petugas Gudang}), mengelola katalog barang beserta konversi satuan kemasan besar ke satuan eceran (seperti semen sak ke kilogram dan paku dus 100 ons ke ons), memisahkan pencatatan saldo etalase \texttt{Toko} dari cadangan \texttt{Gudang}, memproses transaksi kasir yang langsung memotong stok \texttt{Toko} dan menolak penjualan bila stok etalase kurang, mencatat mutasi pemindahan barang antara \texttt{Gudang} dan \texttt{Toko}, serta mencocokkan surat jalan penerimaan barang (GRN) terhadap pesanan pembelian (PO) dan faktur tagihan pemasok.
+
+Keinginan pemilik toko untuk sistem baru dirumuskan ke dalam delapan \textit{user story} berdasarkan empat peran pengguna pada Tabel \ref{tab:user_story}.
+
+\begin{table}[htbp]
+\centering
+\caption{Daftar \textit{User Story} Sistem Informasi TB. AntiMahal Bangunan}
+\label{tab:user_story}
+\small
+\begin{tabularx}{\textwidth}{|c|p{2.3cm}|X|}
+\hline
+\rowcolor{headergray}
+\textbf{Kode} & \textbf{Peran} & \textbf{Pernyataan \textit{User Story}} \\
+\hline
+US-01 & Manager & Sebagai Manager, saya ingin mengatur akun pengguna, hak akses empat peran (\textit{Manager}, \textit{Admin}, \textit{Kasir}, \textit{Petugas Gudang}), pengaturan toko, serta laporan tutup buku, agar setiap staf hanya mengakses modul sesuai tanggung jawabnya. \\
+\hline
+US-02 & Admin & Sebagai Admin, saya ingin mengelola master barang, kategori, pemasok, batas stok minimum, dan variasi satuan beserta faktor konversi ($K > 0$), agar seluruh persediaan tercatat seragam dalam satuan dasar terkecil. \\
+\hline
+US-03 & Kasir & Sebagai Kasir, saya ingin memproses penjualan pada layar kasir dengan pemilihan satuan jual terkonversi otomatis dan pencetakan nota bernomor urut bulanan, agar transaksi berlangsung cepat dan nilai faktur historis tetap utuh saat harga berubah. \\
+\hline
+US-04 & Kasir & Sebagai Kasir, saya ingin sistem memotong saldo etalase \texttt{Toko} secara atomik dan menolak pembayaran bila stok \texttt{Toko} tidak mencukupi, agar saldo etalase tidak pernah minus maupun berselisih. \\
+\hline
+US-05 & Admin & Sebagai Admin, saya ingin menerbitkan pesanan pembelian (PO) kepada pemasok secara terdata, agar daftar barang dan harga pesan menjadi acuan resmi saat pengiriman tiba. \\
+\hline
+US-06 & Petugas Gudang & Sebagai Petugas Gudang, saya ingin mencatat penerimaan barang (GRN) berdasarkan referensi PO dengan konversi satuan beli otomatis ke saldo \texttt{Gudang}, agar stok cadangan bertambah akurat sesuai barang fisik yang diterima. \\
+\hline
+US-07 & Admin & Sebagai Admin, saya ingin mencocokkan faktur tagihan pemasok terhadap dokumen GRN sebelum dicatat sebagai hutang dagang, agar tidak terjadi salah bayar akibat selisih kuantitas atau nominal. \\
+\hline
+US-08 & Petugas Gudang & Sebagai Petugas Gudang, saya ingin memantau peringatan batas stok minimum dan mencatat mutasi pemindahan stok dari \texttt{Gudang} ke \texttt{Toko} (dan sebaliknya), agar pengisian ulang etalase terdokumentasi dengan jelas. \\
+\hline
+\end{tabularx}
+\end{table}
+
+Dari delapan \textit{user story} pada Tabel \ref{tab:user_story} dan rincian wawancara pada Lampiran 2, disusun delapan Spesifikasi Kebutuhan Perangkat Lunak (\textit{Software Requirements Specification}/SRS) yang terpadu langsung dengan delapan aturan bisnis operasional toko (BR-01 hingga BR-08) untuk menjawab Rumusan Masalah 1 (Tabel \ref{tab:srs_fungsional}).
+
+\begin{table}[htbp]
+\centering
+\caption{Spesifikasi Kebutuhan Fungsional (SRS) dan Pemetaan Aturan Bisnis TB. AntiMahal Bangunan}
+\label{tab:srs_fungsional}
+\small
+\begin{tabularx}{\textwidth}{|c|p{1.6cm}|p{2.1cm}|X|}
+\hline
+\rowcolor{headergray}
+\textbf{No} & \textbf{Kode SRS} & \textbf{Aturan Bisnis} & \textbf{Spesifikasi Kebutuhan Fungsional dan Kebijakan Toko} \\
+\hline
+1 & SRS-01 & BR-02 (Satuan) & Sistem menyediakan pengelolaan master barang, kategori, pemasok, batas stok minimum, dan variasi satuan dengan penyimpanan saldo pada satuan dasar terkecil (\textit{base unit}) serta faktor konversi tetap ($K > 0$). \\
+\hline
+2 & SRS-02 & BR-01 (RBAC) & Sistem membatasi akses halaman dan API di sisi peladen bagi empat peran: \textit{Kasir} (POS, piutang, lihat stok), \textit{Petugas Gudang} (GRN, mutasi, opname, laporan inventori), \textit{Admin} (master data, pembelian, transaksi), dan \textit{Manager} (akses penuh termasuk manajemen pengguna, pengaturan toko, dan tutup buku). \\
+\hline
+3 & SRS-03 & BR-06 (Snapshot), BR-07 (Dokumen) & Sistem memfasilitasi transaksi penjualan kasir, pemilihan satuan jual, validasi pembayaran tunai/non-tunai, perekaman snapshot \texttt{harga}, \texttt{qty}, \texttt{satuanId}, \texttt{total}, dan catatan konversi pada rincian faktur, serta penomoran bulanan otomatis (\texttt{KODE/MMYY/XXXXX}). \\
+\hline
+4 & SRS-04 & BR-02 (Satuan) & Sistem menghitung konversi kuantitas penjualan dan penerimaan barang ke satuan dasar terkecil ($\Delta\text{Stok} = \text{qty} \times K$) secara otomatis. \\
+\hline
+5 & SRS-05 & BR-03 (Lokasi), BR-04 (Validasi) & Sistem memisahkan saldo fisik lokasi \texttt{Toko} dan \texttt{Gudang}, memeriksa ketersediaan stok \texttt{Toko} sebelum checkout, serta menolak transaksi bila keranjang kosong, uang tunai kurang, atau stok \texttt{Toko} tidak mencukupi (meskipun stok \texttt{Gudang} tersedia). \\
+\hline
+6 & SRS-06 & BR-05 (Atomik) & Sistem mengeksekusi pencatatan faktur penjualan, rincian transaksi, dan pemotongan stok \texttt{Toko} dalam satu transaksi atomik basis data (\textit{all-or-nothing}). \\
+\hline
+7 & SRS-07 & BR-08 (Faktur) & Sistem mendukung penerbitan PO, pencatatan GRN yang menambah saldo lokasi \texttt{Gudang} sesuai rasio konversi satuan beli sekaligus memperbarui status PO, serta pencocokan nominal faktur beli pemasok terhadap total GRN. \\
+\hline
+8 & SRS-08 & BR-03 (Lokasi), BR-05 (Atomik) & Sistem menyediakan pencatatan mutasi stok antarlokasi (\texttt{Gudang} ke \texttt{Toko} atau sebaliknya) yang mengurangi saldo asal dan menambah saldo tujuan dalam satu transaksi atomik bernomor \texttt{MAB/MMYY/XXXXX}. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Hasil Pemodelan Domain Awal}
+\label{sec:bab4_domain_awal}
+Ekstraksi kata benda (\textit{noun extraction}) dari SRS pada Tabel \ref{tab:srs_fungsional} mengidentifikasi delapan konsep objek bisnis inti pada TB. AntiMahal Bangunan: \texttt{User}, \texttt{Kategori}, \texttt{Satuan}, \texttt{Barang}, \texttt{Supplier}, \texttt{FakturJual}, \texttt{PurchaseOrder}, dan \texttt{PenerimaanBarang}. Sesuai tahapan pemodelan domain awal pada Bab II, diagram hanya menampilkan nama kelas dan asosiasi dasarnya tanpa atribut, tipe data, maupun metode; entitas tambahan seperti pemisahan lokasi stok dan rincian baris transaksi akan diungkap pada tahap analisis ketahanan. Model Domain Awal disajikan pada Gambar \ref{fig:initial_domain}.
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.92\textwidth]{fig_4_6_initial_domain.png}{Model Domain Awal TB. AntiMahal Bangunan}
+\caption{Model Domain Awal (\textit{Initial Domain Model}) TB. AntiMahal Bangunan}
+\label{fig:initial_domain}
+\end{figure}
+
+\subsection{Hasil Perancangan Purwarupa Antarmuka (GUI Storyboard)}
+\label{sec:bab4_gui_storyboard}
+Enam purwarupa layar utama dirancang sebelum pemodelan \textit{use case} sebagai rujukan langsung objek batas (\textit{boundary}). Setiap layar diuraikan bersama sketsa antarmukanya sebagai berikut:
+
+\paragraph{1. Layar Autentikasi (\texttt{LayarLogin})}
+Halaman \texttt{/login} menyediakan kolom masukan \texttt{loginId} dan kata sandi untuk seluruh pengguna. Setelah kredensial diverifikasi, sistem menerbitkan sesi JWT dan mengarahkan peran \textit{Kasir} ke \texttt{/cashier}, sedangkan \textit{Manager}, \textit{Admin}, dan \textit{Petugas Gudang} diarahkan ke \texttt{/admin} (Gambar \ref{fig:gui_1_login}).
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.72\textwidth]{fig_4_gui_1_login.png}{GUI Storyboard LayarLogin}
+\caption{GUI Storyboard: \texttt{LayarLogin} (\texttt{/login})}
+\label{fig:gui_1_login}
+\end{figure}
+
+\paragraph{2. Layar Penjualan Kasir (\texttt{LayarPOSKasir})}
+Halaman \texttt{/cashier} menampilkan kolom pencarian nama/kode/barcode barang, kartu katalog dengan saldo aktual lokasi \texttt{Toko}, pilihan variasi satuan jual yang langsung mengonversi kuantitas ke satuan dasar, indikator batas stok minimum, serta panel keranjang belanja dengan tombol bayar (Gambar \ref{fig:gui_2_pos}).
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.9\textwidth]{fig_4_gui_2_pos.png}{GUI Storyboard LayarPOSKasir}
+\caption{GUI Storyboard: \texttt{LayarPOSKasir} (\texttt{/cashier})}
+\label{fig:gui_2_pos}
+\end{figure}
+
+\paragraph{3. Dialog Pembayaran dan Struk Faktur (\texttt{DialogKonfirmasiBayar} dan \texttt{StrukFakturView})}
+Saat tombol bayar ditekan, sistem membuka \texttt{DialogKonfirmasiBayar} untuk memilih metode pembayaran (\textit{Tunai}, \textit{Debit}, \textit{Piutang}, atau \textit{BayarDitempat}), mengisi nominal tunai, dan menghitung kembalian. Apabila nominal tunai kurang dari total tagihan, tombol konfirmasi dikunci. Setelah transaksi berhasil, sistem menampilkan \texttt{StrukFakturView} bernomor \texttt{FJ/MMYY/XXXXX} siap cetak (Gambar \ref{fig:gui_3_bayar_struk}).
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.9\textwidth]{fig_4_gui_3_bayar_struk.png}{GUI Storyboard DialogKonfirmasiBayar dan StrukFakturView}
+\caption{GUI Storyboard: \texttt{DialogKonfirmasiBayar} dan \texttt{StrukFakturView}}
+\label{fig:gui_3_bayar_struk}
+\end{figure}
+
+\paragraph{4. Formulir Master Barang dan Satuan (\texttt{FormMasterBarang} dan \texttt{FormMasterSatuan})}
+Halaman \texttt{/admin/inventory} dan \texttt{/admin/master/satuan} digunakan oleh \textit{Manager} dan \textit{Admin} untuk mendaftarkan nama barang, kategori, variasi satuan beserta rasio konversi ($K > 0$), harga beli, harga jual (HET), batas stok minimum, dan saldo awal lokasi \texttt{Toko} (Gambar \ref{fig:gui_4_master}).
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.9\textwidth]{fig_4_gui_4_master.png}{GUI Storyboard FormMasterBarang dan FormMasterSatuan}
+\caption{GUI Storyboard: \texttt{FormMasterBarang} dan \texttt{FormMasterSatuan}}
+\label{fig:gui_4_master}
+\end{figure}
+
+\paragraph{5. Formulir Pengadaan Pemasok (\texttt{FormPurchaseOrder}, \texttt{FormPenerimaanBarang}, dan \texttt{FormFakturBeli})}
+Rangkaian halaman di bawah \texttt{/admin/pembelian/*} menangani siklus pengadaan: \textit{Manager} atau \textit{Admin} menerbitkan PO, \textit{Petugas Gudang} memilih referensi PO pada GRN untuk memverifikasi muatan fisik serta menambah saldo \texttt{Gudang} sesuai rasio konversi satuan beli, lalu \textit{Manager} atau \textit{Admin} mencocokkan nominal tagihan faktur pemasok terhadap total GRN (Gambar \ref{fig:gui_5_pengadaan}).
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.9\textwidth]{fig_4_gui_5_pengadaan.png}{GUI Storyboard FormPO, FormPenerimaanBarang, dan FormFakturBeli}
+\caption{GUI Storyboard: \texttt{FormPurchaseOrder}, \texttt{FormPenerimaanBarang}, dan \texttt{FormFakturBeli}}
+\label{fig:gui_5_pengadaan}
+\end{figure}
+
+\paragraph{6. Formulir Mutasi Stok Antarlokasi (\texttt{FormMutasiStok})}
+Halaman \texttt{/admin/gudang/mutasi} dipakai oleh \textit{Petugas Gudang}, \textit{Admin}, dan \textit{Manager} untuk memindahkan saldo barang antara \texttt{Gudang} dan \texttt{Toko}. Layar menampilkan saldo aktual kedua lokasi, pilihan arah transfer, input kuantitas, dan riwayat dokumen bernomor \texttt{MAB/MMYY/XXXXX} (Gambar \ref{fig:gui_6_mutasi}).
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.9\textwidth]{fig_4_gui_6_mutasi.png}{GUI Storyboard FormMutasiStok}
+\caption{GUI Storyboard: \texttt{FormMutasiStok} (\texttt{/admin/gudang/mutasi})}
+\label{fig:gui_6_mutasi}
+\end{figure}
+
+\subsection{Hasil Pemodelan Use Case}
+\label{sec:bab4_use_case}
+Pemetaan empat aktor operasional (\textit{Manager}, \textit{Admin}, \textit{Kasir}, dan \textit{Petugas Gudang}) terhadap tujuh \textit{use case} sistem dirangkum pada Tabel \ref{tab:aktor_usecase} dan divisualisasikan pada \textit{Use Case Diagram} (Gambar \ref{fig:use_case_diagram}). Peringatan batas stok minimum (\texttt{minStok}) dimodelkan sebagai perilaku evaluasi di dalam UC-02 dan UC-03, bukan sebagai \textit{use case} mandiri.
+
+\begin{table}[htbp]
+\centering
+\caption{Matriks Pemetaan Aktor dan Use Case Sistem TB. AntiMahal Bangunan}
+\label{tab:aktor_usecase}
+\small
+\begin{tabularx}{\textwidth}{|c|p{2.7cm}|p{3.9cm}|X|}
+\hline
+\rowcolor{headergray}
+\textbf{No} & \textbf{Aktor} & \textbf{Kode \& Nama Use Case} & \textbf{Ringkasan Interaksi Operasional} \\
+\hline
+1 & Manager, Admin, Kasir, Petugas Gudang & UC-01: Autentikasi Pengguna dan Otorisasi RBAC & Masuk menggunakan kredensial \texttt{User}, menerbitkan sesi JWT berbasis peran, dan memblokir rute terlarang. \\
+\hline
+2 & Manager, Admin & UC-02: Pengelolaan Master Data dan Konversi Satuan & Mengelola \texttt{Barang}, \texttt{Kategori}, rasio konversi \texttt{Satuan}, \texttt{Supplier}, dan saldo awal \texttt{StokBarang}. \\
+\hline
+3 & Manager, Admin, Kasir & UC-03: Transaksi Penjualan Kasir (POS) & Memilih \texttt{Barang} dan \texttt{Satuan}, memvalidasi stok \texttt{Toko}, memotong stok atomik, dan menerbitkan \texttt{FakturJual}. \\
+\hline
+4 & Manager, Admin & UC-04: Penerbitan Pesanan Pembelian (PO) & Menerbitkan dokumen \texttt{PurchaseOrder} dan \texttt{PurchaseOrderDetail} kepada \texttt{Supplier}. \\
+\hline
+5 & Manager, Admin, Petugas Gudang & UC-05: Penerimaan Barang Pemasok (GRN) & Memverifikasi muatan fisik ke \texttt{PenerimaanBarang}, menambah \texttt{StokBarang} lokasi \texttt{Gudang}, dan memperbarui status \texttt{PurchaseOrder}. \\
+\hline
+6 & Manager, Admin & UC-06: Pencocokan dan Pencatatan Faktur Beli & Memverifikasi kesesuaian nominal tagihan \texttt{Supplier} terhadap \texttt{PenerimaanBarang} dan mencatat \texttt{FakturBeli}. \\
+\hline
+7 & Manager, Admin, Petugas Gudang & UC-07: Mutasi Stok Antarlokasi & Memindahkan saldo \texttt{StokBarang} antar lokasi \texttt{Gudang} dan \texttt{Toko} serta mencatat \texttt{MutasiAntarBarang}. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.9\textwidth]{fig_4_8_use_case_diagram.png}{Use Case Diagram Sistem TB. AntiMahal Bangunan}
+\caption{Use Case Diagram Sistem Informasi TB. AntiMahal Bangunan (UC-01 s.d. UC-07)}
+\label{fig:use_case_diagram}
+\end{figure}
+
+Berdasarkan \textit{Use Case Diagram} pada Gambar \ref{fig:use_case_diagram}, setiap fungsi dijabarkan ke dalam naskah skenario (\textit{use case story}) yang terdiri atas \textit{Basic Course} dan \textit{Alternate Courses} dengan merujuk langsung nama layar \textit{boundary} dan nama kelas domain:
+
+\paragraph{UC-01: Autentikasi Pengguna dan Otorisasi RBAC}
+\begin{itemize}
+    \item \textbf{Alur Normal (\textit{Basic Course}):} Pengguna memasukkan \texttt{loginId} dan kata sandi pada \texttt{LayarLogin} lalu menekan tombol masuk. Sistem memeriksa batas percobaan gagal untuk \texttt{loginId}, mengambil rekaman \texttt{User}, memastikan \texttt{status} aktif, dan memverifikasi kecocokan \texttt{passwordHash}. Sistem menerbitkan \textit{access token} JWT pada \textit{HTTP-Only Cookie}, menyimpan \texttt{RefreshToken}, mencatat \texttt{AuditLog} dengan aksi \texttt{LOGIN}, lalu mengarahkan pengguna ke \texttt{HalamanDashboardPeran} sesuai \texttt{aksesLevel}. Pada setiap permintaan halaman atau API berikutnya, sistem memeriksa peran pengguna terhadap matriks izin.
+    \item \textbf{Alur Alternatif (\textit{Alternate Courses}):}
+    (a) Jika kegagalan mencapai lima kali dalam 15 menit, sistem memblokir permintaan, mencatat \texttt{AuditLog}, dan menampilkan pesan batas percobaan pada \texttt{LayarLogin}.
+    (b) Jika \texttt{User} tidak ditemukan, akun nonaktif, atau kata sandi salah, sistem menambah penghitung gagal dan menampilkan pesan kesalahan pada \texttt{LayarLogin}.
+    (c) Jika pengguna mengakses rute di luar kewenangan \texttt{aksesLevel} (misalnya \textit{Kasir} membuka \texttt{/admin/*}), sistem menolak akses dan menampilkan \texttt{HalamanForbidden403}.
+\end{itemize}
+
+\paragraph{UC-02: Pengelolaan Master Data Barang dan Konversi Satuan}
+\begin{itemize}
+    \item \textbf{Alur Normal (\textit{Basic Course}):} \textit{Admin} atau \textit{Manager} membuka \texttt{FormMasterSatuan} atau \texttt{FormMasterBarang}, mengisi nama, \texttt{Kategori}, \texttt{Satuan} beserta nilai \texttt{konversi}, \texttt{hargaBeli}, harga jual (\texttt{het}), \texttt{minStok}, dan stok awal, lalu menekan tombol simpan. Sistem memverifikasi izin \texttt{MANAGE\_MASTER}, memastikan nilai \texttt{konversi} $> 0$ dan \texttt{hargaBeli} $> 0$, memeriksa keunikan nama/kode pada \texttt{Satuan} dan \texttt{Barang}, menyimpan data beserta saldo awal \texttt{StokBarang} dalam transaksi basis data, mencatat \texttt{AuditLog}, dan menyegarkan daftar katalog pada \texttt{FormMasterBarang}.
+    \item \textbf{Alur Alternatif (\textit{Alternate Courses}):}
+    (a) Jika nilai \texttt{konversi} $\le 0$ atau \texttt{hargaBeli} $\le 0$, sistem menolak penyimpanan dan menampilkan pesan validasi pada \texttt{FormMasterBarang} atau \texttt{FormMasterSatuan}.
+    (b) Jika nama \texttt{Satuan} aktif sudah terdaftar atau \texttt{Satuan} yang hendak dinonaktifkan masih dipakai oleh \texttt{Barang}, sistem membatalkan operasi dan menampilkan peringatan pada \texttt{FormMasterSatuan}.
+\end{itemize}
+
+\paragraph{UC-03: Transaksi Penjualan Kasir (POS)}
+\begin{itemize}
+    \item \textbf{Alur Normal (\textit{Basic Course}):} \textit{Kasir} mencari \texttt{Barang} pada \texttt{LayarPOSKasir}, memilih \texttt{Satuan} jual, dan memasukkan kuantitas. Sistem menghitung kuantitas satuan dasar ($\Delta\text{Stok} = \text{qty} \times \text{konversi}$), menampilkan subtotal keranjang, dan membuka \texttt{DialogKonfirmasiBayar} saat tombol bayar ditekan. \textit{Kasir} memilih metode pembayaran (\texttt{Tunai} atau non-tunai), memasukkan nominal bayar, dan menekan konfirmasi. Sistem memverifikasi kecukupan pembayaran, menerbitkan nomor dokumen \texttt{FJ/MMYY/XXXXX} melalui \texttt{NomorDokumen}, memastikan \texttt{Customer} baku (\texttt{UMUM}), lalu menjalankan transaksi atomik yang memverifikasi kecukupan \texttt{StokBarang} lokasi \texttt{Toko}, membuat \texttt{FakturJual} dan \texttt{FakturJualDetail} (merekam snapshot \texttt{harga}, \texttt{qty}, \texttt{satuanId}, \texttt{total}, dan catatan konversi), serta mengurangi \texttt{StokBarang} lokasi \texttt{Toko}. Sistem mengevaluasi apakah sisa stok \texttt{Toko} mencapai atau di bawah \texttt{minStok} \texttt{Barang}, lalu menampilkan bukti transaksi pada \texttt{StrukFakturView}.
+    \item \textbf{Alur Alternatif (\textit{Alternate Courses}):}
+    (a) Jika keranjang kosong, total tidak cocok, atau uang \texttt{Tunai} kurang dari total tagihan, sistem menolak transaksi dan menampilkan pesan peringatan pada \texttt{DialogKonfirmasiBayar}.
+    (b) Jika \texttt{StokBarang} lokasi \texttt{Toko} lebih kecil daripada kuantitas dasar yang diminta (meskipun stok lokasi \texttt{Gudang} tersedia), sistem membatalkan seluruh transaksi (\textit{rollback}) dan menampilkan peringatan pada \texttt{LayarPOSKasir} beserta saran pemindahan stok melalui mutasi.
+\end{itemize}
+
+\paragraph{UC-04: Penerbitan Pesanan Pembelian (PO)}
+\begin{itemize}
+    \item \textbf{Alur Normal (\textit{Basic Course}):} \textit{Admin} atau \textit{Manager} membuka \texttt{FormPurchaseOrder}, memilih \texttt{Supplier}, menambahkan satu atau lebih baris \texttt{Barang} beserta kuantitas dan harga beli, lalu menekan tombol simpan. Sistem memverifikasi izin \texttt{MANAGE\_PO} serta keterbukaan periode akuntansi, memvalidasi keberadaan seluruh \texttt{Barang} aktif dan kuantitas $> 0$, menerbitkan nomor \texttt{PO/MMYY/XXXXX} melalui \texttt{NomorDokumen}, menghitung total pesanan, menyimpan \texttt{PurchaseOrder} berstatus \texttt{Baru} beserta \texttt{PurchaseOrderDetail} dalam transaksi atomik, lalu menampilkan nomor PO pada \texttt{FormPurchaseOrder}.
+    \item \textbf{Alur Alternatif (\textit{Alternate Courses}):}
+    (a) Jika \texttt{Supplier} belum dipilih, daftar item kosong, kuantitas $\le 0$, atau harga beli negatif, sistem menolak pembuatan PO dan menampilkan pesan galat pada \texttt{FormPurchaseOrder}.
+    (b) Jika periode buku bulan berjalan sudah berstatus \texttt{Closed}, sistem menolak penyimpanan dokumen baru.
+\end{itemize}
+
+\paragraph{UC-05: Penerimaan Barang Pemasok (GRN)}
+\begin{itemize}
+    \item \textbf{Alur Normal (\textit{Basic Course}):} \textit{Petugas Gudang} membuka \texttt{FormPenerimaanBarang}, memilih referensi \texttt{PurchaseOrder} (atau \texttt{Supplier} langsung), memverifikasi rincian fisik muatan serta nomor surat jalan pada kolom keterangan, lalu menekan simpan. Sistem memverifikasi izin \texttt{MANAGE\_PENERIMAAN}, menerbitkan nomor \texttt{GRN/MMYY/XXXXX} melalui \texttt{NomorDokumen}, dan membaca nilai \texttt{konversi} pada \texttt{Satuan} setiap \texttt{Barang}. Di dalam transaksi atomik, sistem menyimpan \texttt{PenerimaanBarang} dan \texttt{PenerimaanBarangDetail}, menambah \texttt{StokBarang} lokasi \texttt{Gudang} sebesar $\text{qty} \times \text{konversi}$, menambah \texttt{qtyDiterima} pada \texttt{PurchaseOrderDetail}, serta memperbarui status \texttt{PurchaseOrder} menjadi \texttt{TerimaSebagian} atau \texttt{TerimaSemua}.
+    \item \textbf{Alur Alternatif (\textit{Alternate Courses}):}
+    (a) Jika daftar item kosong, kuantitas $\le 0$, atau referensi \texttt{PurchaseOrder} tidak ditemukan, sistem membatalkan pencatatan dan menampilkan pesan kesalahan pada \texttt{FormPenerimaanBarang}.
+\end{itemize}
+
+\paragraph{UC-06: Pencocokan dan Pencatatan Faktur Beli}
+\begin{itemize}
+    \item \textbf{Alur Normal (\textit{Basic Course}):} \textit{Admin} atau \textit{Manager} membuka \texttt{FormFakturBeli}, memilih dokumen \texttt{PenerimaanBarang} (GRN) yang telah terverifikasi beserta nominal tagihan dari \texttt{Supplier}, lalu menekan tombol simpan. Sistem mengambil seluruh \texttt{PenerimaanBarangDetail} terkait, menjumlahkan nilai penerimaan, mencocokkan total GRN terhadap nominal faktur pemasok, menerbitkan nomor \texttt{FB/MMYY/XXXXX} melalui \texttt{NomorDokumen}, lalu menyimpan \texttt{FakturBeli} dengan \texttt{statusBayar} bernilai \texttt{Belum}.
+    \item \textbf{Alur Alternatif (\textit{Alternate Courses}):}
+    (a) Jika \texttt{PenerimaanBarang} tidak ditemukan atau selisih antara nominal faktur tagihan pemasok dan total GRN melebihi Rp0,05, sistem menolak pencatatan dan menampilkan peringatan selisih nominal pada \texttt{FormFakturBeli}.
+\end{itemize}
+
+\paragraph{UC-07: Mutasi Stok Antarlokasi}
+\begin{itemize}
+    \item \textbf{Alur Normal (\textit{Basic Course}):} \textit{Petugas Gudang} membuka \texttt{FormMutasiStok}, memilih \texttt{Barang}, menetapkan arah pemindahan (\texttt{Gudang} ke \texttt{Toko} atau \texttt{Toko} ke \texttt{Gudang}), memasukkan kuantitas serta keterangan, lalu menekan tombol transfer. Sistem memverifikasi izin \texttt{MANAGE\_MUTASI}, memastikan lokasi asal berbeda dengan lokasi tujuan, menerbitkan nomor \texttt{MAB/MMYY/XXXXX} melalui \texttt{NomorDokumen}, lalu menjalankan transaksi atomik yang memverifikasi kecukupan \texttt{StokBarang} lokasi asal, mengurangi saldo lokasi asal, menambah saldo lokasi tujuan, menyimpan rekaman \texttt{MutasiAntarBarang}, dan mencatat \texttt{AuditLog}.
+    \item \textbf{Alur Alternatif (\textit{Alternate Courses}):}
+    (a) Jika lokasi asal sama dengan lokasi tujuan, kuantitas $\le 0$, atau \texttt{StokBarang} lokasi asal lebih kecil dari kuantitas transfer, sistem melakukan \textit{rollback} transaksi dan menampilkan peringatan pada \texttt{FormMutasiStok}.
+\end{itemize}
+
+% -------------------------------------------------------------------------
+\section{Milestone 1: Requirements Review}
+\label{sec:bab4_milestone1}
+
+Peninjauan Milestone 1 bersama pemilik TB. AntiMahal Bangunan memeriksa keselarasan SRS-01 hingga SRS-08 beserta delapan aturan bisnisnya (BR-01 hingga BR-08), Model Domain Awal (Gambar \ref{fig:initial_domain}), enam purwarupa layar (Gambar \ref{fig:gui_1_login} hingga Gambar \ref{fig:gui_6_mutasi}), serta \textit{Use Case Diagram} dan tujuh \textit{use case story}. Dari penelaahan tersebut disepakati tiga ketetapan operasional sebelum masuk ke tahap analisis:
+\begin{enumerate}
+    \item Kewenangan manajemen akun pengguna (\texttt{MANAGE\_USERS}), pengaturan konfigurasi toko, laporan keuangan, dan tutup buku dikunci khusus bagi peran \textit{Manager}, sedangkan \textit{Admin} menangani master data dan transaksi operasional (BR-01).
+    \item Transaksi kasir pada UC-03 hanya boleh memotong saldo lokasi \texttt{Toko} (BR-03 dan BR-04); apabila etalase kurang, kasir menerima penolakan agar pemindahan barang dari \texttt{Gudang} wajib tercatat melalui UC-07.
+    \item Pengadaan pemasok (BR-08) menerapkan validasi faktor konversi satuan beli $> 0$ pada GRN (UC-05) serta pemeriksaan kecocokan nominal faktur pemasok terhadap total GRN pada UC-06.
+\end{enumerate}
+
+% -------------------------------------------------------------------------
+\section{Tahap Analysis dan Preliminary Design}
+\label{sec:bab4_analysis_prelim}
+
+\subsection{Hasil Analisis Ketahanan (Robustness Analysis)}
+\label{sec:bab4_robustness}
+Pembedahan tujuh skenario \textit{use case} menghasilkan pemetaan objek batas (tingkat layar/dialog), objek pengendali (kata kerja logika), dan objek entitas (kelas domain) sebagaimana dirangkum pada Tabel \ref{tab:pemetaan_robustness}.
+
+\begin{table}[htbp]
+\centering
+\caption{Pemetaan Objek Analisis Ketahanan untuk UC-01 hingga UC-07}
+\label{tab:pemetaan_robustness}
+\small
+\begin{tabularx}{\textwidth}{|p{2.6cm}|p{3.0cm}|p{3.5cm}|X|}
+\hline
+\rowcolor{headergray}
+\textbf{Use Case} & \textbf{Boundary Object} & \textbf{Control Object} & \textbf{Entity Object} \\
+\hline
+UC-01: Autentikasi \& RBAC &
+\texttt{LayarLogin}, \texttt{HalamanDashboardPeran}, \texttt{HalamanForbidden403} &
+\texttt{CekBatasPercobaanLogin}, \texttt{VerifikasiKredensialDanStatus}, \texttt{TerbitkanTokenJWT}, \texttt{CatatLogAudit}, \texttt{VerifikasiPeranRute} &
+\texttt{User}, \texttt{RefreshToken}, \texttt{AuditLog} \\
+\hline
+UC-02: Master Data \& Satuan &
+\texttt{FormMasterBarang}, \texttt{FormMasterSatuan} &
+\texttt{ValidasiInputMaster}, \texttt{CekDuplikasiNamaKode}, \texttt{SimpanMasterDanStokAwal}, \texttt{CatatLogAudit} &
+\texttt{Barang}, \texttt{Kategori}, \texttt{Satuan}, \texttt{StokBarang}, \texttt{Supplier}, \texttt{AuditLog} \\
+\hline
+UC-03: Penjualan Kasir (POS) &
+\texttt{LayarPOSKasir}, \texttt{DialogKonfirmasiBayar}, \texttt{StrukFakturView} &
+\texttt{VerifikasiSesiDanPeran}, \texttt{HitungKonversiSatuan}, \texttt{ValidasiTotalDanPembayaran}, \texttt{CekKetersediaanStokToko}, \texttt{EksekusiCheckoutAtomik}, \texttt{EvaluasiBatasStokMinimum} &
+\texttt{Barang}, \texttt{Satuan}, \texttt{StokBarang}, \texttt{Customer}, \texttt{NomorDokumen}, \texttt{FakturJual}, \texttt{FakturJualDetail} \\
+\hline
+UC-04: Penerbitan PO &
+\texttt{FormPurchaseOrder} &
+\texttt{VerifikasiSesiDanPeriode}, \texttt{ValidasiItemPO}, \texttt{TerbitkanNomorPO}, \texttt{SimpanPurchaseOrder} &
+\texttt{Supplier}, \texttt{Barang}, \texttt{NomorDokumen}, \texttt{PurchaseOrder}, \texttt{PurchaseOrderDetail} \\
+\hline
+UC-05: Penerimaan Barang (GRN) &
+\texttt{FormPenerimaanBarang} &
+\texttt{VerifikasiSesiDanPeriode}, \texttt{ValidasiItemDanReferensiPO}, \texttt{HitungKonversiSatuanBeli}, \texttt{CatatGRNDanTambahStokGudang}, \texttt{PerbaruiStatusPO} &
+\texttt{Supplier}, \texttt{PurchaseOrder}, \texttt{PurchaseOrderDetail}, \texttt{Barang}, \texttt{Satuan}, \texttt{NomorDokumen}, \texttt{PenerimaanBarang}, \texttt{PenerimaanBarangDetail}, \texttt{StokBarang} \\
+\hline
+UC-06: Pencocokan Faktur Beli &
+\texttt{FormFakturBeli} &
+\texttt{VerifikasiSesiDanPeriode}, \texttt{AmbilRincianGRN}, \texttt{CocokkanTotalGRNDanFaktur}, \texttt{SimpanFakturBeli} &
+\texttt{Supplier}, \texttt{PenerimaanBarang}, \texttt{PenerimaanBarangDetail}, \texttt{NomorDokumen}, \texttt{FakturBeli} \\
+\hline
+UC-07: Mutasi Stok Antarlokasi &
+\texttt{FormMutasiStok} &
+\texttt{VerifikasiSesiDanPeriode}, \texttt{ValidasiArahDanStokSumber}, \texttt{EksekusiTransferAtomik}, \texttt{CatatLogAudit} &
+\texttt{Barang}, \texttt{StokBarang}, \texttt{NomorDokumen}, \texttt{MutasiAntarBarang}, \texttt{AuditLog} \\
+\hline
+\end{tabularx}
+\end{table}
+
+Visualisasi \textit{Robustness Diagram} untuk seluruh tujuh \textit{use case} disajikan pada Gambar \ref{fig:rob_uc01} hingga Gambar \ref{fig:rob_uc07}, dengan panah hitam solid untuk alur normal dan panah merah putus-putus untuk alur alternatif sesuai konvensi Bab II.
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.95\textwidth]{fig_4_9_rob_uc01.png}{Robustness Diagram UC-01}
+\caption{Robustness Diagram: UC-01 Autentikasi Pengguna dan Otorisasi RBAC}
+\label{fig:rob_uc01}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.95\textwidth]{fig_4_10_rob_uc02.png}{Robustness Diagram UC-02}
+\caption{Robustness Diagram: UC-02 Pengelolaan Master Data Barang dan Konversi Satuan}
+\label{fig:rob_uc02}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.95\textwidth]{fig_4_11_rob_uc03.png}{Robustness Diagram UC-03}
+\caption{Robustness Diagram: UC-03 Transaksi Penjualan Kasir (POS)}
+\label{fig:rob_uc03}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.95\textwidth]{fig_4_12_rob_uc04.png}{Robustness Diagram UC-04}
+\caption{Robustness Diagram: UC-04 Penerbitan Pesanan Pembelian (PO)}
+\label{fig:rob_uc04}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.95\textwidth]{fig_4_13_rob_uc05.png}{Robustness Diagram UC-05}
+\caption{Robustness Diagram: UC-05 Penerimaan Barang Pemasok (GRN)}
+\label{fig:rob_uc05}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.95\textwidth]{fig_4_14_rob_uc06.png}{Robustness Diagram UC-06}
+\caption{Robustness Diagram: UC-06 Pencocokan dan Pencatatan Faktur Beli}
+\label{fig:rob_uc06}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.95\textwidth]{fig_4_15_rob_uc07.png}{Robustness Diagram UC-07}
+\caption{Robustness Diagram: UC-07 Mutasi Stok Antarlokasi Gudang dan Toko}
+\label{fig:rob_uc07}
+\end{figure}
+
+\subsection{Hasil Pemutakhiran Model Domain (Updated Domain Model)}
+\label{sec:bab4_domain_update}
+Berangkat dari delapan konsep awal pada Gambar \ref{fig:initial_domain}, pembedahan tujuh diagram ketahanan menyingkap delapan entitas domain baru beserta atribut intinya tanpa metode:
+\begin{enumerate}
+    \item \textbf{\texttt{StokBarang}:} Memisahkan saldo fisik tiap \texttt{Barang} berdasarkan enumerasi \texttt{lokasi} (\texttt{Toko} dan \texttt{Gudang}) dengan kunci unik gabungan \texttt{(barangId, lokasi)} untuk menegakkan BR-03.
+    \item \textbf{\texttt{FakturJualDetail}, \texttt{PurchaseOrderDetail}, dan \texttt{PenerimaanBarangDetail}:} Memecah hubungan banyak-ke-banyak antara dokumen transaksi dan \texttt{Barang}. Khusus \texttt{FakturJualDetail} merekam \texttt{harga}, \texttt{qty}, \texttt{satuanId}, \texttt{total}, dan catatan konversi pada \texttt{keterangan} agar riwayat nota tidak berubah ketika harga master diubah (BR-06).
+    \item \textbf{\texttt{FakturBeli}:} Menampung dokumen tagihan pemasok yang terhubung ke \texttt{PenerimaanBarang} (\texttt{grnId}) untuk pencocokan nominal dan pelacakan \texttt{statusBayar} (BR-08).
+    \item \textbf{\texttt{MutasiAntarBarang}:} Mencatat perpindahan stok antara \texttt{Gudang} dan \texttt{Toko} beserta kuantitas keluar, kuantitas masuk, dan petugas pelaksana (UC-07).
+    \item \textbf{\texttt{NomorDokumen} dan \texttt{Customer}:} \texttt{NomorDokumen} menyimpan pencacah atomik per pasangan \texttt{(tipe, bulan)} untuk menjamin format \texttt{KODE/MMYY/XXXXX} (BR-07), sedangkan \texttt{Customer} menyediakan akun pelanggan bawaan (\texttt{UMUM}) bagi pembeli langsung di meja kasir.
+\end{enumerate}
+
+Model Domain Terbarukan hasil pemutakhiran disajikan pada Gambar \ref{fig:updated_domain}.
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.98\textwidth]{fig_4_16_updated_domain.png}{Updated Domain Model TB. AntiMahal Bangunan}
+\caption{Model Domain Terbarukan (\textit{Updated Domain Model}) TB. AntiMahal Bangunan}
+\label{fig:updated_domain}
+\end{figure}
+
+% -------------------------------------------------------------------------
+\section{Milestone 2: Preliminary Design Review (PDR)}
+\label{sec:bab4_milestone2}
+
+Peninjauan desain awal (PDR) memeriksa keterlacakan antara SRS-01 hingga SRS-08, objek batas, objek pengendali, dan entitas pada Model Domain Terbarukan (Tabel \ref{tab:pdr_evaluasi}). Selama pemeriksaan sintaksis PDR ditemukan dua ketidaksesuaian awal terhadap aturan diagram ketahanan pada Bab II yang langsung dikoreksi sebelum berlanjut ke perancangan rinci:
+\begin{enumerate}
+    \item Objek batas pada SRS-04 yang semula dimodelkan pada level komponen kontrol UI (\textit{dropdown} satuan) dinaikkan ke tingkat layar penuh \texttt{LayarPOSKasir} agar objek batas konsisten berada pada level layar.
+    \item Penamaan pengendali autentikasi yang semula merujuk kelas infrastruktur (\textit{middleware}) diubah menjadi fungsi logika domain \texttt{VerifikasiSesiDanPeran}, sehingga pemisahan antara analisis perilaku dan implementasi tetap terjaga.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Matriks Keterlacakan dan Evaluasi Preliminary Design Review (PDR)}
+\label{tab:pdr_evaluasi}
+\small
+\begin{tabularx}{\textwidth}{|c|p{2.0cm}|p{2.7cm}|p{3.0cm}|X|c|}
+\hline
+\rowcolor{headergray}
+\textbf{No} & \textbf{SRS \& UC} & \textbf{Boundary Object} & \textbf{Control Object} & \textbf{Entity Object} & \textbf{Hasil} \\
+\hline
+1 & SRS-01 (UC-02) & \texttt{FormMasterBarang}, \texttt{FormMasterSatuan} & \texttt{ValidasiInputMaster}, \texttt{SimpanMasterDanStokAwal} & \texttt{Barang}, \texttt{Kategori}, \texttt{Satuan}, \texttt{StokBarang} & Lulus \\
+\hline
+2 & SRS-02 (UC-01) & \texttt{LayarLogin}, \texttt{HalamanForbidden403} & \texttt{VerifikasiKredensialDanStatus}, \texttt{VerifikasiPeranRute} & \texttt{User}, \texttt{RefreshToken}, \texttt{AuditLog} & Lulus \\
+\hline
+3 & SRS-03 (UC-03) & \texttt{LayarPOSKasir}, \texttt{StrukFakturView} & \texttt{VerifikasiSesiDanPeran}, \texttt{ValidasiTotalDanPembayaran} & \texttt{FakturJual}, \texttt{Customer}, \texttt{NomorDokumen} & Lulus \\
+\hline
+4 & SRS-04 (UC-03) & \texttt{LayarPOSKasir} & \texttt{HitungKonversiSatuan} & \texttt{Satuan}, \texttt{Barang} & Lulus \\
+\hline
+5 & SRS-05 (UC-03) & \texttt{LayarPOSKasir} & \texttt{CekKetersediaanStokToko}, \texttt{EvaluasiBatasStokMinimum} & \texttt{StokBarang}, \texttt{Barang} & Lulus \\
+\hline
+6 & SRS-06 (UC-03) & \texttt{DialogKonfirmasiBayar} & \texttt{EksekusiCheckoutAtomik} & \texttt{FakturJual}, \texttt{FakturJualDetail}, \texttt{StokBarang} & Lulus \\
+\hline
+7 & SRS-07 (UC-04, 05, 06) & \texttt{FormPurchaseOrder}, \texttt{FormPenerimaanBarang}, \texttt{FormFakturBeli} & \texttt{SimpanPurchaseOrder}, \texttt{CatatGRNDanTambahStokGudang}, \texttt{CocokkanTotalGRNDanFaktur} & \texttt{PurchaseOrder}, \texttt{PenerimaanBarang}, \texttt{FakturBeli}, \texttt{StokBarang} & Lulus \\
+\hline
+8 & SRS-08 (UC-07) & \texttt{FormMutasiStok} & \texttt{ValidasiArahDanStokSumber}, \texttt{EksekusiTransferAtomik} & \texttt{StokBarang}, \texttt{MutasiAntarBarang}, \texttt{NomorDokumen} & Lulus \\
+\hline
+\end{tabularx}
+\end{table}
+
+% -------------------------------------------------------------------------
+\section{Tahap Detailed Design}
+\label{sec:bab4_detailed_design}
+
+\subsection{Hasil Perancangan Sequence Diagram}
+\label{sec:bab4_sequence}
+Setiap \textit{use case} dimodelkan dalam \textbf{satu} \textit{Sequence Diagram} terpadu yang memuat alur normal dan seluruh alur alternatifnya menggunakan fragmen \texttt{alt}. Objek batas dan entitas menjadi garis hidup (\textit{lifeline}), sedangkan objek pengendali dialokasikan menjadi metode teruji pada modul pengendali domain (\texttt{lib/domain-controllers.ts}) dan rute API peladen.
+
+Pada UC-03 (Gambar \ref{fig:seq_uc03}), eksekusi berjalan dari \texttt{validateCheckoutTotals()} dan \texttt{validateCashPayment()}, penerbitan nomor melalui \texttt{generateNomor("FJ", now)}, pembacaan dan validasi stok \texttt{Toko} melalui \texttt{validateStoreStockAvailability()} di dalam blok \texttt{prisma.\$transaction}, penulisan \texttt{FakturJual} serta \texttt{FakturJualDetail}, pemotongan \texttt{StokBarang}, hingga evaluasi batas minimum via \texttt{evaluateMinStockAlert()}. Apabila stok \texttt{Toko} kurang, cabang \texttt{alt} melempar galat yang langsung memicu \textit{rollback} transaksi basis data dan mengembalikan HTTP 400 ke \texttt{DialogKonfirmasiBayar}. Ketujuh diagram sekuensial terpadu disajikan pada Gambar \ref{fig:seq_uc01} hingga Gambar \ref{fig:seq_uc07}.
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.95\textwidth]{fig_4_17_seq_uc01.png}{Sequence Diagram UC-01}
+\caption{Sequence Diagram: UC-01 Autentikasi Pengguna dan Otorisasi RBAC}
+\label{fig:seq_uc01}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.95\textwidth]{fig_4_18_seq_uc02.png}{Sequence Diagram UC-02}
+\caption{Sequence Diagram: UC-02 Pengelolaan Master Data Barang dan Konversi Satuan}
+\label{fig:seq_uc02}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.98\textwidth]{fig_4_19_seq_uc03.png}{Sequence Diagram UC-03 Terpadu}
+\caption{Sequence Diagram: UC-03 Transaksi Penjualan Kasir POS (Alur Normal dan Alternatif Terpadu)}
+\label{fig:seq_uc03}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.95\textwidth]{fig_4_20_seq_uc04.png}{Sequence Diagram UC-04}
+\caption{Sequence Diagram: UC-04 Penerbitan Pesanan Pembelian (PO)}
+\label{fig:seq_uc04}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.98\textwidth]{fig_4_21_seq_uc05.png}{Sequence Diagram UC-05}
+\caption{Sequence Diagram: UC-05 Penerimaan Barang Pemasok (GRN)}
+\label{fig:seq_uc05}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.95\textwidth]{fig_4_22_seq_uc06.png}{Sequence Diagram UC-06}
+\caption{Sequence Diagram: UC-06 Pencocokan dan Pencatatan Faktur Beli}
+\label{fig:seq_uc06}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.95\textwidth]{fig_4_23_seq_uc07.png}{Sequence Diagram UC-07}
+\caption{Sequence Diagram: UC-07 Mutasi Stok Antarlokasi Gudang dan Toko}
+\label{fig:seq_uc07}
+\end{figure}
+
+\subsection{Hasil Perancangan Class Diagram dan Skema Basis Data}
+\label{sec:bab4_class_diagram}
+Seluruh atribut dari Model Domain Terbarukan dan metode hasil alokasi tanggung jawab dari tujuh diagram sekuensial dihimpun ke dalam \textit{Class Diagram} terperinci (Gambar \ref{fig:class_diagram}). Struktur kelas tersebut dipetakan langsung ke berkas skema \texttt{prisma/schema.prisma} pada PostgreSQL dengan ketetapan integritas relasional berikut:
+\begin{enumerate}
+    \item Tipe numerik presisi tetap \texttt{Decimal(15,2)} dipakai untuk seluruh kolom nilai uang (\texttt{hargaBeli}, \texttt{het}, \texttt{subtotal}, \texttt{total}), \texttt{Decimal(10,4)} untuk rasio \texttt{konversi} pada tabel \texttt{satuan}, dan \texttt{Decimal(10,2)} untuk saldo \texttt{stok} serta kuantitas transaksi agar bebas dari galat pembulatan \textit{floating-point}.
+    \item Batasan unik komposit \texttt{@@unique([barangId, lokasi])} pada tabel \texttt{stok\_barang} menjamin setiap barang maksimal memiliki satu baris saldo \texttt{Toko} dan satu baris saldo \texttt{Gudang}.
+    \item Batasan unik komposit \texttt{@@unique([tipe, bulan])} pada tabel \texttt{nomor\_dokumen} menjamin pencacah nomor faktur tidak pernah ganda pada bulan yang sama.
+    \item Penghapusan berantai (\texttt{onDelete: Cascade}) diterapkan pada tabel rincian (\texttt{faktur\_jual\_detail}, \texttt{purchase\_order\_detail}, \texttt{penerimaan\_barang\_detail}) terhadap dokumen induknya.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.98\textwidth]{fig_4_24_class_diagram.png}{Class Diagram Terperinci TB. AntiMahal Bangunan}
+\caption{Class Diagram Terperinci Sistem Informasi TB. AntiMahal Bangunan}
+\label{fig:class_diagram}
+\end{figure}
+
+% -------------------------------------------------------------------------
+\section{Milestone 3: Critical Design Review (CDR)}
+\label{sec:bab4_milestone3}
+
+Penelaahan desain kritis (CDR) dilakukan di tingkat teknis terhadap tujuh \textit{Sequence Diagram}, \textit{Class Diagram}, dan definisi skema Prisma sebelum penulisan kode sumber. Pemeriksaan kontinuitas pesan dan konkurensi menghasilkan dua perbaikan desain teknis:
+\begin{enumerate}
+    \item Pembacaan dan pemeriksaan saldo \texttt{StokBarang} lokasi \texttt{Toko} pada UC-03 dan lokasi sumber pada UC-07 dipindahkan masuk ke dalam blok \texttt{prisma.\$transaction} guna mencegah kondisi balapan (\textit{race condition}) apabila dua permintaan berjalan bersamaan.
+    \item Karena tabel \texttt{faktur\_jual\_detail} menyimpan kolom \texttt{harga}, \texttt{qty}, \texttt{satuanId}, \texttt{total}, dan \texttt{keterangan}, metadata faktor konversi transaksi direkam pada kolom \texttt{keterangan} (\texttt{satuan=<nama>;konversi=<nilai>}) sehingga snapshot historis BR-06 terpenuhi tanpa menambah kolom migrasi baru yang memutus kompatibilitas basis data.
+\end{enumerate}
+
+% -------------------------------------------------------------------------
+\section{Tahap Implementation dan Testing}
+\label{sec:bab4_impl_testing}
+
+\subsection{Lingkungan Implementasi}
+\label{sec:bab4_lingkungan_impl}
+Sistem dibangun sesuai daftar paket pada \texttt{package.json} proyek dengan spesifikasi berikut:
+\begin{enumerate}
+    \item \textbf{Bahasa dan Runtime:} TypeScript 5 pada Node.js v20.20.0 LTS.
+    \item \textbf{Kerangka Kerja Web:} Next.js 16.0.10 (App Router dengan konvensi berkas \texttt{proxy.ts}) dan React 19.2.1.
+    \item \textbf{Basis Data dan ORM:} PostgreSQL yang diakses melalui Prisma ORM 7.1.0 (\texttt{@prisma/client} dan \texttt{@prisma/adapter-pg}).
+    \item \textbf{Autentikasi dan Antarmuka:} JSON Web Token (\texttt{jsonwebtoken} 9.0.3), \texttt{bcryptjs} 2.4.3, Tailwind CSS 4.1.18, Radix UI, dan Zustand 5.0.9.
+\end{enumerate}
+
+\subsection{Implementasi Source Code}
+\label{sec:bab4_source_code}
+Logika pengendali aturan bisnis dipisahkan ke dalam modul murni \texttt{lib/domain-controllers.ts} agar dapat dipanggil ulang oleh rute API sekaligus diuji langsung pada tahap pengujian unit. Potongan implementasi transaksi atomik penjualan kasir pada \texttt{app/api/pos/checkout/route.ts} disajikan pada Source Code \ref{lst:pos_checkout}, sedangkan implementasi mutasi stok antarlokasi pada \texttt{app/api/gudang/mutasi/route.ts} disajikan pada Source Code \ref{lst:mutasi_stok}.
+
+\begin{lstlisting}[language=Java, caption={Implementasi Transaksi Atomik Checkout Kasir (\texttt{app/api/pos/checkout/route.ts})}, label={lst:pos_checkout}]
+const result = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+  const productsInTx = await tx.barang.findMany({
+    where: { id: { in: productIds }, status: true },
+    include: { stokBarang: { select: { lokasi: true, stok: true } } },
+  });
+  if (productsInTx.length !== productIds.length) {
+    throw new Error("Beberapa produk tidak ditemukan saat checkout");
+  }
+
+  const stockMap = new Map<number, StockSnapshot>(
+    productsInTx.map((p) => [
+      p.id,
+      {
+        barangId: p.id,
+        nama: p.nama,
+        tokoStock: toNumber(p.stokBarang.find((s) => s.lokasi === "Toko")?.stok ?? 0),
+        gudangStock: toNumber(p.stokBarang.find((s) => s.lokasi === "Gudang")?.stok ?? 0),
+        minStok: toNumber(p.minStok),
+      },
+    ])
+  );
+
+  // BR-03 & BR-04: Validasi ketat stok etalase lokasi Toko
+  const deductions = validateStoreStockAvailability(sanitizedItems, stockMap);
+
+  const faktur = await tx.fakturJual.create({
+    data: {
+      nomor, tanggal: now, customerId: customer.id,
+      subtotal: calculatedSubtotal, diskon: parsedDiscount, total: finalTotal,
+      titipan: paymentType === "Tunai" ? parsedCash : finalTotal,
+      tipeBayar: paymentType, kasBankId: kasBank?.id, statusBayar: "Lunas",
+      userId: user.id,
+    },
+  });
+
+  const deductionMap = new Map(deductions.map((d) => [d.barangId, d]));
+  for (const product of productsInTx) {
+    const item = itemsById.get(product.id);
+    const deduction = deductionMap.get(product.id);
+    if (!item || !deduction) continue;
+
+    await tx.fakturJualDetail.create({
+      data: {
+        fjId: faktur.id, barangId: product.id, satuanId: product.satuanId,
+        qty: item.quantity, harga: item.priceAtTime, diskonPersen: 0,
+        total: roundMoney(item.quantity * item.priceAtTime),
+        keterangan: `satuan=${item.unitName || "-"};konversi=${item.conversionFactor}`,
+      },
+    });
+
+    await tx.stokBarang.update({
+      where: { barangId_lokasi: { barangId: product.id, lokasi: "Toko" } },
+      data: { stok: { decrement: deduction.requiredBaseQty } },
+    });
+  }
+  return faktur;
+});
+\end{lstlisting}
+
+\begin{lstlisting}[language=Java, caption={Implementasi Transaksi Atomik Mutasi Stok Antarlokasi (\texttt{app/api/gudang/mutasi/route.ts})}, label={lst:mutasi_stok}]
+const created = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+  const barang = await tx.barang.findUnique({
+    where: { id: barangId },
+    include: {
+      satuan: { select: { konversi: true } },
+      stokBarang: { select: { lokasi: true, stok: true } },
+    },
+  });
+  if (!barang || !barang.status) {
+    throw new Error("Barang tidak ditemukan atau tidak aktif");
+  }
+
+  const sourceStock = toNumber(
+    barang.stokBarang.find((s) => s.lokasi === lokasiAsal)?.stok ?? 0
+  );
+  const { qtyDasar } = validateStockTransfer({
+    lokasiAsal, lokasiTujuan, qty, conversionFactor: 1,
+    availableSourceStock: sourceStock, barangNama: barang.nama,
+  });
+
+  await tx.stokBarang.update({
+    where: { barangId_lokasi: { barangId: barang.id, lokasi: lokasiAsal } },
+    data: { stok: { decrement: qtyDasar } },
+  });
+  await tx.stokBarang.upsert({
+    where: { barangId_lokasi: { barangId: barang.id, lokasi: lokasiTujuan } },
+    update: { stok: { increment: qtyDasar } },
+    create: { barangId: barang.id, lokasi: lokasiTujuan, stok: qtyDasar },
+  });
+
+  return tx.mutasiAntarBarang.create({
+    data: {
+      nomor, tanggal: now, brgAsalId: barang.id, brgTujuanId: barang.id,
+      qtyKeluar: qtyDasar, qtyMasuk: qtyDasar,
+      gudang: `${lokasiAsal}->${lokasiTujuan}`, keterangan, userId: user.id,
+    },
+  });
+});
+\end{lstlisting}
+
+\subsection{Implementasi Antarmuka Pengguna}
+\label{sec:bab4_antarmuka}
+Antarmuka kasir (\texttt{/cashier}) menampilkan katalog barang beserta saldo aktual lokasi \texttt{Toko}, lencana peringatan batas stok minimum, panel keranjang belanja, dan tombol pembayaran faktur (Gambar \ref{fig:ui_pos_kasir}). Untuk kebutuhan gudang dan pengadaan, halaman penerimaan barang (\texttt{/admin/pembelian/grn}) memuat rincian pesanan dari referensi PO secara otomatis dan memperbarui saldo \texttt{Gudang}, sementara halaman mutasi stok antarlokasi (\texttt{/admin/gudang/mutasi}) memfasilitasi transfer antara \texttt{Gudang} dan \texttt{Toko} beserta tabel riwayat bernomor \texttt{MAB/MMYY/XXXXX} (Gambar \ref{fig:ui_mutasi_grn}).
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.95\textwidth]{fig_4_25_ui_pos_kasir.png}{Implementasi Antarmuka Kasir Penjualan POS}
+\caption{Tampilan Implementasi Antarmuka Kasir Penjualan POS (\texttt{/cashier})}
+\label{fig:ui_pos_kasir}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\insertdiagram[0.95\textwidth]{fig_4_26_ui_mutasi_grn.png}{Implementasi Antarmuka GRN dan Mutasi Stok Antarlokasi}
+\caption{Tampilan Implementasi Antarmuka Penerimaan Barang (\texttt{/admin/pembelian/grn}) dan Mutasi Stok Antarlokasi (\texttt{/admin/gudang/mutasi})}
+\label{fig:ui_mutasi_grn}
+\end{figure}
+
+\subsection{Code Review dan Pemutakhiran Model}
+\label{sec:bab4_code_review}
+Sesuai tahapan \textit{Code Review \& Model Update} pada Bab II, kode sumber diaudit silang terhadap \textit{Sequence Diagram}, \textit{Class Diagram}, dan klausul BR-01 hingga BR-08. Peninjauan kode mencatat empat perbaikan utama yang terdokumentasi pada catatan audit proyek (\texttt{BUG\_REPORT.md} dan \texttt{AUDIT\_CLOSURE\_MATRIX.md}):
+\begin{enumerate}
+    \item \textbf{Penegakan Otorisasi Sisi Peladen dan Migrasi \texttt{proxy.ts}:} Ditambahkan penjaga rute sisi peladen pada \texttt{app/admin/layout.tsx} (menolak \textit{Kasir}), \texttt{app/cashier/layout.tsx} (menolak \textit{Petugas Gudang}), \texttt{app/admin/users/layout.tsx} (khusus \textit{Manager}), halaman \texttt{app/forbidden.tsx} (403), perlindungan \textit{rate-limit} login, validasi origin \textit{Cross-Site Request Forgery} (CSRF), serta migrasi \texttt{middleware.ts} menjadi \texttt{proxy.ts} sesuai Next.js 16.
+    \item \textbf{Penyelarasan Isolasi Stok \texttt{Toko} pada Checkout POS:} Versi awal \texttt{app/api/pos/checkout/route.ts} mengambil selisih stok dari \texttt{Gudang} (\textit{overflow}) saat stok \texttt{Toko} kurang. Peninjauan kode menemukan bahwa perilaku ini melanggar BR-03 dan BR-04, sehingga kode diperbaiki agar menolak transaksi saat stok \texttt{Toko} kurang dan mengarahkan petugas menggunakan modul mutasi stok.
+    \item \textbf{Implementasi Modul Mutasi Stok Antarlokasi (UC-07):} Rute \texttt{/admin/gudang/mutasi} sebelumnya masih berupa halaman rintisan (\textit{stub}) tanpa titik akhir API. Pada tahap ini dibangun \texttt{app/api/gudang/mutasi/route.ts} dan \texttt{app/admin/gudang/mutasi/page.tsx} yang terhubung langsung ke tabel \texttt{mutasi\_antar\_barang} dan \texttt{stok\_barang}.
+    \item \textbf{Konversi Satuan Beli GRN dan Pencocokan Faktur Beli:} \texttt{app/api/pembelian/grn/route.ts} diperbarui agar mengalikan kuantitas terima dengan \texttt{satuan.konversi} sebelum menambah saldo \texttt{Gudang}, sementara \texttt{app/api/pembelian/faktur-beli/route.ts} dilengkapi fungsi \texttt{validateFakturBeliMatch()} untuk menolak selisih tagihan terhadap GRN (BR-08).
+\end{enumerate}
+
+\subsection{Hasil Pengujian Unit (Design-Driven Unit Testing)}
+\label{sec:bab4_unit_testing}
+Pengujian unit otomatis diturunkan langsung dari objek pengendali pada ketujuh \textit{Robustness Diagram} dan dieksekusi menggunakan \texttt{node:test} melalui perintah \texttt{npm run test:unit} (\texttt{tsx --test tests/unit/*.test.ts}). Ringkasan hasil eksekusi pada seluruh 16 skenario uji unit disajikan pada Tabel \ref{tab:hasil_unit_test}.
+
+\begin{table}[htbp]
+\centering
+\caption{Hasil Pengujian Unit Otomatis Pengendali Domain (Design-Driven Testing)}
+\label{tab:hasil_unit_test}
+\small
+\begin{tabularx}{\textwidth}{|c|p{2.3cm}|p{3.4cm}|X|c|}
+\hline
+\rowcolor{headergray}
+\textbf{No} & \textbf{Cakupan UC \& BR} & \textbf{Berkas Pengujian Unit} & \textbf{Pengendali yang Diuji} & \textbf{Hasil} \\
+\hline
+1 & UC-01 (BR-01) & \texttt{rbac-permissions.test.ts} & \texttt{hasPermission}, \texttt{hasAnyPermission}, \texttt{hasAllPermissions}, \texttt{getNavItemsForRole} untuk 4 peran & 5/5 Lulus \\
+\hline
+2 & UC-02, UC-03 (BR-02, 03, 04, 07) & \texttt{pos-checkout-controllers.test.ts} & \texttt{calculateBaseQuantity}, \texttt{validateCheckoutTotals}, \texttt{validateStoreStockAvailability}, \texttt{validateCashPayment}, \texttt{evaluateMinStockAlert}, \texttt{formatDocumentNumber} & 7/7 Lulus \\
+\hline
+3 & UC-04, 05, 06, 07 (BR-02, 03, 08) & \texttt{procurement-and-mutation-controllers.test.ts} & \texttt{calculateGrnWarehouseIncrement}, \texttt{resolvePurchaseOrderStatus}, \texttt{validateFakturBeliMatch}, \texttt{validateStockTransfer} & 4/4 Lulus \\
+\hline
+\multicolumn{4}{|r|}{\textbf{Total Pengujian Unit Pengendali (Durasi Eksekusi: 138 ms; \texttt{tsc --noEmit}: 0 Galat)}} & \textbf{16/16 Lulus} \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Hasil Pengujian Black-Box dan Evaluasi Pemenuhan Aturan Bisnis}
+\label{sec:bab4_evaluasi_pengujian}
+Pengujian fungsional \textit{black-box} dilaksanakan pada lingkungan terkontrol menggunakan peramban Google Chrome, peladen Next.js 16.0.10, dan basis data PostgreSQL dengan Prisma ORM 7.1.0. Penyusunan skenario uji menerapkan teknik \textit{Equivalence Partitioning} (EP) dan \textit{Boundary Value Analysis} (BVA) terhadap delapan skenario fungsional inti (Tabel \ref{tab:hasil_uji_blackbox}).
+
+\begin{table}[htbp]
+\centering
+\caption{Ringkasan Hasil Pengujian Black-Box Sistem TB. AntiMahal Bangunan}
+\label{tab:hasil_uji_blackbox}
+\small
+\begin{tabularx}{\textwidth}{|c|p{2.5cm}|X|X|c|}
+\hline
+\rowcolor{headergray}
+\textbf{No} & \textbf{Kasus Uji} & \textbf{Data Masukan Uji} & \textbf{Hasil yang Diharapkan} & \textbf{Status} \\
+\hline
+1 & TC-AUTH-01 & Akses URL admin (\texttt{/admin/*}) menggunakan akun peran \textit{Kasir}. & Sistem memblokir akses dan menampilkan halaman penolakan 403 (\texttt{HalamanForbidden403}). & Lulus \\
+\hline
+2 & TC-POS-01 & Penjualan 2 sak Semen Gresik saat stok \texttt{Toko} tersedia 50 sak. & Transaksi berhasil, faktur terbit, dan stok \texttt{Toko} berkurang menjadi 48 sak. & Lulus \\
+\hline
+3 & TC-POS-02 (BVA) & Penjualan 5 kaleng cat saat stok \texttt{Toko} 4 kaleng dan stok \texttt{Gudang} 100 kaleng. & Sistem membatalkan transaksi, menjaga stok tetap, dan menampilkan pesan saran mutasi stok. & Lulus \\
+\hline
+4 & TC-POS-03 & Penjualan 2 dus paku (konversi 1 dus = 100 ons satuan dasar). & Saldo dasar paku pada lokasi \texttt{Toko} berkurang tepat 200 ons dalam satu transaksi atomik. & Lulus \\
+\hline
+5 & TC-GUDANG-01 & Pencatatan GRN 5 dus paku (konversi 100 ons) berdasarkan referensi PO. & Saldo \texttt{Gudang} bertambah 500 ons dan status PO berubah sesuai kuantitas diterima. & Lulus \\
+\hline
+6 & TC-FAKTUR-01 & Input faktur beli Rp6.500.000 atas GRN senilai Rp6.200.000. & Sistem menolak pencatatan dengan pesan selisih nominal terhadap total GRN. & Lulus \\
+\hline
+7 & TC-MUTASI-01 & Pemindahan 15 sak semen dari \texttt{Gudang} ke \texttt{Toko} pada \texttt{/admin/gudang/mutasi}. & Saldo \texttt{Gudang} berkurang 15 sak, saldo \texttt{Toko} bertambah 15 sak, dan nomor \texttt{MAB} terbit. & Lulus \\
+\hline
+8 & TC-DOC-01 & Penyelesaian transaksi penjualan pertama dan kedua pada Oktober 2026. & Nomor dokumen terbit berurutan: \texttt{FJ/1026/00001} dan \texttt{FJ/1026/00002}. & Lulus \\
+\hline
+\end{tabularx}
+\end{table}
+
+Untuk menjawab Rumusan Masalah 3 (RQ3), seluruh 18 kasus uji \textit{black-box} dipetakan terhadap delapan klausul aturan bisnis (BR-01 hingga BR-08) sebagaimana dirangkum pada Tabel \ref{tab:matriks_pemenuhan_aturan_bisnis}, sedangkan rincian lengkap setiap skenario uji tercantum pada Lampiran 3 (Tabel \ref{tab:lampiran_blackbox_full}).
+
+\begin{table}[htbp]
+\centering
+\caption{Matriks Evaluasi Pemenuhan Aturan Bisnis Sistem TB. AntiMahal Bangunan}
+\label{tab:matriks_pemenuhan_aturan_bisnis}
+\small
+\begin{tabularx}{\textwidth}{|c|p{2.3cm}|X|c|c|c|}
+\hline
+\rowcolor{headergray}
+\textbf{No} & \textbf{Kode Aturan} & \textbf{Cakupan Verifikasi Aturan Bisnis} & \textbf{Uji} & \textbf{Lulus} & \textbf{Capaian} \\
+\hline
+1 & BR-01 (RBAC) & Pembatasan rute halaman dan API bagi 4 peran pengguna. & 3 & 3 & 100\% \\
+\hline
+2 & BR-02 (Satuan) & Konversi otomatis satuan transaksi ke satuan dasar ($K > 0$). & 3 & 3 & 100\% \\
+\hline
+3 & BR-03 (Lokasi) & Pemisahan saldo \texttt{Toko} dan \texttt{Gudang} serta transfer via mutasi stok. & 2 & 2 & 100\% \\
+\hline
+4 & BR-04 (Validasi) & Penolakan checkout saat keranjang kosong, tunai kurang, atau stok \texttt{Toko} kurang. & 2 & 2 & 100\% \\
+\hline
+5 & BR-05 (Atomik) & Konsistensi pencatatan faktur dan pemotongan stok melalui \texttt{prisma.\$transaction}. & 2 & 2 & 100\% \\
+\hline
+6 & BR-06 (Snapshot) & Perekaman snapshot harga, satuan, dan catatan konversi pada \texttt{FakturJualDetail}. & 2 & 2 & 100\% \\
+\hline
+7 & BR-07 (Dokumen) & Penomoran dokumen bulanan berurutan (\texttt{KODE/MMYY/XXXXX}). & 2 & 2 & 100\% \\
+\hline
+8 & BR-08 (Faktur) & Pertambahan stok \texttt{Gudang} terkonversi pada GRN dan pencocokan nominal faktur beli. & 2 & 2 & 100\% \\
+\hline
+\multicolumn{3}{|r|}{\textbf{Total Evaluasi Pengujian Aturan Bisnis}} & \textbf{18} & \textbf{18} & \textbf{100\%} \\
+\hline
+\end{tabularx}
+\end{table}
+
+Berdasarkan Tabel \ref{tab:matriks_pemenuhan_aturan_bisnis}, persentase pemenuhan aturan bisnis dihitung menggunakan Persamaan \ref{eq:persentase_pemenuhan}:
+\begin{equation}
+P_{\text{pemenuhan}} = \frac{N_{\text{lulus}}}{N_{\text{total}}} \times 100\% = \frac{18}{18} \times 100\% = 100\%
+\end{equation}
+
+Hasil 16/16 pengujian unit pengendali dan 18/18 (100\%) pengujian \textit{black-box} menunjukkan bahwa implementasi sistem memenuhi seluruh aturan bisnis BR-01 hingga BR-08 yang disepakati pemilik TB. AntiMahal Bangunan.
+
+
+% -------------------------------------------------------------------------
+% BAB V: PENUTUP
+% -------------------------------------------------------------------------
+\chapter{PENUTUP}
+
+Bab penutup menyajikan kesimpulan terhadap tiga rumusan masalah penelitian serta saran pengembangan lanjutan sistem informasi TB. AntiMahal Bangunan.
+
+\section{Kesimpulan}
+\label{sec:kesimpulan}
+
+Berdasarkan hasil elisitasi kebutuhan, perancangan ICONIX Process, implementasi kode, peninjauan kode, dan pengujian sistem, kesimpulan penelitian dirumuskan sebagai berikut:
+\begin{enumerate}
+    \item Delapan aturan bisnis definitif (BR-01 hingga BR-08) berhasil diidentifikasi dan divalidasi bersama pemilik TB. AntiMahal Bangunan untuk menangani konversi satuan bertingkat dan pencocokan faktur pemasok. Aturan tersebut menetapkan pembatasan akses empat peran (\textit{Manager}, \textit{Admin}, \textit{Kasir}, \textit{Petugas Gudang}), penyimpanan seluruh persediaan dalam satuan dasar terkecil dengan rasio konversi $K > 0$, pemisahan saldo fisik \texttt{Toko} dan \texttt{Gudang} disertai modul mutasi stok antarlokasi, penolakan checkout kasir saat stok \texttt{Toko} tidak cukup, eksekusi transaksi atomik (\texttt{prisma.\$transaction}), penyimpanan snapshot harga dan konversi pada rincian faktur, penomoran dokumen bulanan (\texttt{KODE/MMYY/XXXXX}), serta pertambahan stok \texttt{Gudang} terkonversi pada GRN yang dicocokkan terhadap nominal faktur beli pemasok.
+    \item Seluruh aturan bisnis berhasil dirancang dan diimplementasikan ke dalam sistem informasi berbasis web menggunakan ICONIX Process melalui empat fase dan tiga gerbang tinjauan (\textit{Requirements Review}, PDR, dan CDR). Keterlacakan terjaga dari tujuh naskah \textit{use case} (UC-01 hingga UC-07), tujuh \textit{Robustness Diagram}, pemutakhiran Model Domain, tujuh \textit{Sequence Diagram} terpadu, hingga \textit{Class Diagram} dan skema PostgreSQL. Sistem dibangun menggunakan Next.js 16.0.10 (App Router dengan \texttt{proxy.ts}), React 19.2.1, TypeScript 5, Prisma ORM 7.1.0, dan autentikasi JWT pada \textit{HTTP-Only Cookie}.
+    \item Verifikasi sistem memenuhi seluruh aturan bisnis toko pada dua lapisan pengujian: pengujian unit otomatis terhadap pengendali \textit{Robustness Diagram} (\textit{design-driven unit testing}) mencapai kelulusan 16/16 kasus uji, sedangkan pengujian fungsional \textit{black-box} (\textit{Equivalence Partitioning} dan \textit{Boundary Value Analysis}) terhadap 18 kasus uji aturan bisnis mencapai tingkat pemenuhan 100\% ($P_{\text{pemenuhan}} = \frac{18}{18} \times 100\% = 100\%$).
+\end{enumerate}
+
+\section{Saran}
+\label{sec:saran}
+
+Berdasarkan hasil evaluasi dan batasan ruang lingkup penelitian ini, beberapa saran yang dapat diajukan untuk pengembangan sistem selanjutnya adalah:
+\begin{enumerate}
+    \item Mengembangkan modul akuntansi persediaan lanjutan yang mendukung valuasi harga pokok penjualan (HPP) secara otomatis menggunakan metode masuk pertama keluar pertama (\textit{First-In First-Out}/FIFO) atau metode rata-rata bergerak (\textit{Moving Average}), guna memberikan laporan margin laba kotor yang lebih presisi pada saat terjadi fluktuasi harga beli dari distributor.
+    \item Mengintegrasikan antarmuka sistem dengan portal eksternal bagi rekanan pemasok (\textit{Supplier Web Portal}) atau pertukaran data elektronik (\textit{Electronic Data Interchange}/EDI), sehingga proses penerbitan pesanan pembelian (\textit{Purchase Order}) dan validasi surat jalan pengiriman barang dapat terkonfirmasi secara nirkertas (\textit{paperless}) tanpa entri manual nomor dokumen.
+    \item Mengembangkan modul kasir bergerak (\textit{Mobile POS}) berbasis aplikasi web progresif (\textit{Progressive Web Apps}/PWA) yang terhubung dengan pemindai kamera perangkat telepon pintar, guna memfasilitasi transaksi penjualan fleksibel di area bongkar muat luar toko pada jam-jam sibuk operasional.
+\end{enumerate}
+
+
+% =========================================================================
+% DAFTAR PUSTAKA FORMAT APA SEVENTH EDITION
+% =========================================================================
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{DAFTAR PUSTAKA}
+
+\bibitem{booch2007}
+Booch, G., Maksimchuk, R. A., Engle, M. W., Young, B. J., Conallen, J., \& Houston, K. A. (2007). \textit{Object-oriented analysis and design with applications} (3rd ed.). Addison-Wesley.
+
+\bibitem{date2019}
+Date, C. J. (2019). \textit{Database design and relational theory: Normal forms and all that jazz} (2nd ed.). O'Reilly Media.
+
+\bibitem{dehoratius2008}
+DeHoratius, N., \& Raman, A. (2008). Inventory record inaccuracy: An empirical analysis. \textit{Management Science}, 54(4), 627--641. https://doi.org/10.1287/mnsc.1070.0789
+
+\bibitem{dennis2015}
+Dennis, A., Wixom, B. H., \& Tegarden, D. (2015). \textit{Systems analysis and design: An object-oriented approach with UML} (5th ed.). John Wiley \& Sons.
+
+\bibitem{desamsetti2021}
+Desamsetti, S. R., \& Dekkati, S. (2021). Modern web development with Next.js and React. \textit{International Journal of Computer Trends and Technology}, 69(8), 18--23.
+
+\bibitem{ferraiolo2001}
+Ferraiolo, D. F., Sandhu, R., Gavrila, S., Kuhn, D. R., \& Chandramouli, R. (2001). Proposed NIST standard for role-based access control. \textit{ACM Transactions on Information and System Security (TISSEC)}, 4(3), 224--274. https://doi.org/10.1145/501978.501980
+
+\bibitem{haverbeke2018}
+Haverbeke, M. (2018). \textit{Eloquent JavaScript: A modern introduction to programming} (3rd ed.). No Starch Press.
+
+\bibitem{jones2015}
+Jones, M., Bradley, J., \& Sakimura, N. (2015). \textit{JSON Web Token (JWT)} (RFC No. 7519). Internet Engineering Task Force. https://doi.org/10.17487/RFC7519
+
+\bibitem{kamilia2023}
+Kamilia, T., Putra S., E. M., \& Wati, S. F. A. (2023). Designing information system inventory and transaction reports web-based using ICONIX Process method. \textit{Inform: Jurnal Ilmiah Bidang Teknologi Informasi dan Komunikasi}, 8(1), 14--26. https://doi.org/10.25139/inform.v8i1.4733
+
+\bibitem{kusuma2025}
+Kusuma, S. N. P. (2025). Perancangan sistem informasi penjualan pada toko bangunan berbasis web. \textit{Jurnal ELKOM (Elektronika dan Komputer)}, 5(2), 78--89.
+
+\bibitem{monk2012}
+Monk, E. F., \& Wagner, B. J. (2012). \textit{Concepts in enterprise resource planning} (4th ed.). Course Technology, Cengage Learning.
+
+\bibitem{nidhra2012}
+Nidhra, S. (2012). Black box and white box testing techniques: A literature review. \textit{International Journal of Embedded Systems and Applications}, 2(2), 29--50. https://doi.org/10.5121/ijesa.2012.2204
+
+\bibitem{okoli2010}
+Okoli, C., \& Schabram, K. (2010). A guide to conducting a systematic literature review of information systems research. \textit{Sprouts: Working Papers on Information Systems}, 10(26), 1--49.
+
+\bibitem{pratama2023}
+Pratama, W. A. (2023). Rancang bangun pendataan stok barang operasional dengan metode ICONIX Process di HRP foto copy berbasis web. \textit{Bulletin of Information Technology (BIT)}, 4(1), 105--111.
+
+\bibitem{pressman2019}
+Pressman, R. S. (2019). \textit{Software engineering: A practitioner's approach} (9th ed.). McGraw-Hill Education.
+
+\bibitem{ramdhani2014}
+Ramdhani, A., Ramdhani, M. A., \& Amin, A. S. (2014). Writing a literature review research paper: A guide for beginners. \textit{International Journal of Basics and Applied Sciences}, 3(1), 47--56.
+
+\bibitem{rosenberg2007}
+Rosenberg, D., \& Stephens, M. (2007). \textit{Use case driven object modeling with UML: Theory and practice} (3rd ed.). Apress.
+
+\bibitem{rosidi2024}
+Rosidi, M. F. H. (2024). \textit{Rancang bangun sistem informasi kasir dan stok barang toko ritel dengan ICONIX Process} (Skripsi Sarjana, Universitas Diponegoro). Repositori Institusi Undip.
+
+\bibitem{silberschatz2020}
+Silberschatz, A., Korth, H. F., \& Sudarshan, S. (2020). \textit{Database system concepts} (7th ed.). McGraw-Hill Education.
+
+\bibitem{solichin2016}
+Solichin, A. (2016). \textit{Pemrograman web dengan PHP dan MySQL}. Penerbit Budi Luhur.
+
+\end{thebibliography}
+
+
+% =========================================================================
+% LAMPIRAN-LAMPIRAN
+% =========================================================================
+\newpage
+\appendix
+\renewcommand{\thetable}{L.\arabic{table}}
+\renewcommand{\thefigure}{L.\arabic{figure}}
+\setcounter{table}{0}
+\setcounter{figure}{0}
+\addcontentsline{toc}{chapter}{LAMPIRAN-LAMPIRAN}
+
+\chapter*{LAMPIRAN 1: SURAT KETERANGAN PENGAMBILAN DATA}
+\addcontentsline{toc}{chapter}{LAMPIRAN 1: SURAT KETERANGAN PENGAMBILAN DATA}
+
+\begin{center}
+\textbf{TB. ANTIMAHAL BANGUNAN}\\
+\small Jual Beli Bahan Material Bangunan, Perlengkapan Alat Konstruksi, dan Sanitasi\\
+Semarang, Jawa Tengah\\
+\hrulefill
+\end{center}
+
+\vspace{0.5cm}
+\begin{center}
+\textbf{\underline{SURAT KETERANGAN IJIN PENGAMBILAN DATA}}\\
+Nomor: 004/TB-AMB/SK/VIII/2026
+\end{center}
+
+\vspace{0.5cm}
+\noindent Yang bertanda tangan di bawah ini:
+\begin{tabbing}
+Nama \hspace{3cm} \= : \underline{\hspace{5.5cm}} \\
+Jabatan \> : Pemilik Toko / Pimpinan TB. AntiMahal Bangunan \\
+Alamat Toko \> : Semarang, Jawa Tengah
+\end{tabbing}
+
+\vspace{0.3cm}
+\noindent dengan ini menerangkan bahwa:
+\begin{tabbing}
+Nama Mahasiswa \hspace{1.5cm} \= : Daffa Pandora Elfarisin \\
+NIM \> : 24060123140185 \\
+Program Studi \> : S1 Informatika \\
+Departemen \> : Informatika, Fakultas Sains dan Matematika \\
+Universitas \> : Universitas Diponegoro
+\end{tabbing}
+
+\vspace{0.3cm}
+\noindent telah diberikan izin untuk melakukan observasi operasional, wawancara penetapan aturan bisnis kasir dan persediaan barang, serta pengumpulan dokumen transaksi nota dan faktur pemasok di TB. AntiMahal Bangunan pada Agustus 2026 guna penyusunan skripsi yang berjudul:
+
+\begin{center}
+\textbf{"ICONIX Process pada Sistem Kasir, Stok Multi-Satuan, dan Pengadaan dari Pemasok TB. AntiMahal Bangunan untuk Pencatatan sesuai Aturan Bisnis Toko"}
+\end{center}
+
+\noindent Demikian surat keterangan ini dibuat dengan sebenar-benarnya untuk dipergunakan sebagaimana mestinya dalam rangka penyelesaian tugas akhir skripsi.
+
+\vspace{1.2cm}
+\begin{flushright}
+Semarang, Agustus 2026\\[1.8cm]
+\underline{\hspace{5.0cm}}\\
+Pemilik TB. AntiMahal Bangunan
+\end{flushright}
+
+\newpage
+
+\chapter*{LAMPIRAN 2: DRAF HASIL WAWANCARA PEMILIK TB. ANTIMAHAL BANGUNAN}
+\addcontentsline{toc}{chapter}{LAMPIRAN 2: DRAF HASIL WAWANCARA PEMILIK TB. ANTIMAHAL BANGUNAN}
+
+Lampiran ini memuat draf terstruktur hasil wawancara kebutuhan sistem bersama pemilik TB. AntiMahal Bangunan yang dilaksanakan pada Agustus 2026 di Semarang. Materi tanya jawab disusun berdasarkan kebutuhan operasional nyata dan delapan aturan bisnis toko (BR-01 hingga BR-08) yang telah divalidasi pada sistem (catatan: redaksi jawaban merupakan rangkuman terstruktur untuk ditinjau dan dikonfirmasi ulang sebelum pencetakan akhir).
+
+\begin{tabbing}
+Narasumber \hspace{1.8cm} \= : Pemilik TB. AntiMahal Bangunan \\
+Pewawancara \> : Daffa Pandora Elfarisin (NIM. 24060123140185) \\
+Waktu Pelaksanaan \> : Agustus 2026 \\
+Lokasi \> : TB. AntiMahal Bangunan, Semarang, Jawa Tengah
+\end{tabbing}
+
+\vspace{0.3cm}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|c|p{4.3cm}|p{6.5cm}|p{1.6cm}|}
+\caption{Draf Hasil Wawancara Kebutuhan Sistem bersama Pemilik TB. AntiMahal Bangunan} \label{tab:lampiran_wawancara} \\
+\hline
+\rowcolor{headergray}
+\textbf{No} & \textbf{Pertanyaan Wawancara} & \textbf{Rangkuman Jawaban Narasumber} & \textbf{Keterkaitan} \\
+\hline
+\endfirsthead
+
+\multicolumn{4}{c}%
+{{\bfseries Lanjutan Tabel \thetable\ -- Draf Hasil Wawancara Kebutuhan Sistem}} \\
+\hline
+\rowcolor{headergray}
+\textbf{No} & \textbf{Pertanyaan Wawancara} & \textbf{Rangkuman Jawaban Narasumber} & \textbf{Keterkaitan} \\
+\hline
+\endhead
+
+\hline \multicolumn{4}{|r|}{{Bersambung ke halaman berikutnya}} \\ \hline
+\endfoot
+
+\hline
+\endlastfoot
+
+1 & Siapa saja yang nantinya menggunakan aplikasi kasir dan stok di toko, dan batas akses apa yang diinginkan untuk masing-masing peran? & Aplikasi perlu membagi akses ke empat peran: Manager memegang kendali penuh termasuk laporan keuangan dan pengaturan akun; Admin mengelola master barang, satuan, pemasok, pesanan beli (PO), dan pencocokan faktur beli; Kasir khusus melayani penjualan dan mencetak nota; sedangkan Petugas Gudang fokus pada penerimaan barang dari distributor dan pemindahan stok ke toko. & SRS-01, BR-01 \\
+\hline
+2 & Bagaimana pola penjualan satuan barang bangunan di toko dan kendala apa yang sering terjadi pada satuan bertingkat? & Banyak barang datang dari pemasok dalam kemasan besar lalu dijual dalam satuan berbeda, misalnya semen datang per zak tetapi bisa dicatat dalam kilogram, dan paku masuk per dus (100 ons) lalu dijual eceran per ons atau kilogram. Saya ingin sistem menyimpan stok dalam satuan terkecil dan mengonversi otomatis setiap kali barang masuk atau dijual. & SRS-02, BR-02 \\
+\hline
+3 & Bagaimana pengelolaan tempat penyimpanan barang antara area pajangan toko dan gudang belakang? & Stok etalase di area Toko dan stok cadangan di Gudang belakang harus dipisahkan saldonya. Barang yang baru datang dari pemasok masuk ke Gudang terlebih dahulu, sementara kasir hanya memotong stok yang tersedia di Toko. & SRS-03, BR-03 \\
+\hline
+4 & Apa yang harus dilakukan sistem jika kasir hendak menjual barang, tetapi jumlah stok etalase Toko di sistem tidak mencukupi? & Penjualan harus langsung ditolak oleh sistem dengan peringatan stok etalase kurang, supaya stok tidak pernah menjadi minus. Jika stok di Gudang masih ada, Petugas Gudang harus memindahkan barangnya ke Toko terlebih dahulu sebelum kasir melanjutkan transaksi. & SRS-04, BR-04 \\
+\hline
+5 & Bagaimana kebutuhan keandalan pencatatan saat kasir melayani pelanggan dengan banyak jenis barang dalam satu nota? & Dalam satu kali pembayaran, pembuatan nota dan pengurangan stok untuk seluruh jenis barang harus berhasil bersamaan. Jika koneksi putus atau terjadi gangguan di tengah proses, seluruh transaksi harus batal agar tidak ada nota yang terbit tanpa mengurangi stok atau sebaliknya. & SRS-04, BR-05 \\
+\hline
+6 & Harga bahan bangunan dari pemasok sering berubah. Bagaimana seharusnya nota penjualan lama ditampilkan ketika harga master diperbarui? & Nota transaksi yang sudah selesai tidak boleh berubah nilainya meskipun harga jual atau rasio satuan di master barang diubah keesokan harinya. Nilai harga dan satuan pada saat transaksi berlangsung harus tersimpan tetap pada rincian faktur. & SRS-04, BR-06 \\
+\hline
+7 & Format penomoran dokumen seperti apa yang diinginkan agar nota jual, PO, surat jalan, faktur beli, dan mutasi mudah diaudit? & Setiap dokumen perlu kode awalan jenis transaksi, bulan dan tahun, lalu nomor urut lima digit yang mulai lagi dari 00001 setiap berganti bulan, misalnya FJ/MMYY/00001 untuk faktur jual, PO/MMYY/00001, GRN/MMYY/00001, FB/MMYY/00001, dan MAB/MMYY/00001. & SRS-04, BR-07 \\
+\hline
+8 & Bagaimana alur pengadaan barang dari pemasok yang diinginkan agar tidak terjadi salah bayar tagihan distributor? & Admin membuat pesanan pembelian (PO) terlebih dahulu. Saat barang tiba, Petugas Gudang memeriksa fisik dan mencatat penerimaan barang (GRN) untuk menambah stok Gudang sesuai konversi satuan. Sebelum tagihan dibayar, Admin mencocokkan faktur beli dari pemasok dengan rincian GRN; jika ada selisih nominal atau kuantitas, sistem harus menolaknya. & SRS-05, SRS-06, BR-08 \\
+\hline
+9 & Bagaimana proses pengisian ulang barang dari Gudang ke etalase Toko ketika stok etalase mulai menipis? & Kasir atau Admin perlu mendapat peringatan batas stok minimum pada etalase Toko. Setelah itu, Petugas Gudang membuat dokumen mutasi stok antarlokasi yang mengurangi saldo lokasi asal (Gudang) dan menambah saldo lokasi tujuan (Toko) dalam satu proses agar riwayat perpindahan tercatat. & SRS-07, SRS-08, BR-03 \\
+\hline
+\end{longtable}
+
+\newpage
+
+\chapter*{LAMPIRAN 3: TABEL PENGUJIAN APLIKASI LENGKAP}
+\addcontentsline{toc}{chapter}{LAMPIRAN 3: TABEL PENGUJIAN APLIKASI LENGKAP}
+
+Lampiran ini memuat rincian spesifikasi kasus uji fungsional \textit{black-box testing} untuk memvalidasi pemenuhan delapan aturan bisnis (BR-01 hingga BR-08) pada sistem informasi kasir, stok multi-satuan, dan pengadaan dari pemasok TB. AntiMahal Bangunan.
+
+\vspace{0.5cm}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{|p{1.8cm}|p{2.0cm}|p{1.4cm}|p{3.2cm}|p{3.2cm}|>{\centering\arraybackslash}p{0.9cm}|}
+\caption{Spesifikasi Kasus Uji Fungsional Black-Box Sistem TB. AntiMahal Bangunan} \label{tab:lampiran_blackbox_full} \\
+\hline
+\rowcolor{headergray}
+\textbf{ID Uji} & \textbf{Aturan Bisnis} & \textbf{Metode Uji} & \textbf{Data Masukan Uji} & \textbf{Hasil yang Diharapkan} & \textbf{Status} \\
+\hline
+\endfirsthead
+
+\multicolumn{6}{c}%
+{{\bfseries Lanjutan Tabel \thetable\ -- Spesifikasi Kasus Uji Fungsional Black-Box}} \\
+\hline
+\rowcolor{headergray}
+\textbf{ID Uji} & \textbf{Aturan Bisnis} & \textbf{Metode Uji} & \textbf{Data Masukan Uji} & \textbf{Hasil yang Diharapkan} & \textbf{Status} \\
+\hline
+\endhead
+
+\hline \multicolumn{6}{|r|}{{Bersambung ke halaman berikutnya}} \\ \hline
+\endfoot
+
+\hline
+\endlastfoot
+
+TC-BR01-01 & BR-01 (RBAC) & EP Valid & Login akun peran Kasir (\texttt{kasir1}) & Masuk ke dashboard kasir, menu pengaturan admin tersembunyi & Lulus \\
+\hline
+TC-BR01-02 & BR-01 (RBAC) & EP Tidak Valid & Akses paksa URL \texttt{/admin/settings} oleh Kasir & Dialihkan ke halaman penolakan akses (\textit{Forbidden}) & Lulus \\
+\hline
+TC-BR01-03 & BR-01 (RBAC) & EP Valid & Akses modul penerimaan oleh Petugas Gudang & Formulir GRN dapat dibuka dan diisi & Lulus \\
+\hline
+TC-BR02-01 & BR-02 (Satuan) & EP Valid & Transaksi semen 1 Zak (konversi: 1 Zak = 40 Kg dasar) & Stok dasar berkurang tepat 40 Kg & Lulus \\
+\hline
+TC-BR02-02 & BR-02 (Satuan) & EP Valid & Transaksi paku 3 Dus (konversi: 1 Dus = 100 Ons dasar) & Stok dasar berkurang tepat 300 Ons & Lulus \\
+\hline
+TC-BR02-03 & BR-02 (Satuan) & BVA Batas & Input rasio konversi 0 pada master satuan & Form menolak dengan peringatan rasio harus lebih besar dari 0 & Lulus \\
+\hline
+TC-BR03-01 & BR-03 (Lokasi) & EP Valid & Transaksi POS kasir berhasil diproses & Stok lokasi \texttt{Toko} berkurang, stok \texttt{Gudang} tetap & Lulus \\
+\hline
+TC-BR03-02 & BR-03 (Lokasi) & EP Valid & Penerimaan barang distributor diverifikasi & Stok lokasi \texttt{Gudang} bertambah, stok \texttt{Toko} tetap & Lulus \\
+\hline
+TC-BR04-01 & BR-04 (Validasi) & BVA Batas & Transaksi jual kuantitas 5 saat stok toko tersisa 4 & Transaksi ditolak, dialog peringatan stok kurang muncul & Lulus \\
+\hline
+TC-BR04-02 & BR-04 (Validasi) & BVA Batas & Tekan tombol bayar saat keranjang belanja kosong & Tombol bayar terkunci, transaksi tidak diproses & Lulus \\
+\hline
+TC-BR05-01 & BR-05 (Atomik) & EP Valid & Checkout kasir dengan 3 ragam item barang & Faktur terbit dan ketiga item stok berkurang simultan & Lulus \\
+\hline
+TC-BR05-02 & BR-05 (Atomik) & Simulasikan Galat & Simulasi jaringan putus di tengah transaksi & Seluruh operasi dibatalkan (\textit{rollback}), stok tidak berkurang & Lulus \\
+\hline
+TC-BR06-01 & BR-06 (Snapshot) & EP Valid & Ubah harga jual di master data setelah transaksi & Faktur historis lama tetap menampilkan harga saat transaksi & Lulus \\
+\hline
+TC-BR06-02 & BR-06 (Snapshot) & EP Valid & Ubah rasio satuan di master data setelah transaksi & Faktur historis lama tetap memuat nilai snapshot asli & Lulus \\
+\hline
+TC-BR07-01 & BR-07 (Dokumen) & EP Valid & Cetak transaksi pertama di bulan Oktober 2026 & Nomor faktur tercetak \texttt{FJ/1026/00001} & Lulus \\
+\hline
+TC-BR07-02 & BR-07 (Dokumen) & EP Valid & Cetak transaksi kedua pada bulan yang sama & Nomor faktur berlanjut urut \texttt{FJ/1026/00002} & Lulus \\
+\hline
+TC-BR08-01 & BR-08 (Faktur) & EP Valid & Konfirmasi penerimaan surat jalan 50 zak semen & Stok lokasi \texttt{Gudang} bertambah terkonversi (50 zak = 2.000 Kg dasar) & Lulus \\
+\hline
+TC-BR08-02 & BR-08 (Faktur) & EP Valid & Rekonsiliasi faktur tagihan distributor dengan GRN & Status pembayaran faktur tercatat sesuai dokumen & Lulus \\
+\hline
+\end{longtable}
+
+\newpage
+
+\chapter*{PERNYATAAN PENGGUNAAN KECERDASAN BUATAN (AI DISCLOSURE)}
+\addcontentsline{toc}{chapter}{PERNYATAAN PENGGUNAAN KECERDASAN BUATAN (AI DISCLOSURE)}
+
+Sesuai dengan panduan integritas akademik Universitas Diponegoro mengenai pemanfaatan teknologi kecerdasan buatan (\textit{Artificial Intelligence}/AI) dalam penyusunan tugas akhir:
+\begin{enumerate}
+    \item Penulis menyatakan secara transparan bahwa asisten kecerdasan buatan (\textit{Google DeepMind Antigravity}) digunakan secara bertanggung jawab dalam proses penulisan skripsi ini sebatas sebagai alat bantu telaah tata bahasa, format tata letak LaTeX, pemeriksaan konsistensi penomoran dokumen, dan penyusunan sintaksis diagram pemodelan Mermaid.
+    \item Seluruh data empiris operasional toko, hasil wawancara, perumusan aturan bisnis bersama pemilik toko, implementasi kode sumber aplikasi perangkat lunak (Next.js, Prisma ORM, PostgreSQL), serta pelaksanaan eksekusi pengujian fungsional \textit{black-box} merupakan hasil karya orisinal dan tanggung jawab penuh penulis sebagai peneliti utama.
+\end{enumerate}
+
+\vspace{1.2cm}
+\begin{flushright}
+Semarang, 06 Oktober 2026\\[1.8cm]
+\textbf{Daffa Pandora Elfarisin}\\
+NIM. 24060123140185
+\end{flushright}
+
+\end{document}

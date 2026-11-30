@@ -1,16 +1,14 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import {
   Search,
   Download,
   Filter,
-  Calendar,
   Receipt,
   User,
-  X,
   Loader2,
   Eye,
 } from "lucide-react";
@@ -57,7 +55,7 @@ export default function TransactionsPage() {
   const [showFilters, setShowFilters] = useState(false);
 
   // Fetch transactions
-  const fetchTransactions = async () => {
+  const fetchTransactions = useCallback(async () => {
     setLoading(true);
     try {
       let url = "/api/admin/transactions";
@@ -82,7 +80,7 @@ export default function TransactionsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [paymentFilter, dateFrom, dateTo]);
 
   // Redirect cashier away from admin transactions page.
   useEffect(() => {
@@ -100,7 +98,7 @@ export default function TransactionsPage() {
 
   useEffect(() => {
     fetchTransactions();
-  }, [paymentFilter, dateFrom, dateTo]);
+  }, [fetchTransactions]);
 
   const handleExport = () => {
     if (transactions.length === 0) {

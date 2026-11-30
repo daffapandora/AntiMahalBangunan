@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="679" viewBox="0 0 760 679">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+    </marker>
+    <marker id="open-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+    </marker>
+    <marker id="diamond-open" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="12" markerHeight="9" orient="auto">
+      <path d="M 0 5 L 7 1 L 14 5 L 7 9 z" fill="white" stroke="#1e293b" stroke-width="1.4"/>
+    </marker>
+    <marker id="diamond-solid" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="12" markerHeight="9" orient="auto">
+      <path d="M 0 5 L 7 1 L 14 5 L 7 9 z" fill="#1e293b" stroke="#1e293b" stroke-width="1.2"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="760" height="679" fill="#ffffff"/>
+  <rect x="1" y="1" width="758" height="677" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="0" y="0" width="760" height="42" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/><text x="380.0" y="27" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="middle" fill="#0f172a">Activity Diagram: Alur Aplikasi Pengadaan &amp; Penerimaan Barang Pemasok</text>
+  <rect x="20.0" y="48" width="240" height="34" fill="#e2e8f0" stroke="#475569" stroke-width="1.2"/>
+<text x="140.0" y="70" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#0f172a">Admin / Manager</text>
+<rect x="20.0" y="82" width="240" height="583" fill="none" stroke="#94a3b8" stroke-width="1"/>
+<rect x="260.0" y="48" width="240" height="34" fill="#e2e8f0" stroke="#475569" stroke-width="1.2"/>
+<text x="380.0" y="70" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#0f172a">Petugas Gudang</text>
+<rect x="260.0" y="82" width="240" height="583" fill="none" stroke="#94a3b8" stroke-width="1"/>
+<rect x="500.0" y="48" width="240" height="34" fill="#e2e8f0" stroke="#475569" stroke-width="1.2"/>
+<text x="620.0" y="70" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#0f172a">Sistem &amp; PostgreSQL</text>
+<rect x="500.0" y="82" width="240" height="583" fill="none" stroke="#94a3b8" stroke-width="1"/>
+<line x1="140.0" y1="122" x2="140.0" y2="146" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="140.0,190 140.0,202.0 620.0,202.0 620.0,214" fill="none" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="620.0,258 620.0,272.0 380.0,272.0 380.0,286" fill="none" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="380.0,330 380.0,344.0 620.0,344.0 620.0,358" fill="none" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="620.0,402 620.0,416.0 140.0,416.0 140.0,430" fill="none" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="140.0,474 140.0,488.0 620.0,488.0 620.0,502" fill="none" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="620.0" y1="546" x2="620.0" y2="570" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arrow)"/>
+<circle cx="140.0" cy="110" r="10" fill="#0f172a"/>
+<rect x="42.0" y="146.0" width="196" height="44" rx="10" fill="#f8fafc" stroke="#1e293b" stroke-width="1.5"/>
+<text x="140.0" y="165.5" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#1e293b">Buat Purchase Order pada</text>
+<text x="140.0" y="178.5" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#1e293b">FormPurchaseOrder</text>
+<rect x="522.0" y="214.0" width="196" height="44" rx="10" fill="#f8fafc" stroke="#1e293b" stroke-width="1.5"/>
+<text x="620.0" y="233.5" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#1e293b">Simpan PO (status Baru)</text>
+<text x="620.0" y="246.5" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#1e293b">&amp; terbitkan PO/MMYY/XXXXX</text>
+<rect x="282.0" y="286.0" width="196" height="44" rx="10" fill="#f8fafc" stroke="#1e293b" stroke-width="1.5"/>
+<text x="380.0" y="305.5" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#1e293b">Verifikasi muatan fisik &amp;</text>
+<text x="380.0" y="318.5" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#1e293b">input FormPenerimaanBarang</text>
+<rect x="522.0" y="358.0" width="196" height="44" rx="10" fill="#f8fafc" stroke="#1e293b" stroke-width="1.5"/>
+<text x="620.0" y="377.5" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#1e293b">Konversi satuan beli, tambah</text>
+<text x="620.0" y="390.5" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#1e293b">Stok Gudang, update status PO</text>
+<rect x="42.0" y="430.0" width="196" height="44" rx="10" fill="#f8fafc" stroke="#1e293b" stroke-width="1.5"/>
+<text x="140.0" y="449.5" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#1e293b">Cocokkan tagihan pemasok</text>
+<text x="140.0" y="462.5" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#1e293b">vs GRN di FormFakturBeli</text>
+<rect x="522.0" y="502.0" width="196" height="44" rx="10" fill="#f8fafc" stroke="#1e293b" stroke-width="1.5"/>
+<text x="620.0" y="521.5" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#1e293b">Validasi nominal &amp; simpan</text>
+<text x="620.0" y="534.5" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#1e293b">FakturBeli (FB/MMYY/XXXXX)</text>
+<circle cx="620.0" cy="584" r="12" fill="white" stroke="#0f172a" stroke-width="2"/>
+<circle cx="620.0" cy="584" r="7" fill="#0f172a"/>
+</svg>

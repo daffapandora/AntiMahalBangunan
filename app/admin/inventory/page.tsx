@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { toast } from "sonner";
 import {
   ColumnDef,
@@ -14,7 +14,6 @@ import {
   ColumnFiltersState,
 } from "@tanstack/react-table";
 import {
-  Package,
   Plus,
   Search,
   ArrowUpDown,
@@ -48,6 +47,8 @@ interface ProductUpdatePayload {
   baseUnit: string;
   stock: number;
   minStock: number;
+  buyPrice?: number;
+  sellPrice?: number;
   categoryId?: string;
   supplierName?: string;
   supplierCode?: string;
@@ -109,6 +110,7 @@ export default function InventoryPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<CategoryOption[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [loadError, setLoadError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [userRole, setUserRole] = useState<string | null>(null);
@@ -125,15 +127,10 @@ export default function InventoryPage() {
     unitName: "",
     unitFactor: 1,
     unitPrice: 0,
+    buyPrice: 0,
+    sellPrice: 0,
     image: "",
   });
-
-  // Fetch categories and products on mount
-  useEffect(() => {
-    fetchCategories();
-    fetchProducts();
-    fetchUserRole();
-  }, []);
 
   // Fetch user role
   const fetchUserRole = async () => {
@@ -181,16 +178,21 @@ export default function InventoryPage() {
     setFormData({ ...formData, image: "" });
   };
 
-  const fetchProducts = async () => {
+  const fetchProducts = useCallback(async () => {
     setIsLoading(true);
+    setLoadError("");
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
+
     try {
-      const res = await fetch("/api/products");
+      const res = await fetch("/api/products", { signal: controller.signal });
       if (res.ok) {
         // Check if response is JSON
         const contentType = res.headers.get("content-type");
         if (!contentType || !contentType.includes("application/json")) {
           console.error("Expected JSON but got:", contentType);
-          setIsLoading(false);
+          setLoadError("Respon server tidak valid saat memuat produk.");
+          setProducts([]);
           return;
         }
 
@@ -220,15 +222,22 @@ export default function InventoryPage() {
       } else {
         // Show empty state instead of dummy data
         console.error("Failed to fetch products from API");
+        setLoadError("Gagal memuat produk dari server.");
         setProducts([]);
       }
     } catch (error) {
       console.error("Error fetching products:", error);
+      if ((error as Error).name === "AbortError") {
+        setLoadError("Permintaan memuat produk melewati batas waktu. Silakan coba lagi.");
+      } else {
+        setLoadError("Terjadi kesalahan saat memuat produk.");
+      }
       setProducts([]);
     } finally {
+      clearTimeout(timeoutId);
       setIsLoading(false);
     }
-  };
+  }, []);
 
   const fetchCategories = async () => {
     try {
@@ -252,6 +261,13 @@ export default function InventoryPage() {
     }
   };
 
+  // Fetch categories and products on mount
+  useEffect(() => {
+    fetchCategories();
+    fetchProducts();
+    fetchUserRole();
+  }, [fetchProducts]);
+
   const handleAddProduct = async () => {
     if (!formData.name || !formData.categoryId || !formData.baseUnit) {
       toast.warning("Mohon isi semua field yang diperlukan");
@@ -273,6 +289,8 @@ export default function InventoryPage() {
           supplierCode: formData.supplierCode || null,
           description: formData.description || null,
           image: formData.image || null,
+          buyPrice: formData.buyPrice || 0,
+          sellPrice: formData.sellPrice || 0,
           units: formData.unitName
             ? [
               {
@@ -289,7 +307,7 @@ export default function InventoryPage() {
       });
 
       if (res.ok) {
-        const newProduct = await res.json();
+        await res.json();
         toast.success("Produk berhasil ditambahkan!");
         setIsAddModalOpen(false);
         // Reset form
@@ -305,6 +323,8 @@ export default function InventoryPage() {
           unitName: "",
           unitFactor: 1,
           unitPrice: 0,
+          buyPrice: 0,
+          sellPrice: 0,
           image: "",
         });
         setImagePreview(null);
@@ -337,6 +357,8 @@ export default function InventoryPage() {
       unitName: "",
       unitFactor: 1,
       unitPrice: product.sellPrice,
+      buyPrice: product.buyPrice,
+      sellPrice: product.sellPrice,
       image: product.image || "",
     });
     setIsEditModalOpen(true);
@@ -357,6 +379,8 @@ export default function InventoryPage() {
         baseUnit: formData.baseUnit,
         stock: parseFloat(formData.stock.toString()),
         minStock: parseFloat(formData.minStock.toString()),
+        buyPrice: parseFloat(formData.buyPrice?.toString()) || 0,
+        sellPrice: parseFloat(formData.sellPrice?.toString()) || 0,
       };
 
       // Only add optional fields if they have values
@@ -408,6 +432,8 @@ export default function InventoryPage() {
           unitName: "",
           unitFactor: 1,
           unitPrice: 0,
+          buyPrice: 0,
+          sellPrice: 0,
           image: "",
         });
         setImagePreview(null);
@@ -425,7 +451,7 @@ export default function InventoryPage() {
     }
   };
 
-  const handleDeleteProduct = async (product: Product) => {
+  const handleDeleteProduct = useCallback(async (product: Product) => {
     if (confirm(`Hapus produk ${product.name}?`)) {
       try {
         const res = await fetch(`/api/products/${product.id}`, {
@@ -444,14 +470,14 @@ export default function InventoryPage() {
         toast.error("Terjadi kesalahan saat menghapus produk");
       }
     }
-  };
+  }, [fetchProducts]);
 
   // Table columns
   const columns = useMemo<ColumnDef<Product>[]>(
     () => [
       {
         accessorKey: "image",
-        header: "Image",
+        header: "Gambar",
         cell: ({ row }) => (
           <div className="flex items-center justify-center w-12 h-12 bg-slate-100 rounded-md">
             {row.original.image ? (
@@ -473,7 +499,7 @@ export default function InventoryPage() {
             className="flex items-center gap-1 hover:text-slate-900"
             onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
           >
-            Product Name
+            Nama Produk
             <ArrowUpDown className="h-4 w-4" />
           </button>
         ),
@@ -486,14 +512,14 @@ export default function InventoryPage() {
       },
       {
         accessorKey: "category",
-        header: "Category",
+        header: "Kategori",
         cell: ({ row }) => (
           <Badge variant="secondary">{row.original.category}</Badge>
         ),
       },
       {
         accessorKey: "supplierName",
-        header: "Supplier",
+        header: "Pemasok",
         cell: ({ row }) => (
           <span className="text-sm text-slate-600">
             {row.original.supplierName || "-"}
@@ -507,7 +533,7 @@ export default function InventoryPage() {
             className="flex items-center gap-1 hover:text-slate-900"
             onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
           >
-            Stock Level
+            Level Stok
             <ArrowUpDown className="h-4 w-4" />
           </button>
         ),
@@ -515,7 +541,7 @@ export default function InventoryPage() {
           const stock = row.original.stock;
           const minStock = row.original.minStock;
           const isLowStock = stock < minStock;
-          const stockPercentage = (stock / minStock) * 100;
+          const stockPercentage = minStock > 0 ? (stock / minStock) * 100 : 100;
 
           return (
             <div className="space-y-1.5">
@@ -543,7 +569,7 @@ export default function InventoryPage() {
               </div>
               {isLowStock && (
                 <Badge variant="destructive" className="text-xs">
-                  Low Stock
+                  Stok Menipis
                 </Badge>
               )}
             </div>
@@ -552,7 +578,7 @@ export default function InventoryPage() {
       },
       {
         accessorKey: "buyPrice",
-        header: "Buy Price",
+        header: "Harga Beli",
         cell: ({ row }) => (
           <span className="text-slate-700">
             {formatCurrency(row.original.buyPrice)}
@@ -561,7 +587,7 @@ export default function InventoryPage() {
       },
       {
         accessorKey: "sellPrice",
-        header: "Sell Price",
+        header: "Harga Jual",
         cell: ({ row }) => (
           <span className="font-medium text-slate-900">
             {formatCurrency(row.original.sellPrice)}
@@ -573,10 +599,9 @@ export default function InventoryPage() {
         header: "Margin",
         cell: ({ row }) => {
           const margin = row.original.sellPrice - row.original.buyPrice;
-          const marginPercent = (
-            (margin / row.original.buyPrice) *
-            100
-          ).toFixed(1);
+          const marginPercent = row.original.buyPrice > 0 
+            ? ((margin / row.original.buyPrice) * 100).toFixed(1)
+            : "0.0";
           return (
             <div>
               <p className="font-medium text-green-600">
@@ -589,7 +614,7 @@ export default function InventoryPage() {
       },
       {
         id: "actions",
-        header: "Actions",
+        header: "Aksi",
         cell: ({ row }) => (
           <div className="flex items-center gap-2">
             <Button
@@ -612,7 +637,7 @@ export default function InventoryPage() {
         ),
       },
     ],
-    []
+    [handleDeleteProduct]
   );
 
   const table = useReactTable({
@@ -651,11 +676,9 @@ export default function InventoryPage() {
         {/* Page Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-slate-900">
-              Inventory Management
-            </h1>
+              <h1 className="text-3xl font-bold text-slate-900">Manajemen Inventaris</h1>
             <p className="text-slate-600 mt-1">
-              Manage your products, stock levels, and pricing
+              Kelola produk, level stok, dan harga jual beli
             </p>
           </div>
           <Dialog open={isAddModalOpen} onOpenChange={(open) => {
@@ -674,6 +697,8 @@ export default function InventoryPage() {
                 unitName: "",
                 unitFactor: 1,
                 unitPrice: 0,
+                buyPrice: 0,
+                sellPrice: 0,
                 image: "",
               });
               setImagePreview(null);
@@ -682,7 +707,7 @@ export default function InventoryPage() {
             <DialogTrigger asChild>
               <Button className="gap-2 bg-orange-600 hover:bg-orange-700">
                 <Plus className="h-4 w-4" />
-                Add Product
+                Tambah Produk
               </Button>
             </DialogTrigger>
             <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
@@ -841,6 +866,51 @@ export default function InventoryPage() {
                         setFormData({ ...formData, description: e.target.value })
                       }
                     />
+                  </div>
+                </div>
+
+                {/* Harga Dasar */}
+                <div className="space-y-4">
+                  <h3 className="text-sm font-semibold text-slate-700 border-b pb-2">
+                    Informasi Harga (Satuan Dasar)
+                  </h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium text-slate-700">
+                        Harga Beli
+                      </label>
+                      <input
+                        type="number"
+                        placeholder="0"
+                        min="0"
+                        className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent text-slate-900"
+                        value={formData.buyPrice}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            buyPrice: parseFloat(e.target.value) || 0,
+                          })
+                        }
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium text-slate-700">
+                        Harga Jual (HET)
+                      </label>
+                      <input
+                        type="number"
+                        placeholder="0"
+                        min="0"
+                        className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent text-slate-900"
+                        value={formData.sellPrice}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            sellPrice: parseFloat(e.target.value) || 0,
+                          })
+                        }
+                      />
+                    </div>
                   </div>
                 </div>
 
@@ -1003,7 +1073,7 @@ export default function InventoryPage() {
           <Card className="border-l-4 border-l-blue-600">
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium text-slate-600">
-                Total Products
+                Total Produk
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -1011,7 +1081,7 @@ export default function InventoryPage() {
                 {formatNumber(stats.totalProducts)}
               </div>
               <p className="text-xs text-slate-500 mt-1">
-                {stats.categories} categories
+                {stats.categories} kategori
               </p>
             </CardContent>
           </Card>
@@ -1019,7 +1089,7 @@ export default function InventoryPage() {
           <Card className="border-l-4 border-l-red-600">
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium text-slate-600">
-                Low Stock Items
+                Produk Stok Menipis
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -1027,7 +1097,7 @@ export default function InventoryPage() {
                 {stats.lowStockCount}
               </div>
               <p className="text-xs text-slate-500 mt-1">
-                Need immediate attention
+                Perlu perhatian segera
               </p>
             </CardContent>
           </Card>
@@ -1037,14 +1107,14 @@ export default function InventoryPage() {
             <Card className="border-l-4 border-l-green-600">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-medium text-slate-600">
-                  Total Inventory Value
+                  Nilai Total Inventaris
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold text-slate-900">
                   {formatCurrency(stats.totalValue)}
                 </div>
-                <p className="text-xs text-slate-500 mt-1">At buy price</p>
+                <p className="text-xs text-slate-500 mt-1">Berdasarkan harga beli</p>
               </CardContent>
             </Card>
           )}
@@ -1052,14 +1122,14 @@ export default function InventoryPage() {
           <Card className="border-l-4 border-l-orange-600">
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium text-slate-600">
-                Categories
+                Kategori
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-slate-900">
                 {stats.categories}
               </div>
-              <p className="text-xs text-slate-500 mt-1">Product categories</p>
+              <p className="text-xs text-slate-500 mt-1">Jumlah kategori produk</p>
             </CardContent>
           </Card>
         </div>
@@ -1068,14 +1138,14 @@ export default function InventoryPage() {
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle>Products</CardTitle>
+              <CardTitle>Produk</CardTitle>
               <div className="flex items-center gap-4">
                 {/* Search */}
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                   <input
                     type="text"
-                    placeholder="Search products..."
+                    placeholder="Cari produk..."
                     value={globalFilter}
                     onChange={(e) => setGlobalFilter(e.target.value)}
                     className="pl-10 pr-4 py-2 border border-slate-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent w-64"
@@ -1112,14 +1182,25 @@ export default function InventoryPage() {
                       <td colSpan={9} className="px-6 py-12 text-center">
                         <div className="flex flex-col items-center gap-2">
                           <Loader2 className="h-8 w-8 animate-spin text-orange-600" />
-                          <p className="text-slate-600">Loading products...</p>
+                          <p className="text-slate-600">Memuat produk...</p>
+                        </div>
+                      </td>
+                    </tr>
+                  ) : loadError ? (
+                    <tr>
+                      <td colSpan={9} className="px-6 py-12 text-center">
+                        <div className="flex flex-col items-center gap-3">
+                          <p className="text-red-600">{loadError}</p>
+                          <Button variant="outline" size="sm" onClick={fetchProducts}>
+                            Coba Lagi
+                          </Button>
                         </div>
                       </td>
                     </tr>
                   ) : table.getRowModel().rows.length === 0 ? (
                     <tr>
                       <td colSpan={9} className="px-6 py-12 text-center">
-                        <p className="text-slate-600">No products found</p>
+                        <p className="text-slate-600">Belum ada produk</p>
                       </td>
                     </tr>
                   ) : (
@@ -1145,19 +1226,18 @@ export default function InventoryPage() {
 
             {/* Pagination */}
             <div className="flex items-center justify-between px-6 py-4 border-t border-slate-200">
-              <div className="text-sm text-slate-600">
-                Showing{" "}
-                {table.getState().pagination.pageIndex *
-                  table.getState().pagination.pageSize +
-                  1}{" "}
-                to{" "}
-                {Math.min(
-                  (table.getState().pagination.pageIndex + 1) *
-                  table.getState().pagination.pageSize,
-                  table.getFilteredRowModel().rows.length
-                )}{" "}
-                of {table.getFilteredRowModel().rows.length} results
-              </div>
+              {(() => {
+                const pageIndex = table.getState().pagination.pageIndex;
+                const pageSize = table.getState().pagination.pageSize;
+                const total = table.getFilteredRowModel().rows.length;
+                const start = total === 0 ? 0 : pageIndex * pageSize + 1;
+                const end = total === 0 ? 0 : Math.min((pageIndex + 1) * pageSize, total);
+                return (
+                  <div className="text-sm text-slate-600">
+                    Menampilkan {start} sampai {end} dari {total} hasil
+                  </div>
+                );
+              })()}
               <div className="flex items-center gap-2">
                 <Button
                   variant="outline"
@@ -1165,7 +1245,7 @@ export default function InventoryPage() {
                   onClick={() => table.previousPage()}
                   disabled={!table.getCanPreviousPage()}
                 >
-                  Previous
+                  Sebelumnya
                 </Button>
                 <div className="flex items-center gap-1">
                   {Array.from(
@@ -1197,7 +1277,7 @@ export default function InventoryPage() {
                   onClick={() => table.nextPage()}
                   disabled={!table.getCanNextPage()}
                 >
-                  Next
+                  Berikutnya
                 </Button>
               </div>
             </div>
@@ -1308,6 +1388,27 @@ export default function InventoryPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-slate-700">
+                    Kategori <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent bg-white text-slate-900 cursor-pointer"
+                    value={formData.categoryId}
+                    onChange={(e) => {
+                      setFormData({ ...formData, categoryId: e.target.value });
+                    }}
+                  >
+                    <option value="" className="text-slate-500">
+                      {categories.length === 0 ? "Loading categories..." : "Pilih Kategori"}
+                    </option>
+                    {Array.isArray(categories) && categories.map((cat) => (
+                      <option key={cat.id} value={cat.id} className="text-slate-900">
+                        {cat.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-slate-700">
                     Unit Dasar <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -1319,6 +1420,8 @@ export default function InventoryPage() {
                     }
                   />
                 </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-slate-700">
                     Nama Supplier
@@ -1332,6 +1435,7 @@ export default function InventoryPage() {
                     }
                   />
                 </div>
+                <div></div>
               </div>
               <div className="space-y-2">
                 <label className="text-sm font-medium text-slate-700">
@@ -1345,6 +1449,50 @@ export default function InventoryPage() {
                     setFormData({ ...formData, description: e.target.value })
                   }
                 />
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <h3 className="text-sm font-semibold text-slate-700 border-b pb-2">
+                Informasi Harga (Satuan Dasar)
+              </h3>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-slate-700">
+                    Harga Beli
+                  </label>
+                  <input
+                    type="number"
+                    placeholder="0"
+                    min="0"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent text-slate-900"
+                    value={formData.buyPrice}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        buyPrice: parseFloat(e.target.value) || 0,
+                      })
+                    }
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-slate-700">
+                    Harga Jual (HET)
+                  </label>
+                  <input
+                    type="number"
+                    placeholder="0"
+                    min="0"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent text-slate-900"
+                    value={formData.sellPrice}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        sellPrice: parseFloat(e.target.value) || 0,
+                      })
+                    }
+                  />
+                </div>
               </div>
             </div>
 

@@ -9,6 +9,8 @@
 - [ ] Test login flow works
 - [ ] Test checkout flow works
 - [ ] Build succeeds locally (`npm run build`)
+- [ ] Production server tested (`npm run serve:prod`)
+- [ ] App is NOT running via `next dev` in production
 
 ## Environment Variables for Production
 
@@ -68,10 +70,11 @@ NODE_ENV="production"
 ## Security Checklist
 
 - [ ] HTTPS enabled
+- [ ] HSTS and secure TLS ciphers configured at reverse proxy
 - [ ] Environment variables secured
 - [ ] No sensitive data in client code
 - [ ] CORS configured
-- [ ] Rate limiting enabled (optional)
+- [ ] Rate limiting enabled on login and sensitive endpoints
 - [ ] SQL injection prevented (Prisma handles this)
 
 ## Monitoring Setup

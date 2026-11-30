@@ -22,8 +22,17 @@ export type CartItem = {
   image: string | null;
 };
 
+export type HeldCart = {
+  id: string;
+  createdAt: string;
+  customerName: string;
+  items: CartItem[];
+  discount: number;
+};
+
 export type CartState = {
   items: CartItem[];
+  heldCarts: HeldCart[];
   customerName: string;
   discount: number;
   isOffline: boolean;
@@ -57,6 +66,9 @@ export type CartState = {
   setDiscount: (amount: number) => void;
   clearCart: () => void;
   setOffline: (status: boolean) => void;
+  holdCurrentCart: () => boolean;
+  resumeHeldCart: (heldId: string) => void;
+  deleteHeldCart: (heldId: string) => void;
 
   // Computed
   getSubtotal: () => number;
@@ -68,6 +80,7 @@ export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
       items: [],
+      heldCarts: [],
       customerName: '',
       discount: 0,
       isOffline: false,
@@ -159,11 +172,51 @@ export const useCartStore = create<CartState>()(
 
       setCustomerName: (name) => set({ customerName: name }),
 
-      setDiscount: (amount) => set({ discount: amount }),
+      setDiscount: (amount) => {
+        // Prevent negative discount
+        const validAmount = Math.max(0, amount);
+        set({ discount: validAmount });
+      },
 
       clearCart: () => set({ items: [], customerName: '', discount: 0 }),
 
       setOffline: (status) => set({ isOffline: status }),
+
+      holdCurrentCart: () => {
+        const currentItems = get().items;
+        if (currentItems.length === 0) return false;
+        const newHeld: HeldCart = {
+          id: `HOLD-${Date.now()}`,
+          createdAt: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+          customerName: get().customerName.trim() || `Pelanggan #${get().heldCarts.length + 1}`,
+          items: [...currentItems],
+          discount: get().discount,
+        };
+        set({
+          heldCarts: [newHeld, ...get().heldCarts],
+          items: [],
+          customerName: "",
+          discount: 0,
+        });
+        return true;
+      },
+
+      resumeHeldCart: (heldId: string) => {
+        const held = get().heldCarts.find(h => h.id === heldId);
+        if (!held) return;
+        set({
+          items: held.items,
+          customerName: held.customerName,
+          discount: held.discount,
+          heldCarts: get().heldCarts.filter(h => h.id !== heldId),
+        });
+      },
+
+      deleteHeldCart: (heldId: string) => {
+        set({
+          heldCarts: get().heldCarts.filter(h => h.id !== heldId),
+        });
+      },
 
       getSubtotal: () => {
         return get().items.reduce((sum, item) => sum + item.subtotal, 0);
@@ -178,7 +231,8 @@ export const useCartStore = create<CartState>()(
         const subtotal = get().getSubtotal();
         const tax = get().getTax();
         const discount = get().discount;
-        return subtotal + tax - discount;
+        // Ensure total is never negative
+        return Math.max(0, subtotal + tax - discount);
       },
     }),
     {

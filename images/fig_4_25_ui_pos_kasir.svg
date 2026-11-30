@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="560" viewBox="0 0 1040 560">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+    </marker>
+    <marker id="open-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+    </marker>
+    <marker id="diamond-open" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="12" markerHeight="9" orient="auto">
+      <path d="M 0 5 L 7 1 L 14 5 L 7 9 z" fill="white" stroke="#1e293b" stroke-width="1.4"/>
+    </marker>
+    <marker id="diamond-solid" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="12" markerHeight="9" orient="auto">
+      <path d="M 0 5 L 7 1 L 14 5 L 7 9 z" fill="#1e293b" stroke="#1e293b" stroke-width="1.2"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1040" height="560" fill="#ffffff"/>
+  <rect x="1" y="1" width="1038" height="558" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="0" y="0" width="1040" height="42" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/><text x="520.0" y="27" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="middle" fill="#0f172a">Implementasi Antarmuka Kasir Penjualan POS (/cashier)</text>
+  <rect x="20" y="55" width="1000" height="485" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.8"/>
+<rect x="20" y="55" width="1000" height="44" rx="8" fill="#0f172a"/>
+<rect x="20" y="88" width="1000" height="11" fill="#0f172a"/>
+<text x="40" y="82" font-family="Helvetica" font-size="14" font-weight="bold" fill="#ffffff">TB. AntiMahal Bangunan — Kasir POS (/cashier)</text>
+<rect x="810" y="65" width="190" height="24" rx="4" fill="#1e293b" stroke="#475569"/>
+<text x="905" y="81" font-family="Helvetica" font-size="10.5" text-anchor="middle" fill="#cbd5e1">Sesi: Kasir | Lokasi: Toko</text>
+<rect x="36" y="112" width="620" height="34" rx="5" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="50" y="133" font-family="Helvetica" font-size="11.5" fill="#64748b">Cari nama barang, kode SKU, atau pindai barcode...</text>
+<rect x="36" y="160" width="304" height="150" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="50" y="186" font-family="Helvetica" font-size="12.5" font-weight="bold" fill="#0f172a">Semen Gresik PPC 50 Kg</text>
+<text x="50" y="204" font-family="Courier New" font-size="10.5" fill="#64748b">BRG-SMN-01</text>
+<rect x="50" y="216" width="165" height="22" rx="4" fill="#f0fdf4"/>
+<text x="58" y="231" font-family="Helvetica" font-size="10.5" font-weight="bold" fill="#15803d">Stok Toko: 50 Sak</text>
+<text x="50" y="256" font-family="Helvetica" font-size="10.5" fill="#475569">Gudang: 200 Sak</text>
+<text x="50" y="288" font-family="Helvetica" font-size="13" font-weight="bold" fill="#ea580c">Rp 70.000 / Sak</text>
+<rect x="241" y="270" width="85" height="28" rx="4" fill="#ea580c"/>
+<text x="283" y="288" font-family="Helvetica" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#ffffff">+ Keranjang</text>
+<rect x="352" y="160" width="304" height="150" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="366" y="186" font-family="Helvetica" font-size="12.5" font-weight="bold" fill="#0f172a">Paku Payung Ulir Seng</text>
+<text x="366" y="204" font-family="Courier New" font-size="10.5" fill="#64748b">BRG-PKU-01</text>
+<rect x="366" y="216" width="165" height="22" rx="4" fill="#f0fdf4"/>
+<text x="374" y="231" font-family="Helvetica" font-size="10.5" font-weight="bold" fill="#15803d">Stok Toko: 400 Ons</text>
+<text x="366" y="256" font-family="Helvetica" font-size="10.5" fill="#475569">1 Dus = 100 Ons</text>
+<text x="366" y="288" font-family="Helvetica" font-size="13" font-weight="bold" fill="#ea580c">Rp 2.200 / Ons</text>
+<rect x="557" y="270" width="85" height="28" rx="4" fill="#ea580c"/>
+<text x="599" y="288" font-family="Helvetica" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#ffffff">+ Keranjang</text>
+<rect x="36" y="325" width="304" height="150" rx="6" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+<text x="50" y="351" font-family="Helvetica" font-size="12.5" font-weight="bold" fill="#0f172a">Cat Tembok Interior 5 Kg</text>
+<text x="50" y="369" font-family="Courier New" font-size="10.5" fill="#64748b">BRG-CAT-01</text>
+<rect x="50" y="381" width="165" height="22" rx="4" fill="#fef2f2"/>
+<text x="58" y="396" font-family="Helvetica" font-size="10.5" font-weight="bold" fill="#b91c1c">Stok Toko: 4 Kaleng</text>
+<text x="50" y="421" font-family="Helvetica" font-size="10.5" fill="#475569">Min Stok: 10 (Menipis)</text>
+<text x="50" y="453" font-family="Helvetica" font-size="13" font-weight="bold" fill="#ea580c">Rp 85.000 / Kaleng</text>
+<rect x="241" y="435" width="85" height="28" rx="4" fill="#ea580c"/>
+<text x="283" y="453" font-family="Helvetica" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#ffffff">+ Keranjang</text>
+<rect x="352" y="325" width="304" height="150" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="366" y="351" font-family="Helvetica" font-size="12.5" font-weight="bold" fill="#0f172a">Pipa PVC 3/4 Inch (4m)</text>
+<text x="366" y="369" font-family="Courier New" font-size="10.5" fill="#64748b">BRG-PPA-01</text>
+<rect x="366" y="381" width="165" height="22" rx="4" fill="#f0fdf4"/>
+<text x="374" y="396" font-family="Helvetica" font-size="10.5" font-weight="bold" fill="#15803d">Stok Toko: 35 Batang</text>
+<text x="366" y="421" font-family="Helvetica" font-size="10.5" fill="#475569">Gudang: 120 Batang</text>
+<text x="366" y="453" font-family="Helvetica" font-size="13" font-weight="bold" fill="#ea580c">Rp 32.000 / Batang</text>
+<rect x="557" y="435" width="85" height="28" rx="4" fill="#ea580c"/>
+<text x="599" y="453" font-family="Helvetica" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#ffffff">+ Keranjang</text>
+<rect x="674" y="112" width="330" height="412" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="690" y="138" font-family="Helvetica" font-size="13.5" font-weight="bold" fill="#0f172a">Keranjang Belanja</text>
+<line x1="686" y1="148" x2="992" y2="148" stroke="#e2e8f0"/>
+<text x="690" y="172" font-family="Helvetica" font-size="11.5" font-weight="bold" fill="#0f172a">1. Semen Gresik PPC 50 Kg</text>
+<text x="690" y="188" font-family="Helvetica" font-size="10.5" fill="#475569">Qty: 2 Sak (Konversi: 1) x Rp 70.000 = Rp 140.000</text>
+<line x1="686" y1="202" x2="992" y2="202" stroke="#f1f5f9"/>
+<text x="690" y="224" font-family="Helvetica" font-size="11.5" font-weight="bold" fill="#0f172a">2. Paku Payung Ulir Seng</text>
+<text x="690" y="240" font-family="Helvetica" font-size="10.5" fill="#475569">Qty: 2 Dus (Konversi: 100 Ons) = 200 Ons dasar</text>
+<text x="690" y="256" font-family="Helvetica" font-size="10.5" fill="#475569">Subtotal: Rp 440.000</text>
+<rect x="690" y="278" width="298" height="44" rx="4" fill="#fff7ed" stroke="#fdba74"/>
+<text x="700" y="296" font-family="Helvetica" font-size="10" font-weight="bold" fill="#9a3412">Proteksi BR-03 / BR-04 / BR-05 Aktif</text>
+<text x="700" y="312" font-family="Helvetica" font-size="9.5" fill="#7c2d12">Pemotongan atomik khusus lokasi Toko (prisma.$transaction)</text>
+<line x1="686" y1="342" x2="992" y2="342" stroke="#cbd5e1"/>
+<text x="690" y="368" font-family="Helvetica" font-size="11.5" fill="#475569">Subtotal</text>
+<text x="988" y="368" font-family="Helvetica" font-size="11.5" text-anchor="end" fill="#0f172a">Rp 580.000</text>
+<text x="690" y="392" font-family="Helvetica" font-size="11.5" fill="#475569">Diskon</text>
+<text x="988" y="392" font-family="Helvetica" font-size="11.5" text-anchor="end" fill="#0f172a">Rp 0</text>
+<text x="690" y="424" font-family="Helvetica" font-size="14" font-weight="bold" fill="#0f172a">Total Tagihan</text>
+<text x="988" y="424" font-family="Helvetica" font-size="14" font-weight="bold" text-anchor="end" fill="#ea580c">Rp 580.000</text>
+<rect x="690" y="452" width="298" height="42" rx="6" fill="#ea580c"/>
+<text x="839" y="478" font-family="Helvetica" font-size="13" font-weight="bold" text-anchor="middle" fill="#ffffff">Bayar &amp; Terbitkan Faktur (FJ/MMYY/XXXXX)</text>
+</svg>

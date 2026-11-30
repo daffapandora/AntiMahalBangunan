@@ -168,7 +168,7 @@ export const NAV_ITEMS: NavItem[] = [
         children: [
             { label: "Kategori", href: "/admin/master/kategori", permission: PERMISSIONS.VIEW_MASTER },
             { label: "Satuan", href: "/admin/master/satuan", permission: PERMISSIONS.VIEW_MASTER },
-            { label: "Barang", href: "/admin/master/barang", permission: PERMISSIONS.VIEW_MASTER },
+            { label: "Barang", href: "/admin/inventory", permission: PERMISSIONS.VIEW_MASTER },
             { label: "Supplier", href: "/admin/master/supplier", permission: PERMISSIONS.VIEW_MASTER },
             { label: "Customer", href: "/admin/master/customer", permission: PERMISSIONS.VIEW_MASTER },
             { label: "Relasi", href: "/admin/master/relasi", permission: PERMISSIONS.VIEW_MASTER },

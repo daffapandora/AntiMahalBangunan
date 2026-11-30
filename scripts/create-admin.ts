@@ -4,6 +4,7 @@
 import "dotenv/config";
 import { prisma } from "../lib/db";
 import bcrypt from "bcryptjs";
+import { randomBytes } from "crypto";
 
 const connectionString = process.env.DATABASE_URL;
 console.log("Connection string:", connectionString ? "Found" : "NOT FOUND");
@@ -11,9 +12,13 @@ console.log("Connection string:", connectionString ? "Found" : "NOT FOUND");
 async function main() {
   console.log("🔧 Creating default admin user...");
 
-  // Check if admin exists
+  const configuredLoginId = process.env.DEFAULT_ADMIN_LOGIN_ID?.trim();
+  const generatedLoginId = `superadmin_${randomBytes(3).toString("hex")}`;
+  const loginId = configuredLoginId || generatedLoginId;
+
+  // Check if manager user already exists with this login ID
   const existingAdmin = await prisma.user.findUnique({
-    where: { loginId: "admin" },
+    where: { loginId },
   });
 
   if (existingAdmin) {
@@ -21,12 +26,14 @@ async function main() {
     return;
   }
 
-  // Create admin
-  const passwordHash = await bcrypt.hash("admin123", 10);
+  // Create admin password from env or secure random value
+  const configuredPassword = process.env.DEFAULT_ADMIN_PASSWORD?.trim();
+  const temporaryPassword = configuredPassword || randomBytes(16).toString("hex");
+  const passwordHash = await bcrypt.hash(temporaryPassword, 10);
 
   const admin = await prisma.user.create({
     data: {
-      loginId: "admin",
+      loginId,
       namaLogin: "Administrator",
       passwordHash: passwordHash,
       aksesLevel: "Manager",
@@ -35,8 +42,13 @@ async function main() {
   });
 
   console.log("✅ Admin user created successfully!");
-  console.log("   Username: admin");
-  console.log("   Password: admin123");
+  console.log("   Username:", loginId);
+  if (configuredPassword) {
+    console.log("   Password: loaded from DEFAULT_ADMIN_PASSWORD env");
+  } else {
+    console.log("   Temporary Password:", temporaryPassword);
+    console.log("   IMPORTANT: change this password immediately after first login.");
+  }
   console.log("   ID:", admin.id);
 }
 

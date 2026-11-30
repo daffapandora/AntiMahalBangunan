@@ -218,6 +218,9 @@ export async function adjustStock(
   _userId?: string
 ): Promise<{ success: boolean; error?: string }> {
   try {
+    void _type;
+    void _notes;
+    void _userId;
     const barangId = Number(productId);
     if (!barangId) {
       return { success: false, error: "Invalid product ID" };

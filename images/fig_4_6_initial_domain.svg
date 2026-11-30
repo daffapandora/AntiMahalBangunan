@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="440" viewBox="0 0 920 440">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+    </marker>
+    <marker id="open-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+    </marker>
+    <marker id="diamond-open" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="12" markerHeight="9" orient="auto">
+      <path d="M 0 5 L 7 1 L 14 5 L 7 9 z" fill="white" stroke="#1e293b" stroke-width="1.4"/>
+    </marker>
+    <marker id="diamond-solid" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="12" markerHeight="9" orient="auto">
+      <path d="M 0 5 L 7 1 L 14 5 L 7 9 z" fill="#1e293b" stroke="#1e293b" stroke-width="1.2"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="920" height="440" fill="#ffffff"/>
+  <rect x="1" y="1" width="918" height="438" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="0" y="0" width="920" height="42" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/><text x="460.0" y="27" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="middle" fill="#0f172a">Model Domain Awal (Initial Domain Model) - TB. AntiMahal Bangunan</text>
+  <line x1="204.0" y1="120" x2="316.0" y2="120" stroke="#1e293b" stroke-width="1.6" marker-start="url(#diamond-open)"/>
+<line x1="576.0" y1="120" x2="464.0" y2="120" stroke="#1e293b" stroke-width="1.6"/>
+<line x1="390" y1="142.0" x2="390" y2="268.0" stroke="#1e293b" stroke-width="1.6"/>
+<line x1="204.0" y1="290" x2="316.0" y2="290" stroke="#1e293b" stroke-width="1.6"/>
+<line x1="724.0" y1="290" x2="746.0" y2="290" stroke="#1e293b" stroke-width="1.6"/>
+<line x1="820" y1="142.0" x2="820" y2="268.0" stroke="#1e293b" stroke-width="1.6"/>
+<polyline points="820,142 820,210 650,210 650,268" fill="none" stroke="#1e293b" stroke-width="1.6"/>
+<polyline points="130,312 130,375 650,375 650,312" fill="none" stroke="#1e293b" stroke-width="1.6"/>
+<polyline points="130,375 820,375 820,312" fill="none" stroke="#1e293b" stroke-width="1.6"/>
+<rect x="56.0" y="98.0" width="148" height="44" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
+<text x="130" y="125" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#0f172a">Kategori</text>
+<rect x="316.0" y="98.0" width="148" height="44" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
+<text x="390" y="125" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#0f172a">Barang</text>
+<rect x="576.0" y="98.0" width="148" height="44" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
+<text x="650" y="125" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#0f172a">Satuan</text>
+<rect x="56.0" y="268.0" width="148" height="44" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
+<text x="130" y="295" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#0f172a">User</text>
+<rect x="316.0" y="268.0" width="148" height="44" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
+<text x="390" y="295" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#0f172a">FakturJual</text>
+<rect x="576.0" y="268.0" width="148" height="44" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
+<text x="650" y="295" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#0f172a">PurchaseOrder</text>
+<rect x="746.0" y="98.0" width="148" height="44" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
+<text x="820" y="125" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#0f172a">Supplier</text>
+<rect x="746.0" y="268.0" width="148" height="44" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
+<text x="820" y="295" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#0f172a">PenerimaanBarang</text>
+<text x="460.0" y="422" font-family="Helvetica, Arial, sans-serif" font-size="11" font-style="italic" text-anchor="middle" fill="#475569">Catatan ICONIX (Bab 2): Model Domain Awal hanya memuat 8 konsep objek bisnis tanpa atribut, operasi, maupun multiplisitas.</text>
+</svg>

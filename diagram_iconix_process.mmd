@@ -1,0 +1,81 @@
+flowchart TD
+    %% ------------------------------------------------------------------------
+    %% FASE 1: REQUIREMENTS ANALYSIS
+    %% ------------------------------------------------------------------------
+    subgraph P1["1. Tahap Requirements Analysis"]
+        direction TB
+        FR["Elisitasi Kebutuhan Sistem (Wawancara dan Observasi)"]
+        DM["Pemodelan Domain Awal (Domain Modeling / Glosarium)"]
+        GUI["Purwarupa Antarmuka (GUI Storyboarding / Wireframe)"]
+        UC["Pemodelan Use Case (Use Case Modeling)"]
+        M1{{"Milestone 1: Requirement Review"}}
+        
+        FR --> DM
+        DM --> GUI
+        GUI --> UC
+        UC --> M1
+    end
+
+    %% ------------------------------------------------------------------------
+    %% FASE 2: ANALYSIS & PRELIMINARY DESIGN
+    %% ------------------------------------------------------------------------
+    subgraph P2["2. Tahap Analysis and Preliminary Design"]
+        direction TB
+        RA["Analisis Robustness (Robustness Analysis)"]
+        DMU["Pembaruan Model Domain (Domain Model Updating)"]
+        M2{{"Milestone 2: Preliminary Design Review (PDR)"}}
+        
+        RA --> DMU
+        DMU --> M2
+    end
+
+    %% ------------------------------------------------------------------------
+    %% FASE 3: DETAILED DESIGN
+    %% ------------------------------------------------------------------------
+    subgraph P3["3. Tahap Detailed Design"]
+        direction TB
+        SEQ["Pembuatan Sequence Diagram (Alokasi Perilaku ke Kelas)"]
+        CLS["Pembuatan Class Diagram (Pendetailan Struktur Kelas)"]
+        M3{{"Milestone 3: Critical Design Review (CDR)"}}
+        
+        SEQ --> CLS
+        CLS --> M3
+    end
+
+    %% ------------------------------------------------------------------------
+    %% FASE 4: IMPLEMENTATION & TESTING
+    %% ------------------------------------------------------------------------
+    subgraph P4["4. Tahap Implementation and Testing"]
+        direction TB
+        COD["Implementasi Perangkat Lunak (Next.js, Prisma, PostgreSQL)"]
+        TST["Pengujian Fungsional (Black Box Testing / Use Case)"]
+        
+        COD --> TST
+    end
+
+    %% ------------------------------------------------------------------------
+    %% RELASI & TRANSISI ANTAR-TAHAPAN
+    %% ------------------------------------------------------------------------
+    %% Dari Fase 1 ke Fase 2 (Dynamic & Static Workflow)
+    UC -.->|"Skenario Use Case"| RA
+    GUI -.->|"Rujukan Kelas Boundary"| RA
+    DM -.->|"Objek Masukan"| DMU
+
+    %% Dari Fase 1 & 2 ke Fase 3
+    M1 -->|"Kelulusan Milestone 1"| SEQ
+    RA -.->|"Objek Boundary/Entity dan Controller"| SEQ
+    DMU -.->|"Entitas Terbarukan"| CLS
+
+    %% Dari Fase 2 & 3 ke Fase 4
+    M2 -->|"PDR Disetujui"| COD
+    M3 -->|"Persetujuan CDR"| COD
+
+    %% ------------------------------------------------------------------------
+    %% STYLING NODE & SUBGRAPH
+    %% ------------------------------------------------------------------------
+    classDef default fill:#f9f9f9,stroke:#333,stroke-width:1.2px,color:#111;
+    classDef milestone fill:#fff3cd,stroke:#856404,stroke-width:1.5px,color:#856404;
+    classDef phase fill:#f8f9fa,stroke:#6c757d,stroke-dasharray: 4 4,stroke-width:1.5px;
+    
+    class M1,M2,M3 milestone;
+

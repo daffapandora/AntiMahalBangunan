@@ -1,37 +1,35 @@
 # BUSINESS_RULES.md
 
 ## Scope
-Dokumen ini merangkum aturan bisnis yang dipastikan/diterapkan ulang selama audit perbaikan bug dan RBAC.
+Dokumen ini merangkum delapan aturan bisnis definitif (BR-01 s.d. BR-08) yang diterapkan pada sistem informasi kasir, stok multi-satuan, dan pengadaan pemasok TB. AntiMahal Bangunan.
 
-## 1. RBAC Inti
-- `Manager`: akses penuh semua modul.
-- `Admin`: master data + transaksi + laporan inventory, tanpa user management.
-- `Kasir`: POS Faktur Jual + Pelunasan Piutang + lihat stok.
-- `Gudang`: Stok Opname + Mutasi Barang + Penerimaan Barang, tanpa modul finansial.
+## BR-01. RBAC & Proteksi Akses
+- `Manager`: akses penuh semua modul termasuk User Management, Settings Store, Laporan Keuangan, dan Tutup Buku.
+- `Admin`: master data, transaksi operasional, pembelian, mutasi, dan laporan inventori (tanpa User Management, Laporan Keuangan, dan Tutup Buku).
+- `Kasir`: POS Faktur Jual, Pelunasan Piutang, dan lihat stok.
+- `Gudang`: Penerimaan Barang (GRN), Mutasi Stok Antarlokasi, Stok Opname, dan laporan inventori tanpa modul finansial/POS.
+- Semua endpoint API memverifikasi peran dari token JWT sisi server (`access_token` HTTP-Only Cookie); `/admin/*` menolak `Kasir` dan `/cashier/*` menolak `Gudang` dengan halaman `403` (`app/forbidden.tsx`).
 
-## 2. Proteksi Akses
-- Semua endpoint API membaca role dari token terverifikasi server-side (`access_token` JWT claim).
-- Akses route `/admin/*` ditolak untuk role `Kasir` dengan response Forbidden.
-- Akses route `/cashier/*` ditolak untuk role `Gudang` dengan response Forbidden.
-- Unauthorized tidak boleh menghasilkan blank page.
+## BR-02. Konversi Multi-Satuan (BUoM)
+- Seluruh persediaan disimpan pada satuan dasar terkecil (\textit{Base Unit of Measure}).
+- Rasio konversi satuan wajib bernilai `> 0`; kuantitas mutasi dihitung dengan `qty * konversi` (`calculateBaseQuantity`).
 
-## 3. Aturan Nomor Dokumen
-- Nomor dokumen transaksi penjualan harus format: `FJ/MMYY/XXXXX`.
-- Increment bersifat atomik per tipe dokumen per bulan.
+## BR-03. Isolasi Lokasi Fisik Stok (`Toko` vs `Gudang`)
+- Saldo fisik dipisahkan tegas pada tabel `stok_barang` dengan kunci unik komposit `(barang_id, lokasi)` untuk `Toko` dan `Gudang`.
+- Penjualan POS hanya memotong lokasi `Toko`; penerimaan barang (GRN) hanya menambah lokasi `Gudang`; perpindahan antar lokasi wajib melalui modul Mutasi Stok Antarlokasi (`/api/gudang/mutasi`, `/admin/gudang/mutasi`).
 
-## 4. Aturan POS Faktur Jual
-- Checkout ditolak jika cart kosong.
-- Checkout ditolak jika stok tidak mencukupi.
-- Setiap item checkout mengurangi stok lokasi `Toko`.
-- Faktur jual selalu menyimpan snapshot qty/harga pada detail transaksi.
+## BR-04. Validasi Checkout POS
+- Checkout ditolak jika keranjang kosong, nominal tunai kurang dari total tagihan, atau saldo `Toko` tidak mencukupi (meskipun stok `Gudang` masih tersedia).
 
-## 5. Customer Default Kasir
-- Jika customer tidak dipilih, transaksi menggunakan customer umum (`kode = UMUM`).
+## BR-05. Transaksi Atomik Basis Data
+- Checkout kasir, penerimaan barang GRN, dan mutasi stok antarlokasi dieksekusi dalam satu blok `prisma.$transaction` (*all-or-nothing*).
 
-## 6. Settings Store
-- Konfigurasi store (nama, alamat, telepon, pajak, printer, dsb) disimpan persist ke file `data/app-settings.json`.
-- Endpoint admin settings hanya boleh diakses role `Manager`.
+## BR-06. Snapshot Historis Rincian Faktur
+- `FakturJualDetail` menyimpan snapshot `harga`, `qty`, `satuanId`, `total`, dan catatan konversi pada kolom `keterangan` saat transaksi terjadi.
 
-## 7. Data Produk untuk POS/Inventory
-- Endpoint produk menyajikan data terstandardisasi yang dipakai bersamaan oleh halaman Inventory dan Kasir.
-- Stok produk dihitung dari akumulasi tabel `stok_barang`.
+## BR-07. Penomoran Dokumen Terstandarisasi
+- Nomor dokumen mengikuti format `KODE/MMYY/XXXXX` (`FJ`, `PO`, `GRN`, `FB`, `MAB`) dengan increment atomik per tipe per bulan pada tabel `nomor_dokumen`.
+
+## BR-08. Pencocokan Pengadaan Pemasok (PO -> GRN -> Faktur Beli)
+- GRN menambah stok lokasi `Gudang` sesuai hasil konversi satuan beli dan memperbarui status PO (`Baru`, `TerimaSebagian`, `TerimaSemua`).
+- Pencatatan Faktur Beli memverifikasi kesesuaian nominal tagihan pemasok terhadap total GRN (`validateFakturBeliMatch`).

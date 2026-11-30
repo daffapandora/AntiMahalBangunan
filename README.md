@@ -31,9 +31,14 @@ npm run dev
 
 Visit: http://localhost:3000/login
 
-**Default Login**:
-- Username: `admin`
-- Password: `admin123`
+Default credential tidak disimpan di repository.
+Set akun awal melalui script bootstrap/seeding dan segera ganti password awal.
+
+### 5. Run Production Mode
+```bash
+npm run serve:prod
+```
+Jangan gunakan `npm run dev` untuk akses pengguna real.
 
 ## 📁 Project Structure
 
@@ -100,10 +105,13 @@ npx prisma studio  # Open database GUI
 3. Add environment variables
 4. Deploy
 
-### VPS
-1. Build: `npm run build`
-2. Start: `npm start`
-3. Use PM2 or Docker for process management
+### VPS (Dengan HTTPS Otomatis via Caddy)
+Untuk server VPS production di lokal (IP statis) maupun cloud, hindari menggunakan plain HTTP (Vulnerability terdeteksi). Jalankan server Next.js di backend dan proxy-kan dengan Caddy:
+
+1. Build aplikasi: `npm run build`
+2. Jalankan lokal via PM2: `pm2 start npm --name "erp" -- start`
+3. Sesuaikan file konfigurasi `Caddyfile` di root project dengan IP/Domain Anda.
+4. Jalankan Caddy server: `caddy start` (Pasti port 80 dan 443 terbuka).
 
 ---
 

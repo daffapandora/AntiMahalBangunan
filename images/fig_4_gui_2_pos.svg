@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="400" viewBox="0 0 760 400">
+  <rect x="0" y="0" width="760" height="400" fill="#ffffff"/>
+  <rect x="8" y="8" width="744" height="384" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+  <rect x="8" y="8" width="744" height="34" rx="6" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.6"/>
+  <rect x="8" y="34" width="744" height="8" fill="#e2e8f0"/>
+  <line x1="8" y1="42" x2="752" y2="42" stroke="#1e293b" stroke-width="1.3"/>
+  <circle cx="26" cy="25" r="4.5" fill="none" stroke="#475569" stroke-width="1.3"/>
+  <circle cx="40" cy="25" r="4.5" fill="none" stroke="#475569" stroke-width="1.3"/>
+  <circle cx="54" cy="25" r="4.5" fill="none" stroke="#475569" stroke-width="1.3"/>
+  <text x="72" y="29" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a">LayarPOSKasir</text>
+  <rect x="550" y="15" width="190" height="20" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="558" y="28.5" font-family="Courier New, monospace" font-size="10.5" fill="#475569">/cashier</text>
+  
+      <rect x="24" y="58" width="460" height="30" rx="3" fill="#ffffff" stroke="#475569"/>
+      <text x="36" y="77" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">Cari nama barang, kode SKU, atau pindai barcode...</text>
+
+      <rect x="24" y="100" width="222" height="106" rx="3" fill="#f8fafc" stroke="#475569"/>
+      <text x="36" y="121" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#0f172a">Semen Gresik PPC 50 Kg</text>
+      <text x="36" y="138" font-family="Courier New, monospace" font-size="10" fill="#64748b">BRG-SMN-01 | Stok Toko: 50 Sak</text>
+      <text x="36" y="156" font-family="Helvetica, Arial, sans-serif" font-size="10.5" fill="#334155">Satuan: [ Sak (1) v ]  |  Rp 70.000</text>
+      <rect x="36" y="168" width="106" height="24" rx="3" fill="#e2e8f0" stroke="#334155"/>
+      <text x="89" y="184" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" text-anchor="middle" fill="#0f172a">[ + Keranjang ]</text>
+
+      <rect x="262" y="100" width="222" height="106" rx="3" fill="#f8fafc" stroke="#475569"/>
+      <text x="274" y="121" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#0f172a">Paku Payung Ulir Seng</text>
+      <text x="274" y="138" font-family="Courier New, monospace" font-size="10" fill="#64748b">BRG-PKU-01 | Stok Toko: 400 Ons</text>
+      <text x="274" y="156" font-family="Helvetica, Arial, sans-serif" font-size="10.5" fill="#334155">Satuan: [ Dus (100 Ons) v ]</text>
+      <rect x="274" y="168" width="106" height="24" rx="3" fill="#e2e8f0" stroke="#334155"/>
+      <text x="327" y="184" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" text-anchor="middle" fill="#0f172a">[ + Keranjang ]</text>
+
+      <rect x="24" y="220" width="460" height="154" rx="3" fill="#ffffff" stroke="#64748b" stroke-dasharray="4,2"/>
+      <text x="38" y="242" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#0f172a">Indikator Validasi Etalase &amp; Stok Minimum</text>
+      <text x="38" y="264" font-family="Helvetica, Arial, sans-serif" font-size="10.5" fill="#334155">• Pilihan variasi satuan langsung menghitung kuantitas dasar (Qty × K).</text>
+      <text x="38" y="286" font-family="Helvetica, Arial, sans-serif" font-size="10.5" fill="#334155">• Hanya saldo lokasi Toko yang dapat dijual melalui antarmuka kasir.</text>
+      <text x="38" y="308" font-family="Helvetica, Arial, sans-serif" font-size="10.5" fill="#334155">• Lencana peringatan muncul jika sisa stok Toko ≤ batas MinStok.</text>
+      <text x="38" y="330" font-family="Helvetica, Arial, sans-serif" font-size="10.5" fill="#0f172a">• Alur Alternatif: Jika Qty &gt; Stok Toko, tampilkan peringatan &amp; saran Mutasi Stok.</text>
+
+      <rect x="502" y="58" width="234" height="316" rx="3" fill="#f8fafc" stroke="#334155" stroke-width="1.4"/>
+      <text x="619" y="80" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#0f172a">Keranjang Belanja</text>
+      <line x1="514" y1="90" x2="724" y2="90" stroke="#94a3b8"/>
+      <text x="516" y="112" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#0f172a">1. Semen Gresik 50 Kg</text>
+      <text x="516" y="128" font-family="Courier New, monospace" font-size="9.8" fill="#475569">2 Sak × 70.000 = 140.000</text>
+      <line x1="514" y1="140" x2="724" y2="140" stroke="#e2e8f0"/>
+      <text x="516" y="160" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#0f172a">2. Paku Payung Ulir</text>
+      <text x="516" y="176" font-family="Courier New, monospace" font-size="9.8" fill="#475569">1 Dus (100 Ons) = 180.000</text>
+      <line x1="514" y1="266" x2="724" y2="266" stroke="#94a3b8"/>
+      <text x="516" y="286" font-family="Helvetica, Arial, sans-serif" font-size="10.5" fill="#334155">Subtotal</text>
+      <text x="722" y="286" font-family="Courier New, monospace" font-size="10.5" text-anchor="end" fill="#0f172a">Rp 320.000</text>
+      <text x="516" y="308" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#0f172a">Total Tagihan</text>
+      <text x="722" y="308" font-family="Courier New, monospace" font-size="12" font-weight="bold" text-anchor="end" fill="#0f172a">Rp 320.000</text>
+      <rect x="516" y="324" width="206" height="36" rx="4" fill="#334155" stroke="#0f172a"/>
+      <text x="619" y="346" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#ffffff">[ Bayar / Checkout ]</text>
+    
+</svg>

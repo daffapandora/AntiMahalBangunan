@@ -1,13 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { verifyAccessToken } from "@/lib/auth";
+import { getAuthenticatedUser } from "@/lib/auth";
 import { hasPermission, PERMISSIONS } from "@/lib/permissions";
-
-function getAuthUser(request: NextRequest) {
-  const accessToken = request.cookies.get("access_token")?.value;
-  if (!accessToken) return null;
-  return verifyAccessToken(accessToken);
-}
+import { appCache } from "@/lib/cache";
 
 function toNumber(value: unknown): number {
   if (typeof value === "number") return value;
@@ -23,21 +18,32 @@ function makeSatuanCode(name: string): string {
   return clean.slice(0, 6) || `SAT${Date.now().toString().slice(-4)}`;
 }
 
-function mapBarangToApi(barang: {
-  id: number;
-  nama: string;
-  kode: string;
-  kategoriId: number;
-  satuan: { id: number; nama: string };
-  kategori: { nama: string };
-  hargaBeli: unknown;
-  het: unknown;
-  minStok: unknown;
-  stokBarang: { stok: unknown }[];
-  keterangan: string | null;
-  barcode: string | null;
-}) {
-  const stock = barang.stokBarang.reduce((sum, s) => sum + toNumber(s.stok), 0);
+function mapBarangToApi(
+  barang: {
+    id: number;
+    nama: string;
+    kode: string;
+    kategoriId: number;
+    satuan: { id: number; nama: string };
+    kategori: { nama: string };
+    hargaBeli: unknown;
+    het: unknown;
+    minStok: unknown;
+    stokBarang: { lokasi?: string; stok: unknown }[];
+    keterangan: string | null;
+    barcode: string | null;
+  },
+  requestedLocation?: string | null
+) {
+  const stockToko = toNumber(barang.stokBarang.find((s) => s.lokasi === "Toko")?.stok ?? 0);
+  const stockGudang = toNumber(barang.stokBarang.find((s) => s.lokasi === "Gudang")?.stok ?? 0);
+  const totalStock = barang.stokBarang.reduce((sum, s) => sum + toNumber(s.stok), 0);
+
+  // If specific location requested (e.g. Toko for POS), use that location's stock as primary
+  const stock = requestedLocation
+    ? toNumber(barang.stokBarang.find((s) => s.lokasi === requestedLocation)?.stok ?? 0)
+    : totalStock;
+
   const buyPrice = toNumber(barang.hargaBeli);
   const sellPrice = toNumber(barang.het);
 
@@ -52,6 +58,9 @@ function mapBarangToApi(barang: {
     category: { name: barang.kategori.nama },
     baseUnit: barang.satuan.nama,
     stock,
+    stockToko,
+    stockGudang,
+    totalStock,
     minStock: toNumber(barang.minStok),
     units: [
       {
@@ -69,7 +78,7 @@ function mapBarangToApi(barang: {
 
 export async function GET(request: NextRequest) {
   try {
-    const user = getAuthUser(request);
+    const { user, newAccessToken } = await getAuthenticatedUser(request);
     if (!user) {
       return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
     }
@@ -79,31 +88,56 @@ export async function GET(request: NextRequest) {
     }
 
     const search = request.nextUrl.searchParams.get("search")?.trim() || "";
+    const location = request.nextUrl.searchParams.get("location")?.trim() || null;
+    const cacheKey = `products:list:${search.toLowerCase() || "all"}:${location || "all"}`;
 
-    const products = await prisma.barang.findMany({
-      where: {
-        status: true,
-        ...(search
-          ? {
-              OR: [
-                { nama: { contains: search, mode: "insensitive" } },
-                { kode: { contains: search, mode: "insensitive" } },
-              ],
-            }
-          : {}),
-      },
-      include: {
-        kategori: { select: { nama: true } },
-        satuan: { select: { id: true, nama: true } },
-        stokBarang: { select: { stok: true } },
-      },
-      orderBy: { nama: "asc" },
-    });
+    const apiProducts = await appCache.getOrSet(
+      cacheKey,
+      async () => {
+        const products = await prisma.barang.findMany({
+          where: {
+            status: true,
+            ...(search
+              ? {
+                  OR: [
+                    { nama: { contains: search, mode: "insensitive" } },
+                    { kode: { contains: search, mode: "insensitive" } },
+                  ],
+                }
+              : {}),
+          },
+          include: {
+            kategori: { select: { nama: true } },
+            satuan: { select: { id: true, nama: true } },
+            stokBarang: { select: { lokasi: true, stok: true } },
+          },
+          orderBy: { nama: "asc" },
+        });
 
-    return NextResponse.json({
+        return products.map((p) => mapBarangToApi(p, location));
+      },
+      30, // 30s fresh TTL
+      120 // 120s stale-while-revalidate window
+    );
+
+    const response = NextResponse.json({
       success: true,
-      products: products.map(mapBarangToApi),
+      products: apiProducts,
     });
+
+    response.headers.set("Cache-Control", "private, max-age=15, stale-while-revalidate=60");
+
+    if (newAccessToken) {
+      response.cookies.set("access_token", newAccessToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        maxAge: 24 * 60 * 60,
+        path: "/",
+      });
+    }
+
+    return response;
   } catch (error) {
     console.error("GET /api/products error:", error);
     return NextResponse.json({ success: false, error: "Internal server error" }, { status: 500 });
@@ -112,7 +146,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const user = getAuthUser(request);
+    const { user } = await getAuthenticatedUser(request);
     if (!user) {
       return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
     }
@@ -148,8 +182,12 @@ export async function POST(request: NextRequest) {
     const minStock = Number(body?.minStock ?? 0);
 
     const primaryUnit = Array.isArray(body?.units) && body.units.length > 0 ? body.units[0] : null;
-    const sellPrice = Number(primaryUnit?.sellPrice ?? 0);
-    const buyPrice = Number(primaryUnit?.buyPrice ?? sellPrice);
+    const sellPrice = Number(body?.sellPrice ?? primaryUnit?.sellPrice ?? 0);
+    const buyPrice = Number(body?.buyPrice ?? primaryUnit?.buyPrice ?? sellPrice);
+
+    if (buyPrice <= 0) {
+      return NextResponse.json({ success: false, error: "Harga beli tidak valid (harus > 0)" }, { status: 400 });
+    }
 
     const created = await prisma.$transaction(async (tx) => {
       const barang = await tx.barang.create({
@@ -200,6 +238,9 @@ export async function POST(request: NextRequest) {
 
       return refreshed;
     });
+
+    // Invalidate product catalog cache on mutation
+    await appCache.invalidatePrefix("products:");
 
     return NextResponse.json({ success: true, product: mapBarangToApi(created) }, { status: 201 });
   } catch (error) {

@@ -2,6 +2,7 @@ import { PrismaClient } from "@prisma/client";
 import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcryptjs";
+import { randomBytes } from "crypto";
 import "dotenv/config";
 
 const databaseUrl = process.env.DIRECT_URL || process.env.DATABASE_URL;
@@ -14,44 +15,49 @@ const prisma = new PrismaClient({ adapter });
 async function main() {
   console.log("🌱 Seeding database...\n");
 
+  const managerLogin = process.env.SEED_MANAGER_LOGIN_ID?.trim() || `mgr_${randomBytes(3).toString("hex")}`;
+  const managerPassword = process.env.SEED_MANAGER_PASSWORD?.trim() || randomBytes(8).toString("hex");
+  const kasirLogin = process.env.SEED_KASIR_LOGIN_ID?.trim() || `ksr_${randomBytes(3).toString("hex")}`;
+  const kasirPassword = process.env.SEED_KASIR_PASSWORD?.trim() || randomBytes(8).toString("hex");
+
   // 1. Create default Manager user
   const managerExists = await prisma.user.findFirst({
-    where: { aksesLevel: "Manager" },
+    where: { loginId: managerLogin },
   });
 
   if (!managerExists) {
-    const hash = await bcrypt.hash("manager123", 10);
+    const hash = await bcrypt.hash(managerPassword, 10);
     await prisma.user.create({
       data: {
-        loginId: "manager",
+        loginId: managerLogin,
         namaLogin: "Manager",
         passwordHash: hash,
         aksesLevel: "Manager",
         status: true,
       },
     });
-    console.log("✅ Manager user created (login: manager / pass: manager123)");
+    console.log(`✅ Manager user created (login: ${managerLogin} / pass: ${managerPassword})`);
   } else {
-    console.log("⏭️  Manager user already exists, skipping.");
+    console.log(`⏭️  Manager user ${managerLogin} already exists, skipping.`);
   }
 
   // 2. Create default Kasir user
   const kasirExists = await prisma.user.findFirst({
-    where: { loginId: "kasir" },
+    where: { loginId: kasirLogin },
   });
 
   if (!kasirExists) {
-    const hash = await bcrypt.hash("kasir123", 10);
+    const hash = await bcrypt.hash(kasirPassword, 10);
     await prisma.user.create({
       data: {
-        loginId: "kasir",
+        loginId: kasirLogin,
         namaLogin: "Kasir 1",
         passwordHash: hash,
         aksesLevel: "Kasir",
         status: true,
       },
     });
-    console.log("✅ Kasir user created (login: kasir / pass: kasir123)");
+    console.log(`✅ Kasir user created (login: ${kasirLogin} / pass: ${kasirPassword})`);
   }
 
   // 3. Create default "UMUM" customer

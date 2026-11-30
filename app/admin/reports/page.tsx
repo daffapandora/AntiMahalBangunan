@@ -1,15 +1,13 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import {
   TrendingUp,
   Download,
-  Calendar,
   Loader2,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
@@ -50,7 +48,7 @@ export default function ReportsPage() {
   const [loading, setLoading] = useState(true);
   const [months, setMonths] = useState(6);
 
-  const fetchReports = async () => {
+  const fetchReports = useCallback(async () => {
     setLoading(true);
     try {
       const res = await fetch(`/api/admin/reports?months=${months}`);
@@ -65,7 +63,7 @@ export default function ReportsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [months]);
 
   // Redirect cashier away from admin reports page.
   useEffect(() => {
@@ -83,7 +81,7 @@ export default function ReportsPage() {
 
   useEffect(() => {
     fetchReports();
-  }, [months]);
+  }, [fetchReports]);
 
   const handleExportReport = () => {
     // Generate CSV
@@ -267,7 +265,7 @@ export default function ReportsPage() {
                     </LineChart>
                   </ResponsiveContainer>
                 ) : (
-                  <div className="h-[400px] flex items-center justify-center text-slate-500">
+                  <div className="h-100 flex items-center justify-center text-slate-500">
                     No sales data available
                   </div>
                 )}
@@ -301,7 +299,7 @@ export default function ReportsPage() {
                     </BarChart>
                   </ResponsiveContainer>
                 ) : (
-                  <div className="h-[400px] flex items-center justify-center text-slate-500">
+                  <div className="h-100 flex items-center justify-center text-slate-500">
                     No data available
                   </div>
                 )}
@@ -343,7 +341,7 @@ export default function ReportsPage() {
                       </RePieChart>
                     </ResponsiveContainer>
                   ) : (
-                    <div className="h-[300px] flex items-center justify-center text-slate-500">
+                    <div className="h-75 flex items-center justify-center text-slate-500">
                       No category data available
                     </div>
                   )}

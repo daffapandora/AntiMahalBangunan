@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { verifyAccessToken } from "@/lib/auth";
+import { getAuthenticatedUser } from "@/lib/auth";
 import { hasPermission, PERMISSIONS } from "@/lib/permissions";
 
 function toNumber(value: unknown): number {
@@ -14,8 +14,7 @@ function toNumber(value: unknown): number {
 
 export async function GET(request: NextRequest) {
   try {
-    const accessToken = request.cookies.get("access_token")?.value;
-    const user = accessToken ? verifyAccessToken(accessToken) : null;
+    const { user, newAccessToken } = await getAuthenticatedUser(request);
 
     if (!user) {
       return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
@@ -48,7 +47,7 @@ export async function GET(request: NextRequest) {
       orderBy: { nama: "asc" },
     });
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       success: true,
       data: products.map((p) => ({
         id: String(p.id),
@@ -62,6 +61,18 @@ export async function GET(request: NextRequest) {
         stock: toNumber(p.stokBarang[0]?.stok ?? 0),
       })),
     });
+
+    if (newAccessToken) {
+      response.cookies.set("access_token", newAccessToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        maxAge: 24 * 60 * 60,
+        path: "/",
+      });
+    }
+
+    return response;
   } catch (error) {
     console.error("GET /api/pos/search error:", error);
     return NextResponse.json({ success: false, error: "Search failed" }, { status: 500 });

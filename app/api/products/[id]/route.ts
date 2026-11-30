@@ -128,6 +128,11 @@ export async function PUT(
     }
 
     const body = await request.json();
+    
+    if (body?.buyPrice !== undefined && Number(body.buyPrice) <= 0) {
+      return NextResponse.json({ success: false, error: "Harga beli tidak valid (harus > 0)" }, { status: 400 });
+    }
+
     const existing = await prisma.barang.findUnique({ where: { id: productId } });
     if (!existing || !existing.status) {
       return NextResponse.json({ success: false, error: "Product not found" }, { status: 404 });
@@ -159,6 +164,8 @@ export async function PUT(
           kategoriId: body?.categoryId ? Number(body.categoryId) : undefined,
           satuanId,
           minStok: body?.minStock !== undefined ? Number(body.minStock) : undefined,
+          hargaBeli: body?.buyPrice !== undefined ? Number(body.buyPrice) : undefined,
+          het: body?.sellPrice !== undefined ? Number(body.sellPrice) : undefined,
           keterangan: body?.description !== undefined ? (body.description ? String(body.description) : null) : undefined,
           kode: body?.supplierCode ? String(body.supplierCode) : undefined,
         },

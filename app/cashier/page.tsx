@@ -29,6 +29,9 @@ interface POSProduct {
   conversionFactor: number;
   price: number;
   stock: number;
+  stockToko?: number;
+  stockGudang?: number;
+  totalStock?: number;
   image: string | null;
 }
 
@@ -36,6 +39,9 @@ interface APIProductResponse {
   id: string;
   name: string;
   stock: number;
+  stockToko?: number;
+  stockGudang?: number;
+  totalStock?: number;
   image: string | null;
   baseUnit?: string;
   category?: { name: string };
@@ -61,8 +67,47 @@ export default function CashierPage() {
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<UserData | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const { isOffline, setOffline, items, holdCurrentCart } = useCartStore();
 
-  const { isOffline, setOffline, items } = useCartStore();
+  // Global POS Keyboard Shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // F2: Focus Search Input
+      if (e.key === "F2") {
+        e.preventDefault();
+        const searchInput = document.getElementById("pos-search-input") as HTMLInputElement | null;
+        searchInput?.focus();
+        searchInput?.select();
+      }
+      // F8: Bayar Sekarang (Trigger Checkout Modal)
+      else if (e.key === "F8") {
+        e.preventDefault();
+        if (items.length > 0 && !isPaymentOpen) {
+          setIsPaymentOpen(true);
+        }
+      }
+      // F9: Tahan Nota (Hold Bill)
+      else if (e.key === "F9") {
+        e.preventDefault();
+        if (items.length > 0) {
+          holdCurrentCart();
+        }
+      }
+      // Escape: Close Payment Modal or Clear Search
+      else if (e.key === "Escape") {
+        if (isPaymentOpen) {
+          e.preventDefault();
+          setIsPaymentOpen(false);
+        } else if (searchQuery) {
+          e.preventDefault();
+          setSearchQuery("");
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [items.length, isPaymentOpen, searchQuery, holdCurrentCart]);
 
   // Check authentication on mount
   useEffect(() => {
@@ -121,6 +166,9 @@ export default function CashierPage() {
             conversionFactor: firstUnit?.conversionFactor || 1,
             price: firstUnit?.sellPrice || 0,
             stock: p.stock || 0,
+            stockToko: p.stockToko,
+            stockGudang: p.stockGudang,
+            totalStock: p.totalStock,
             image: p.image || null,
           };
         });
@@ -170,8 +218,11 @@ export default function CashierPage() {
     return matchesSearch && matchesCategory;
   });
 
-  const handleOpenShift = (_initialCash: number) => {
+  const handleOpenShift = (initialCash: number) => {
     // TODO: Implement shift tracking in production
+    if (Number.isFinite(initialCash)) {
+      localStorage.setItem("pos_initial_cash", String(initialCash));
+    }
     setHasActiveShift(true);
     setIsShiftOpen(false);
   };
@@ -211,55 +262,75 @@ export default function CashierPage() {
         </div>
       )}
 
-      {/* Top Bar - Clean Header */}
-      <header className="bg-slate-800 text-white px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between shrink-0 shadow-lg">
+      {/* Top Bar - Apple Clean Header */}
+      <header className="sticky top-0 z-40 bg-slate-900 text-white px-4 sm:px-6 py-2.5 flex items-center justify-between shrink-0 border-b border-slate-800">
         <div className="flex items-center gap-3">
-          <div className="bg-white/10 p-2 rounded-xl">
-            <Package2 className="h-5 w-5 sm:h-6 sm:w-6" />
+          <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
+            <Package2 className="h-4 w-4 text-white" />
           </div>
           <div>
-            <h1 className="text-base sm:text-xl font-bold">
-              <span className="hidden sm:inline">Kasir - </span>Anti Mahal Bangunan
-            </h1>
-            <p className="text-xs text-slate-400 hidden sm:block">Sistem Point of Sale</p>
+            <div className="flex items-center gap-2">
+              <h1 className="text-sm font-semibold text-white tracking-tight">
+                POS Kasir
+              </h1>
+              <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-medium text-emerald-400">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                Online
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-400 hidden sm:block">
+              AntiMahal Bangunan Retail
+            </p>
           </div>
         </div>
-        <div className="flex items-center gap-2 sm:gap-4">
-          {/* User info */}
-          <div className="hidden md:flex items-center gap-3 px-4 py-2 bg-white/10 rounded-xl">
-            {isOffline ? (
-              <WifiOff className="h-4 w-4 text-amber-400" />
-            ) : (
-              <Wifi className="h-4 w-4 text-emerald-400" />
-            )}
-            <div className="text-sm">
-              <p className="text-slate-400 text-xs">Kasir</p>
-              <p className="font-semibold">{user?.namaLogin || user?.loginId}</p>
+
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          {/* Cashier user pill */}
+          <div className="flex items-center gap-2 px-2.5 py-1 bg-slate-800/80 border border-slate-700/60 rounded-lg text-xs">
+            <div className="w-5 h-5 rounded-full bg-slate-700 flex items-center justify-center font-semibold text-[10px] text-white">
+              {(user?.namaLogin || "K").charAt(0).toUpperCase()}
             </div>
+            <div className="hidden sm:block text-left">
+              <span className="font-medium text-slate-200">
+                {user?.namaLogin || user?.loginId}
+              </span>
+            </div>
+            {isOffline ? (
+              <span title="Status: Offline">
+                <WifiOff className="h-3 w-3 text-amber-400" />
+              </span>
+            ) : (
+              <span title="Status: Online">
+                <Wifi className="h-3 w-3 text-emerald-400" />
+              </span>
+            )}
           </div>
-          {/* Go to Admin Button - Only for SUPER_ADMIN and ADMIN */}
+
+          {/* Go to Admin Button */}
           {user && (user.aksesLevel === "Manager" || user.aksesLevel === "Admin") && (
             <Link
               href="/admin"
-              className="hidden sm:flex px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-orange-600 hover:bg-orange-700 rounded-xl transition-all items-center gap-2"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors border border-slate-700/60"
             >
-              <LayoutDashboard className="h-4 w-4" />
-              <span className="hidden md:inline">Ke Admin</span>
+              <LayoutDashboard className="h-3.5 w-3.5" />
+              <span className="hidden md:inline">Admin</span>
             </Link>
           )}
+
           <button
             onClick={handleLogout}
-            className="px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-white/10 rounded-xl transition-all border border-white/20"
+            className="px-2.5 py-1 text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors border border-slate-700/60 cursor-pointer"
           >
             Keluar
           </button>
-          {/* Mobile cart toggle - shows item count */}
+
+          {/* Mobile cart toggle */}
           <button
             onClick={() => setIsCartOpen(!isCartOpen)}
-            className="lg:hidden px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold text-xs flex items-center gap-2 shadow-lg"
+            className="lg:hidden px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-white rounded-lg font-medium text-xs flex items-center gap-1.5 cursor-pointer"
           >
-            <ShoppingCart className="h-4 w-4" />
-            <span className="bg-white text-emerald-700 px-1.5 py-0.5 rounded-full text-xs font-bold">
+            <ShoppingCart className="h-3.5 w-3.5" />
+            <span className="bg-white/20 text-white px-1.5 rounded-full text-[10px]">
               {items.length}
             </span>
           </button>
@@ -269,56 +340,97 @@ export default function CashierPage() {
       {/* Main Content */}
       <div className="flex-1 flex overflow-hidden relative">
         {/* Left Panel - Product Catalog */}
-        <div className="flex-1 flex flex-col bg-slate-100 overflow-hidden">
+        <div className="flex-1 flex flex-col bg-slate-100/70 overflow-hidden">
           {/* Search & Filter Bar */}
-          <div className="bg-white border-b border-slate-200 p-4 sm:p-5 space-y-4 shrink-0 shadow-sm">
-            {/* Instructions for new users */}
-            <div className="bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 text-sm text-blue-800 flex items-center gap-3">
-              <span className="text-blue-500 text-lg">💡</span>
-              <span>
-                <strong>Tips:</strong> Ketik nama produk di kotak pencarian atau klik produk untuk menambahkan ke keranjang
-              </span>
+          <div className="bg-white border-b border-slate-200/80 p-3 sm:p-4 space-y-3 shrink-0">
+            {/* Keyboard Shortcuts Helper Bar (Apple System Toolbar) */}
+            <div className="bg-slate-50 border border-slate-200/60 rounded-xl px-3 py-1.5 text-xs flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[11px] font-medium text-slate-500">Pintasan Terminal:</span>
+              <div className="flex items-center gap-2 text-[11px] text-slate-500 font-mono">
+                <span className="flex items-center gap-1">
+                  <kbd className="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-700 font-medium shadow-2xs">F2</kbd> Cari
+                </span>
+                <span className="flex items-center gap-1">
+                  <kbd className="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-700 font-medium shadow-2xs">F8</kbd> Bayar
+                </span>
+                <span className="flex items-center gap-1">
+                  <kbd className="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-700 font-medium shadow-2xs">F9</kbd> Tahan
+                </span>
+                <span className="flex items-center gap-1">
+                  <kbd className="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-700 font-medium shadow-2xs">Esc</kbd> Batal
+                </span>
+              </div>
             </div>
 
-            {/* Search */}
-            <div className="flex gap-3">
+            {/* Search Input with Clear Button */}
+            <div className="flex gap-2">
               <div className="flex-1 relative">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                 <input
+                  id="pos-search-input"
                   type="text"
-                  placeholder="Cari produk berdasarkan nama..."
+                  placeholder="Ketik nama atau kode barang material... (Tekan F2)"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-12 pr-4 py-3.5 border-2 border-slate-300 rounded-xl focus:border-slate-600 focus:ring-4 focus:ring-slate-200 text-slate-900 font-medium text-sm sm:text-base placeholder:text-slate-400 transition-all"
+                  className="w-full pl-9 pr-9 py-2 bg-slate-50/70 border border-slate-200 rounded-xl focus:bg-white focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 text-slate-900 text-xs sm:text-sm placeholder:text-slate-400 transition-all"
                   autoFocus
                 />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 rounded-full hover:bg-slate-200 transition-colors"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
               </div>
               <button
+                type="button"
                 onClick={() => setIsBarcodeMode(!isBarcodeMode)}
-                className={`px-4 sm:px-6 py-3.5 rounded-xl font-semibold flex items-center gap-2 transition-all text-sm sm:text-base ${isBarcodeMode
-                  ? "bg-slate-800 text-white shadow-lg"
-                  : "bg-slate-200 text-slate-700 hover:bg-slate-300"
-                  }`}
+                className={`px-3 py-2 rounded-xl font-medium flex items-center gap-1.5 transition-colors text-xs cursor-pointer ${
+                  isBarcodeMode
+                    ? "bg-slate-900 text-white"
+                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                }`}
               >
-                <Barcode className="h-5 w-5" />
-                <span className="hidden sm:inline">Scan</span>
+                <Barcode className="h-4 w-4" />
+                <span className="hidden sm:inline">Barcode</span>
               </button>
             </div>
 
-            {/* Category Tabs */}
-            <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide -mx-1 px-1">
-              {categories.map((category) => (
-                <button
-                  key={category}
-                  onClick={() => setSelectedCategory(category)}
-                  className={`px-4 sm:px-5 py-2.5 rounded-xl font-semibold whitespace-nowrap transition-all text-xs sm:text-sm ${selectedCategory === category
-                    ? "bg-slate-800 text-white shadow-lg"
-                    : "bg-white text-slate-700 hover:bg-slate-50 border border-slate-200"
+            {/* Category Segmented Control Pills */}
+            <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-hide -mx-1 px-1">
+              {categories.map((category) => {
+                const count =
+                  category === "Semua"
+                    ? products.length
+                    : products.filter((p) => p.category === category).length;
+                const isSelected = selectedCategory === category;
+
+                return (
+                  <button
+                    key={category}
+                    onClick={() => setSelectedCategory(category)}
+                    className={`px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition-colors text-xs flex items-center gap-1.5 cursor-pointer ${
+                      isSelected
+                        ? "bg-slate-900 text-white shadow-xs"
+                        : "bg-slate-100 hover:bg-slate-200/80 text-slate-600"
                     }`}
-                >
-                  {category}
-                </button>
-              ))}
+                  >
+                    <span>{category}</span>
+                    <span
+                      className={`text-[10px] px-1.5 py-0.2 rounded-full ${
+                        isSelected
+                          ? "bg-white/20 text-white"
+                          : "bg-slate-200 text-slate-500"
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -326,8 +438,8 @@ export default function CashierPage() {
           {loading ? (
             <div className="flex-1 flex items-center justify-center">
               <div className="text-center">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-slate-700 mx-auto mb-4"></div>
-                <p className="text-slate-600">Memuat produk...</p>
+                <div className="animate-spin rounded-full h-10 w-10 border-2 border-orange-500 border-t-transparent mx-auto mb-3"></div>
+                <p className="text-slate-500 text-xs font-medium">Memuat katalog material...</p>
               </div>
             </div>
           ) : (

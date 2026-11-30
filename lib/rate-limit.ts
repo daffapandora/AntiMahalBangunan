@@ -3,8 +3,10 @@
 // For production scale, consider Redis-based solution
 
 interface RateLimitRecord {
-    count: number;
+    failedAttempts: number;
     firstAttempt: number;
+    lockoutUntil?: number;
+    lockoutCount: number;
 }
 
 // Store attempts per IP
@@ -12,7 +14,8 @@ const ipAttempts = new Map<string, RateLimitRecord>();
 
 // Configuration
 const WINDOW_MS = 15 * 60 * 1000; // 15 minutes
-const MAX_ATTEMPTS = 5; // Max attempts per window
+const MAX_ATTEMPTS = 3; // Max failed attempts before lockout
+const LOCKOUT_STEPS_MS = [2 * 60 * 1000, 5 * 60 * 1000, 10 * 60 * 1000];
 
 /**
  * Check if an IP is allowed to make a request
@@ -27,27 +30,71 @@ export function checkRateLimit(ip: string): {
     const now = Date.now();
     const record = ipAttempts.get(ip);
 
-    // First attempt or window expired
-    if (!record || (now - record.firstAttempt) > WINDOW_MS) {
-        ipAttempts.set(ip, { count: 1, firstAttempt: now });
-        return { allowed: true, remaining: MAX_ATTEMPTS - 1 };
+    if (!record) {
+        ipAttempts.set(ip, {
+            failedAttempts: 0,
+            firstAttempt: now,
+            lockoutCount: 0,
+        });
+        return { allowed: true, remaining: MAX_ATTEMPTS };
     }
 
-    // Within window but under limit
-    if (record.count < MAX_ATTEMPTS) {
-        record.count++;
-        return { allowed: true, remaining: MAX_ATTEMPTS - record.count };
+    if (record.lockoutUntil && now < record.lockoutUntil) {
+        return {
+            allowed: false,
+            remaining: 0,
+            retryAfterSeconds: Math.ceil((record.lockoutUntil - now) / 1000),
+        };
     }
 
-    // Rate limited
-    const retryAfterSeconds = Math.ceil(
-        (WINDOW_MS - (now - record.firstAttempt)) / 1000
-    );
+    if ((now - record.firstAttempt) > WINDOW_MS) {
+        record.firstAttempt = now;
+        record.failedAttempts = 0;
+    }
 
     return {
-        allowed: false,
-        remaining: 0,
-        retryAfterSeconds
+        allowed: true,
+        remaining: Math.max(0, MAX_ATTEMPTS - record.failedAttempts),
+    };
+}
+
+export function recordFailedAttempt(ip: string): {
+    locked: boolean;
+    remaining: number;
+    retryAfterSeconds?: number;
+} {
+    const now = Date.now();
+    const record = ipAttempts.get(ip) || {
+        failedAttempts: 0,
+        firstAttempt: now,
+        lockoutCount: 0,
+    };
+
+    if ((now - record.firstAttempt) > WINDOW_MS) {
+        record.firstAttempt = now;
+        record.failedAttempts = 0;
+    }
+
+    record.failedAttempts += 1;
+
+    if (record.failedAttempts >= MAX_ATTEMPTS) {
+        const lockoutIndex = Math.min(record.lockoutCount, LOCKOUT_STEPS_MS.length - 1);
+        const lockoutMs = LOCKOUT_STEPS_MS[lockoutIndex];
+        record.lockoutUntil = now + lockoutMs;
+        record.lockoutCount += 1;
+        record.failedAttempts = 0;
+        ipAttempts.set(ip, record);
+        return {
+            locked: true,
+            remaining: 0,
+            retryAfterSeconds: Math.ceil(lockoutMs / 1000),
+        };
+    }
+
+    ipAttempts.set(ip, record);
+    return {
+        locked: false,
+        remaining: Math.max(0, MAX_ATTEMPTS - record.failedAttempts),
     };
 }
 
@@ -89,7 +136,9 @@ export function getClientIp(headers: Headers): string {
 setInterval(() => {
     const now = Date.now();
     for (const [ip, record] of ipAttempts.entries()) {
-        if (now - record.firstAttempt > WINDOW_MS) {
+        const isExpiredWindow = now - record.firstAttempt > WINDOW_MS;
+        const isNotLocked = !record.lockoutUntil || now >= record.lockoutUntil;
+        if (isExpiredWindow && isNotLocked) {
             ipAttempts.delete(ip);
         }
     }

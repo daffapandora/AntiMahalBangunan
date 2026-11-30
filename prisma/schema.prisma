@@ -299,6 +299,8 @@ model Barang {
   @@index([kategoriId])
   @@index([nama])
   @@index([barcode])
+  @@index([status, kategoriId])
+  @@index([status, nama])
   @@map("barang")
 }
 
@@ -312,6 +314,7 @@ model StokBarang {
   barang Barang @relation(fields: [barangId], references: [id])
 
   @@unique([barangId, lokasi])
+  @@index([lokasi])
   @@map("stok_barang")
 }
 
@@ -340,6 +343,8 @@ model Supplier {
   pelunasanHutang  PelunasanHutang[]
   cekGiro          CekGiro[]
 
+  @@index([nama])
+  @@index([status])
   @@map("supplier")
 }
 
@@ -368,6 +373,8 @@ model Customer {
   pengeluaranUangRetur PengeluaranUangRetur[]
   cekGiro           CekGiro[]
 
+  @@index([nama])
+  @@index([status])
   @@map("customer")
 }
 
@@ -725,6 +732,9 @@ model FakturJual {
 
   @@index([customerId])
   @@index([tanggal])
+  @@index([statusBayar])
+  @@index([userId, tanggal])
+  @@index([nomor])
   @@map("faktur_jual")
 }
 
@@ -743,6 +753,8 @@ model FakturJualDetail {
   barang Barang     @relation(fields: [barangId], references: [id])
   satuan Satuan     @relation(fields: [satuanId], references: [id])
 
+  @@index([fjId])
+  @@index([barangId])
   @@map("faktur_jual_detail")
 }
 

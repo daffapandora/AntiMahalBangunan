@@ -1,42 +1,32 @@
-# LOGIN CREDENTIALS - Anti Mahal Bangunan
+# LOGIN ACCESS GUIDE - Anti Mahal Bangunan
 
-## 🔐 User Accounts
+## Security Policy
+- Credentials are never stored in plaintext inside repository files.
+- Initial passwords must be provided via environment variable or generated during setup.
+- All generated/default passwords must be rotated immediately after first login.
+
+## User Accounts
 
 ### 1. SUPER ADMIN (Full Access)
-**Dapat mengakses semua fitur:**
-- ✅ Dashboard
-- ✅ Inventory Management
-- ✅ Transactions & Reports
-- ✅ User Management
-- ✅ Settings
+Can access all modules: Dashboard, Inventory, Transactions, Reports, Users, Settings.
 
-**Login:**
-- Username: `superadmin`
-- Password: `admin123`
-
----
+Login:
+- Username: superadmin
+- Password: set during bootstrap (not stored in git)
 
 ### 2. INVENTORY MANAGER (Inventory Only)
-**Hanya dapat mengakses:**
-- ✅ Inventory Management (Produk, Kategori, Stok)
-- ❌ Transactions & Reports (TIDAK BISA)
-- ❌ User Management (TIDAK BISA)
-- ❌ Settings (TIDAK BISA)
+Can access inventory modules only.
 
-**Login:**
-- Username: `inventory`
-- Password: `inventory123`
-
----
+Login:
+- Username: inventory
+- Password: set by manager/admin through user management
 
 ### 3. CASHIER (POS Only)
-**Hanya dapat mengakses:**
-- ✅ POS/Kasir untuk transaksi penjualan
-- ❌ Admin Panel (TIDAK BISA)
+Can access cashier POS modules only.
 
-**Login:**
-- Username: `kasir1`
-- Password: `kasir123`
+Login:
+- Username: kasir1
+- Password: set by manager/admin through user management
 
 ---
 
@@ -65,7 +55,7 @@ CASHIER (POS Only)
 
 ## 🚀 Cara Login
 
-1. Buka: `http://localhost:3000/login`
+1. Buka: http://localhost:3000/login
 2. Pilih mode login:
    - **Admin** untuk SUPER_ADMIN atau INVENTORY_MANAGER
    - **Kasir** untuk CASHIER
@@ -77,15 +67,13 @@ CASHIER (POS Only)
 ## ⚙️ Technical Details
 
 ### Database Schema
-- Role enum di database: `SUPER_ADMIN`, `ADMIN_INVENTORY`, `CASHIER`, `ADMIN`
-- `ADMIN` = legacy role, diperlakukan sama dengan `SUPER_ADMIN`
+- Role enum aktif di schema: Manager, Admin, Kasir, Gudang
 
 ### Permissions System
-Fungsi helper di `lib/auth.ts`:
-- `isAdmin()` - Check if user is any admin type
-- `isSuperAdmin()` - Check if user is super admin
-- `canManageInventory()` - Check if user can manage inventory
-- `hasPermission(user, feature)` - Check permission for specific feature
+Fungsi helper di lib/permissions.ts:
+- hasPermission() - Check permission per role
+- hasAnyPermission() - Check at least one permission
+- hasAllPermissions() - Check all required permissions
 
 ### Features
 - `inventory`, `products`, `categories` - Inventory features
@@ -94,4 +82,4 @@ Fungsi helper di `lib/auth.ts`:
 
 ---
 
-Created: 15 Desember 2025
+Last updated: 28 Maret 2026
